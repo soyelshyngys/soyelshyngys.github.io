@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 46">
+  <defs>
+    <linearGradient id="heat" x2="0" y2="1">
+      <stop stop-color="#ffba51"/><stop offset=".48" stop-color="#ff7041"/><stop offset="1" stop-color="#fe4335"/>
+    </linearGradient>
+  </defs>
+  <path fill="#111322" stroke="#111322" stroke-width="3.2" stroke-linejoin="round" d="m2 41 17-28h5l5 12 10-12h6l8 28H41l-3-14-12 15-6-15-7 14Z"/>
+  <path fill="url(#heat)" d="m2 41 17-28h5l5 12 10-12h6l8 28H41l-3-14-12 15-6-15-7 14Z"/>
+  <path d="m10 35 11-16 7 14 13-15 6 18" fill="none" stroke="#fff1cf" stroke-width="2.1"/>
+  <g fill="#fff4dc" stroke="#241624" stroke-width="1.45">
+    <circle cx="10" cy="35" r="3.7"/><circle cx="21" cy="19" r="3.7"/><circle cx="28" cy="33" r="3.7"/><circle cx="41" cy="18" r="3.7"/><circle cx="47" cy="36" r="3.7"/>
+  </g>
+  <circle cx="31.4" cy="7" r="6" fill="#ff643b" stroke="#251821" stroke-width="1.8"/>
+</svg>

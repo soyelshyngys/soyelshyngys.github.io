@@ -1,0 +1,10 @@
+{
+  "name": "soyelshyngys",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8439 --bind 127.0.0.1 -d docs",
+    "refresh": "node tools/version.mjs",
+    "test": "node tools/version.mjs --check && node --test tools/*.test.mjs"
+  }
+}

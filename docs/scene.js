@@ -1,0 +1,391 @@
+import {bindTrainer} from './trainer.js?v=1396f97aade9'
+import * as T from './lib/three.module.min.js'
+import {HDRLoader} from './lib/HDRLoader.js'
+import {equipment} from './bike.js?v=cb7e855f3bee'
+import {mergeGeometries} from './lib/BufferGeometryUtils.js'
+import {v,put} from './materials.js?v=548ed6a9738c'
+import {page} from './journal.js?v=f73f943dc861'
+import {projects} from './projects.js?v=1f33b6dfbc14'
+import {furniture} from './desk.js?v=bc67e6b51720'
+import {buildRoom} from './apartment.js?v=55a386c48d13'
+
+// Merge stationary pieces only when their material, object action and vertex layout agree.
+function batch(scene){
+ const groups=new Map()
+ scene.updateMatrixWorld(true)
+ scene.traverse(item=>{
+   if(!item.isMesh || item.isInstancedMesh || !item.material.isMeshStandardMaterial || item.material.transparent)return
+   if(item.userData.architecture){item.receiveShadow=true;item.castShadow=false;return}
+   item.receiveShadow=true;item.castShadow=!item.userData.inkShadow
+   if(item.userData.imported)return
+   const key=[item.material.id,item.userData.action,item.castShadow,...Object.keys(item.geometry.attributes)].join('/')
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(item)
+ })
+ for(const items of groups.values()){
+   if(items.length<3)continue
+   const geometries=items.map(item=>{
+     const geo=item.geometry.index?item.geometry.toNonIndexed():item.geometry.clone()
+     return geo.applyMatrix4(item.matrixWorld)
+   })
+   const geometry=mergeGeometries(geometries)
+   if(!geometry)continue
+   const combined=new T.Mesh(geometry,items[0].material)
+   combined.userData.action=items[0].userData.action
+   combined.receiveShadow=true;combined.castShadow=items[0].castShadow
+   for(const obj of items)obj.removeFromParent()
+   scene.add(combined)
+ }
+}
+
+export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=()=>{}){
+ const small=matchMedia('(pointer:coarse), (max-width: 600px)').matches
+ const reader=document.getElementById('reader')
+ const scene=new T.Scene()
+ const render=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+ const camera=new T.PerspectiveCamera(43,1,.015,60)
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ scene.background=new T.Color(0x122744)
+ render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.04
+ render.shadowMap.enabled=true;render.shadowMap.type=T.PCFShadowMap;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
+ const models=equipment()
+ const hdr=new HDRLoader().loadAsync('./assets/studio.hdr').catch(()=>null)
+ scene.add(new T.HemisphereLight(0xadcfff,0x895943,.33))
+ const key=put(scene,new T.DirectionalLight(0xffdaad,1.07),-1.73,2.585,1.242)
+ key.target=put(scene,new T.Object3D(),0,.53,-.13)
+ key.castShadow=true
+ Object.assign(key.shadow.camera,{left:-2.6,right:2.6,top:2.5,bottom:-2.5,near:.15,far:9})
+ key.shadow.mapSize.setScalar(small?1024:2048);key.shadow.normalBias=.002;key.shadow.bias=-.00017;key.shadow.radius=4
+ put(scene,new T.DirectionalLight(0x91baff,1.18),.88,2.1,-3.9)
+ put(scene,new T.PointLight(0x5e9feb,.38,2,1.52),-.404,1.04,.279)
+ put(scene,new T.PointLight(0xffb676,.87,3.7,1.63),1.916,1.72,.063)
+ const rim=put(scene,new T.SpotLight(0xffdebb,3.55,4,.57,.82,1.65),1.92,2.48,.51)
+ rim.target=put(scene,new T.Object3D(),1.32,.22,-.44)
+ // A soft bounce from the desk catches the machined edges against the dark mat.
+ const bounce=put(scene,new T.SpotLight(0xd1dfff,1.9,2.35,.56,.79,1.7),.645,.642,.36)
+ bounce.target=put(scene,new T.Object3D(),.924,.29,-.63)
+ function register(key,...roots){
+   for(const root of roots)root.traverse(node=>{if(node.isMesh)node.userData.action=key})
+ }
+ let ready
+ const waiting=new Promise(resolve=>ready=resolve)
+ const manager=new T.LoadingManager(ready,(_,done,total)=>progress(63+Math.floor(30*done/total)))
+ const loader=new T.TextureLoader(manager)
+ // Draw into canvas textures only after the same handwriting is available on every OS.
+ const typefaces=['600 64px Caveat','900 condensed 150px Archivo','64px VT323','16px "Courier Prime"']
+ const [gear,environment]=await Promise.all([models,hdr,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
+ progress(55)
+ if(environment){
+   environment.mapping=T.EquirectangularReflectionMapping
+   const pmrem=new T.PMREMGenerator(render)
+   scene.environment=pmrem.fromEquirectangular(environment).texture
+   scene.environmentRotation.y=.73
+   environment.dispose();pmrem.dispose()
+ }
+ const {animate,shine,steam,showProject,book,station}=furniture(scene,register,loader)
+ const {snow,glow,drive}=buildRoom(scene,register,loader,gear)
+ const trainer=bindTrainer(drive,camera,sound,reduce)
+ let closeBike=false
+ batch(scene)
+ const hits=[]
+ scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent)hits.push(o)})
+ const ray=new T.Raycaster(),mouse=new T.Vector2()
+ function hit(e){
+   mouse.set(e.clientX/window.innerWidth*2-1,1-e.clientY/window.innerHeight*2)
+   ray.setFromCamera(mouse,camera)
+   const result=ray.intersectObjects(hits,false)[0]
+   return result?.object.userData.action
+ }
+ const anchors={
+   work:[-.14,.946,.18],drive:[-.781,.794,.261],book:[-.281,.772,.57],bike:[1.203,.539,-.66],run:[1.053,.094,-.012],
+   lamp:[-.983,.984,.24],sound:[.091,.934,.328],snow:[2.136,.345,-12],
+   contact:[-1.084,.854,.443],race:[1.864,1.277,-1.464]
+ }
+ const points=[...document.querySelectorAll('#markers button')].map(el=>[el,v(...anchors[el.dataset.action])])
+ let w=0,h=0,a=1,mobile=false,view='',light=1,amount=1,signal=null,zoom=1,pan=0,tilt=0
+ let pending=true,paused=false,selected=-1,entry=0,displayed=-1
+ const projectPane=document.getElementById('disk-panel')
+ const hoverLabel=document.getElementById('over-disk')
+ let hovered=-1
+ const base=v(),target=v(),eye=v(),aim=v(),scratch=v()
+ let fov=43,desired=43,offX=0,offY=0,ox=0,oy=0
+ const constrain=T.MathUtils.clamp
+ function framing(){
+   const phone=a<.81
+   const reach=constrain(1.73/a,1,1.43)
+   let left=0,up=0
+   if(view==='book'){
+     // A short landscape screen can scroll over the real book at reading size.
+     const height=Math.max(h,Math.min(612,Math.round(w*1.5)))
+     const side=notebook.layout(w<690||a<.84,height-h)
+     target.set(side*page.width/2,30,1.6).applyMatrix4(book.matrixWorld)
+     // Angle down along the spine. Keep just a hint of perspective at the fore edge.
+     const yaw=book.rotation.y-.027
+     base.copy(target).add(scratch.set(Math.sin(yaw)*.058,.51,Math.cos(yaw)*.058))
+     const unit=book.scale.x
+     const reserve=Math.min(78,height*.14)
+     const extent=Math.max(page.depth*unit*h/(height*.972-reserve),page.width*unit*(side?1.096:2.178)/a)
+     desired=T.MathUtils.radToDeg(2*Math.atan(extent/(2*base.distanceTo(target))))
+     ox=0;oy=reserve*.29-(height-h)/2
+     return
+   }
+   if(view==='work'){
+     const watching=displayed>=0&&displayed===selected
+     // Keep the scenery in perspective. The adjacent list reserves horizontal
+     // space on desktop, and vertical space below the screen on phones.
+     const rect=projectPane.getBoundingClientRect()
+     const stack=rect.width>=w*.94
+     const width=stack?w:w-rect.width
+     const height=stack?Math.max(110,rect.top-38):h-57
+     const feed=watching?0:T.MathUtils.smootherstep(station.progress,.32,.78)
+     const extent=watching?(stack?.913:.962):T.MathUtils.lerp(.856,.48,feed)
+     const visibleHeight=Math.max(extent*h/width,(watching?.552:.55-feed*.25)*h/height)
+     if(watching){
+       base.set(-.338,1.119,1.125)
+       target.set(-.444,1.096,.129)
+     }else{
+       base.set(-.829+.049*feed,1.31-.333*feed,1.075-.213*feed)
+       target.set(-.829+.049*feed,.763+feed*.047,.465-.16*feed)
+     }
+     const distance=base.distanceTo(target)
+     const dist=Math.max(distance,visibleHeight*.62)
+     if(dist>distance)base.sub(target).setLength(dist).add(target)
+     desired=T.MathUtils.radToDeg(2*Math.atan(visibleHeight/(2*dist)))
+     ox=(w-width)/2;oy=stack?(h-rect.top-38)/2:-10
+     return
+   }
+   if(!view){
+     const extra=constrain((.69-a)/.22,0,1)
+     base.set(phone?-.543-.102*extra:.096,phone?1.451:1.36,phone?2.44+.286*extra:2.5+(reach-1)*.53)
+     target.set(phone?-.472-.031*extra:-.014,phone?1.02:.864,0)
+     desired=phone?Math.min(67,Math.max(55,2*Math.atan(.598/(a*2.15))*180/Math.PI)):Math.min(55,Math.max(39,44*reach**.60))
+   }else{
+     const [from,to,visibleWidth]={
+       contact:[[-.806,1.127,.855],[-1.076,.801,.448],.41],
+       bike:closeBike?[[1.082,.466,.212],[.937,.28,-.626],.849]:[[1.365,.656,1.547],[1.241,.491,-.674],2.004],
+       run:[[1.22,.263,.535],[1.066,.074,-.065],.527],
+       race:[[1.795,1.482,-.525],[1.967,1.438,-1.45],.76],
+       snow:[[.386,1.44,-.282],[anchors.snow[0],phone?1.96:-.02,-12],10.7],
+     }[view]
+     base.fromArray(from);target.fromArray(to)
+     const drawerWidth=mobile?0:Math.min(468,Math.max(342,w*.365))+32
+     left=drawerWidth/2
+     up=mobile?h*.205:0
+     const sport=['bike','race','run'].includes(view)
+     const roomWidth=Math.min((w-drawerWidth)/h,mobile?(sport?.84:.74):sport?1.56:2.12)
+     desired=T.MathUtils.radToDeg(2*Math.atan(visibleWidth/(2*base.distanceTo(target)*roomWidth)))
+     desired=constrain(desired,28,86)
+   }
+   ox=left;oy=up
+   if(view==='snow'){
+     target.x+=pan*3;target.y+=tilt*5
+   }else if(view){
+     const offset=scratch.copy(base).sub(target)
+     offset.applyAxisAngle(_up,pan*(view==="race"?.31:.68))
+     offset.y+=tilt*Math.min(base.distanceTo(target),1.32)
+     base.copy(target).add(offset)
+   }else{
+     const dist=base.distanceTo(target)
+     const t=pan*dist
+     base.x+=t*.33;target.x+=t
+     target.y+=tilt*dist
+   }
+   desired=constrain(desired/zoom,18,93)
+ }
+ const _up=v(0,1,0)
+ function resize(){
+   w=window.innerWidth;h=window.innerHeight;a=w/h;mobile=window.matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches
+   const city=scene.getObjectByName('city')
+   // In portrait, keep the tower in the open pane as the camera moves left.
+   const shift=a<.81?.91:0
+   city.position.set(.012+shift,-.934+(a<.81?2.1:0),-12)
+   anchors.snow[0]=2.136+shift
+   anchors.snow[1]=city.position.y+1.279
+   points.find(([el])=>el.dataset.action==='snow')[1].fromArray(anchors.snow)
+   render.setPixelRatio(Math.min(window.devicePixelRatio||1,small?1.6:1.85,Math.sqrt((small?1500000:3250000)/(w*h))))
+   render.setSize(w,h,false)
+   if(displayed>=0)showProject(projects[displayed],w<820)
+   framing();pending=true
+ }
+ function setView(next){
+   if(next!=='work'){
+     station.choose(-1)
+     selected=displayed=-1
+     showProject(null)
+   }
+   hoverDisk(-1)
+   closeBike=false
+   trainer.show(next==='bike')
+   trainer.closeup(false)
+   view=next;pan=tilt=0;zoom=1;framing();pending=true;canvas.style.cursor='grab'
+ }
+ function recenter(){setView(view)}
+ function hoverDisk(i){
+   hovered=i
+   station.hover(i)
+   hoverLabel.hidden=i<0||selected!==-1
+   if(!hoverLabel.hidden)hoverLabel.textContent=projects[i].name
+ }
+ function drawHover(){
+   if(hoverLabel.hidden||hovered<0)return
+   station.disks[hovered].item.getWorldPosition(scratch).project(camera)
+   hoverLabel.style.left=constrain((scratch.x*.5+.5)*w,88,w-88)+'px'
+   hoverLabel.style.top=constrain((.5-scratch.y*.5)*h-24,35,h-55)+'px'
+ }
+ new ResizeObserver(()=>{if(view==='work'){framing();pending=true}}).observe(projectPane)
+ notebook.onScroll(()=>{if(view==='book')pending=true})
+ window.addEventListener('resize',resize)
+ resize()
+ eye.copy(base);aim.copy(target);fov=desired
+ let down=null
+ function orbit(dx,dy){
+   if(view==="work")return
+   pan=constrain(pan-dx/w*(view?1.9:1.13),view?-.85:-.51,view?.85:.72)
+   tilt=constrain(tilt+dy/h*.6,view?-.23:-.22,view?.31:.286)
+   framing();pending=true
+ }
+ function magnify(d){
+   if(view==="work")return
+   zoom=constrain(zoom*d,.88,view?1.68:1.54);framing();pending=true
+ }
+ canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();magnify(Math.exp(-e.deltaY*.0013))},{passive:false})
+ canvas.addEventListener('pointerleave',()=>hoverDisk(-1))
+ canvas.addEventListener('pointerdown',e=>{
+   hoverDisk(-1)
+   if(!e.isPrimary||e.button!==0)return
+   canvas.setPointerCapture(e.pointerId)
+   down={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,pedal:trainer.grab(e,!view)}
+   canvas.style.cursor='grabbing'
+ })
+ canvas.addEventListener('pointermove',e=>{
+   if(!down){
+     if(e.pointerType==='mouse'){
+       if(trainer.locate(e,!view)){canvas.style.cursor='grab';return}
+       const key=hit(e)
+       canvas.style.cursor=key?'pointer':view==='work'?'default':'grab'
+       const index=(!view||view==='work')&&key?.startsWith('disk-')?Number(key.slice(5)):-1
+       if(index!==hovered)hoverDisk(index)
+     }
+     return
+   }
+   if(down.id!==e.pointerId)return
+   const dx=e.clientX-down.x,dy=e.clientY-down.y
+   if(!down.moved && Math.hypot(dx,dy)<4)return
+   down.moved=true;down.x=e.clientX;down.y=e.clientY
+   if(down.pedal)trainer.move(e)
+   else orbit(dx,dy)
+ })
+ canvas.addEventListener('pointerup',e=>{
+   if(!down || e.pointerId!==down.id)return
+   const {moved:drag,pedal}=down;down=null;canvas.style.cursor='grab'
+   if(pedal){
+     trainer.end(e,false)
+     if(!drag&&!view)activate('bike')
+     return
+   }
+   if(!drag) {
+     const key=hit(e)
+     if((!view||view==='work')&&key?.startsWith('disk-'))activate(key)
+     else if(view==='work'){
+       if(key==='drive'&&selected!==-1)activate('eject')
+       else if(key==='work'&&displayed>=0)activate('next-project')
+       else if(!key&&selected===-1)activate('home')
+     }else if(view){
+       if(['run','bike','race'].includes(view)&&['run','bike','race'].includes(key))activate(key)
+       else if(key==='lamp'||key==='sound')activate(key)
+       else if(key!==view)activate('home')
+     }
+     else if(key)activate(key)
+   }
+ })
+ function cancel(e){
+   if(!down||e.pointerId!==down.id)return
+   if(down.pedal)trainer.end(e,true)
+   down=null;canvas.style.cursor='grab'
+ }
+ canvas.addEventListener('pointercancel',cancel)
+ canvas.addEventListener('lostpointercapture',cancel)
+ canvas.addEventListener('keydown',e=>{
+   const key=e.key
+   if(key.startsWith('Arrow')){
+      e.preventDefault();orbit(key==='ArrowRight'?-w/10:key==='ArrowLeft'?w/10:0,key==='ArrowUp'?h/9:key==='ArrowDown'?-h/9:0)
+   }else if(key==='+'||key==='=')magnify(1.12)
+   else if(key==='-')magnify(.89)
+   else if(key==='0'||key==='Home')recenter()
+ })
+ function placeMarks(){
+   for(const [el,pos] of points){
+     const p=scratch.copy(pos).project(camera),x=(p.x*.5+.5)*w,y=(.5-p.y*.5)*h
+     const gone=x<20||x>w-20||y<58||y>h-62||p.z>1||p.z<0
+     el.hidden=gone
+     if(!gone)el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'
+   }
+ }
+ let last=0,elapsed=0
+ function frame(now){
+   if(paused||!reader.hidden)return
+   if((reduce.matches||view==='book')&&!pending&&!station.busy&&!trainer.active)return
+   if(!pending&&!trainer.active&&!station.busy&&now-last<1000/35)return
+   const dt=Math.min(.075,(now-last)/1000)
+   last=now
+   const turning=trainer.update(dt,now)
+   const moving=station.busy
+   if(moving||view==='work'||!view)station.update(dt,reduce.matches)
+   if(view==='work'&&(moving||station.loaded!==displayed)){
+     if(station.loaded!==displayed){
+       displayed=station.loaded
+       showProject(projects[displayed],w<820)
+       if(displayed>=0)onDisk(displayed)
+     }
+     framing();pending=true
+   }
+   const k=reduce.matches?1:1-Math.exp(-dt*(view==='work'&&displayed>=0?4.85:5.6))
+   const adjusting=pending
+   if(pending){
+     eye.lerp(base,k);aim.lerp(target,k);fov+=(desired-fov)*k
+     offX+=(ox-offX)*k;offY+=(oy-offY)*k;amount+=(light-amount)*k
+     camera.position.copy(eye);camera.lookAt(aim)
+     camera.fov=fov;camera.setViewOffset(w,h,offX,offY+(view==='book'?notebook.scroll():0),w,h)
+     camera.updateMatrixWorld()
+     if(view==='book')notebook.project(book,camera,w,h)
+     else placeMarks()
+     shine(amount);glow.value=amount;key.intensity=.17+amount*.88
+     scene.environmentIntensity=.38+amount*.20
+     const delta=eye.distanceTo(base)+aim.distanceTo(target)+Math.abs(fov-desired)+Math.abs(offX-ox)+Math.abs(offY-oy)+Math.abs(amount-light)
+     pending=delta>.0007
+   }
+   if(!reduce.matches){
+     elapsed+=dt
+     snow(elapsed,dt)
+   }
+   animate(elapsed,reduce.matches||view==='work'?null:signal?.())
+   if(adjusting||turning)trainer.project(w,h)
+   drawHover()
+   steam.update(elapsed,canvas.height,amount,!reduce.matches)
+   render.render(scene,camera)
+ }
+ document.addEventListener('visibilitychange',()=>{paused=document.hidden;pending=true})
+ reduce.addEventListener('change',()=>{pending=true})
+ await waiting
+ progress(96)
+ render.shadowMap.needsUpdate=true
+ frame(performance.now())
+ render.setAnimationLoop(frame)
+ return {setView,recenter,illuminate(on){light=Number(on);pending=true},music(on,sample){signal=on?sample:null;pending=true},
+   readEntry(index){
+     if(index!==entry){entry=index;book.writeEntry(index)}
+     framing();pending=true
+   },
+   spin:trainer.spinPedals,
+   focusChain(){
+     closeBike=!closeBike;pan=tilt=0;zoom=1;trainer.closeup(closeBike)
+     framing();pending=true
+   },
+   hoverDisk,
+   project(index,approach=false){
+     selected=index;hoverDisk(-1)
+     if(index>=0&&index===station.loaded&&displayed===index)onDisk(index)
+     station.choose(index,approach?.51:displayed>=0?.46:0)
+     framing();pending=true
+   },magnify}
+}
