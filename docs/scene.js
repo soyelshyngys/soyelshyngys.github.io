@@ -1,13 +1,14 @@
+import {studio,installStudio} from './studio.js?v=1386944d8c34'
 import {bindTrainer} from './trainer.js?v=1396f97aade9'
 import * as T from './lib/three.module.min.js'
 import {HDRLoader} from './lib/HDRLoader.js'
-import {equipment} from './bike.js?v=cb7e855f3bee'
+import {equipment} from './bike.js?v=cf93c2c50f3c'
 import {mergeGeometries} from './lib/BufferGeometryUtils.js'
 import {v,put} from './materials.js?v=548ed6a9738c'
 import {page} from './journal.js?v=f73f943dc861'
 import {projects} from './projects.js?v=1f33b6dfbc14'
-import {furniture} from './desk.js?v=bc67e6b51720'
-import {buildRoom} from './apartment.js?v=55a386c48d13'
+import {furniture} from './desk.js?v=3caacfaf5e9a'
+import {buildRoom} from './apartment.js?v=221956ee3212'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
 function batch(scene){
@@ -49,6 +50,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
  render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.04
  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFShadowMap;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
  const models=equipment()
+ const decor=studio().catch(error=>{console.warn('Using the basic room',error);return null})
  const hdr=new HDRLoader().loadAsync('./assets/studio.hdr').catch(()=>null)
  scene.add(new T.HemisphereLight(0xadcfff,0x895943,.33))
  const key=put(scene,new T.DirectionalLight(0xffdaad,1.07),-1.73,2.585,1.242)
@@ -73,7 +75,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
  const loader=new T.TextureLoader(manager)
  // Draw into canvas textures only after the same handwriting is available on every OS.
  const typefaces=['600 64px Caveat','900 condensed 150px Archivo','64px VT323','16px "Courier Prime"']
- const [gear,environment]=await Promise.all([models,hdr,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
+ const [gear,environment,asset]=await Promise.all([models,hdr,decor,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
  progress(55)
  if(environment){
    environment.mapping=T.EquirectangularReflectionMapping
@@ -82,8 +84,9 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
    scene.environmentRotation.y=.73
    environment.dispose();pmrem.dispose()
  }
- const {animate,shine,steam,showProject,book,station}=furniture(scene,register,loader)
- const {snow,glow,drive}=buildRoom(scene,register,loader,gear)
+ const {orbit:housing,carpet}=installStudio(scene,asset,loader)
+ const {animate,shine,steam,showProject,book,station}=furniture(scene,register,loader,housing)
+ const {snow,glow,drive}=buildRoom(scene,register,loader,gear,carpet)
  const trainer=bindTrainer(drive,camera,sound,reduce)
  let closeBike=false
  batch(scene)

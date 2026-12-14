@@ -341,20 +341,40 @@ function foliage(plant){
    cord(plant,midrib,path,.0026)
  }
 }
+// The shelf and its contents are batched in world space. Use the shelf
+// heights for soft occlusion under the boards and in the back corners.
+const boards=[.14,.48,.85,1.22,1.62,1.98]
+function shelfLight(mat){
+ mat.customProgramCacheKey=()=>'shelf-occlusion'
+ mat.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 shelfPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nshelfPos=(modelMatrix*vec4(position,1.)).xyz;')
+   shader.fragmentShader='varying vec3 shelfPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+     float heightGap=1.;
+     ${boards.map(y=>'heightGap=min(heightGap,abs(shelfPos.y-'+y+'));').join('\n')}
+     float sideGap=.345-abs(shelfPos.x+1.88);
+     float inset=smoothstep(.0,.047,-.591-shelfPos.z);
+     float depthLight=smoothstep(-.838,-.604,shelfPos.z);
+     float gap=smoothstep(.015,.076,heightGap)*smoothstep(-.01,.07,sideGap);
+     outgoingLight*=mix(1.,(.36+.64*depthLight)*(.31+.69*gap),inset);
+     #include <opaque_fragment>`)
+ }
+}
 export function books(scene){
  const shelf=put(scene,new T.Group(),-1.88,0,-.726)
  shelf.name='Walnut bookcase'
  const wood=oakBoard(),cloth=editions(),pages=pbr(0xd8cbac,.82,0)
  const backing=pbr(0x281815,.8,0)
  const random=generator(1193)
- for(const y of [.14,.48,.85,1.22,1.62,1.98])box(shelf,wood,0,y,0,y===1.98?.75:.69,.031,.27,.0028)
+ for(const mat of [wood,cloth,pages])shelfLight(mat)
+ for(const y of boards)box(shelf,wood,0,y,0,y===1.98?.75:.69,.031,.27,.0028)
  // The top bay is open on the window side for the trailing vine.
  box(shelf,wood,-.36,.98225,0,.03,1.9645,.27,.002)
  box(shelf,wood,.36,.81775,0,.03,1.6355,.27,.002)
  box(shelf,wood,.36,1.800,-.097,.03,.329,.053,.002)
  box(shelf,backing,0,1,-.137,.73,2,.026)
  let edition=0
- for(const [i,y] of [.14,.48,.85,1.22,1.62].entries()){
+ for(const [i,y] of boards.slice(0,-1).entries()){
    const floor=y+.0155
    let x=-.343
    if(i===1||i===3){
@@ -373,6 +393,14 @@ export function books(scene){
      const lean=(x+w+.065>=end&&x+w<end-.04)?-.127:0
      bookBlock(shelf,cloth,pages,edition++%24,x+w/2-(lean?h*.5*lean:0),floor+h/2,.006+random()*.015,w,h,.17+random()*.036,lean)
      x+=w+.0016+(lean?.041:0)
+   }
+ }
+ // Run the grain along the long edge of the uprights.
+ for(const board of shelf.children){
+   if(board.material!==wood||board.geometry.parameters.height<.3)continue
+   const {position,uv}=board.geometry.attributes
+   for(let i=0;i<uv.count;i++){
+     uv.setXY(i,.5+position.getY(i)*.5,.5+position.getZ(i)*2+position.getX(i))
    }
  }
  const plant=put(shelf,new T.Group(),.217,1.6355,.029)

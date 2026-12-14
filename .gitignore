@@ -4,3 +4,5 @@ node_modules/
 .env.*
 .openai/
 *.log
+.venv/
+/Studio.blend*

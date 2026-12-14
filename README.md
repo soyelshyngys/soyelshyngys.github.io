@@ -91,6 +91,27 @@ Select [Triathlon](https://soyelshyngys.github.io/#triathlon), then drag either 
 - `npm run refresh` updates embedded content and asset versions. `npm test` verifies the generated output, references, share card, privacy of texture metadata, project metrics and interactions. Only `docs/` is served.
 - GitHub Pages serves the public copy of the portfolio. The canonical URL, project share links and social preview image use `https://soyelshyngys.github.io/`.
 
+## Blender studio
+
+The room loads a sculpted brass lamp, pleated curtains, fluted walnut drawers and a patterned wool rug from `docs/assets/studio.bin`. Blender Cycles bakes diffuse light into the mesh vertices. Three.js supplies the live lamp, reflections, fabric detail and interactive objects. If the model cannot download, the original lamp and controls remain available. The text view skips the model entirely.
+
+The assets are included. To rebuild them, use a separate Python 3.11 environment with Blender as a Python module. Run the scripts from the repository root in a terminal. The Blender script initializes an empty scene, so use a standalone Python process.
+
+```sh
+python3.11 -m venv .venv
+.venv/bin/python -m pip install bpy==4.5.3 numpy==1.26.4 Pillow==13.0.0
+.venv/bin/python tools/kilim.py
+.venv/bin/python tools/studio.py
+node tools/bake-desk.mjs
+node tools/bake-ground.mjs
+npm run refresh
+npm test
+```
+
+The last two bakes use Node 22.2 or newer and `cwebp`. After changing just the rug pattern, rerun the kilim script, refresh and test. Keep the rug out of the ground bake because it receives the same contact shadows as the floor.
+
+To generate an editable copy, run `.venv/bin/python tools/studio.py --blend Studio.blend`. It contains the new furniture and lamp in separate pieces, packed rug and wood textures, area lights and a hidden collection of simplified surfaces for the bake. The Python scripts are the source for the web export. The remaining room and interactions live in JavaScript.
+
 ### Publishing changes
 
 GitHub Pages serves the `docs/` directory on `main`. Push a tested commit to update [soyelshyngys.github.io](https://soyelshyngys.github.io/).

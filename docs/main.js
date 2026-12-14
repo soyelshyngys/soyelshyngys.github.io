@@ -295,11 +295,11 @@ async function startRoom(){
  audio.begin()
  try{
    // Only 3D visitors load Three, the notebook and high-resolution surfaces.
-   for(const href of ['./assets/ground.webp?v=b1266908bbdc','./assets/desk-light.webp?v=9e4fa3894e70','./assets/astana.webp','./assets/walnut.webp','./assets/walnut-grain.webp']){
+   for(const href of ['./assets/ground.webp?v=a8bd8f7defe0','./assets/desk-light.webp?v=1393cc666cfc','./assets/astana.webp','./assets/walnut.webp','./assets/walnut-grain.webp']){
      const tag=document.createElement('link')
      tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
    }
-   const [{createRoom},{bindNotebook}]=await Promise.all([import('./scene.js?v=65dc56620a8d'),import('./notebook.js?v=fe4cace3a6ad')])
+   const [{createRoom},{bindNotebook}]=await Promise.all([import('./scene.js?v=958804643cec'),import('./notebook.js?v=fe4cace3a6ad')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
    engine=await createRoom(canvas,activate,notebook,onDisk,audio,value=>{progress.value=value})

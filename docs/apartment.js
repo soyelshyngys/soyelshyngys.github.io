@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {pi,put,mesh,pbr,ink,box,quad,texture,fade,generator} from './materials.js?v=548ed6a9738c'
-import {installEquipment} from './bike.js?v=cb7e855f3bee'
-import {medalAndGoggles,books} from './details.js?v=e8668e26894d'
+import {installEquipment} from './bike.js?v=cf93c2c50f3c'
+import {medalAndGoggles,books} from './details.js?v=4d4b571b995e'
 
 function surface(loader,name,color=false,repeats=1){
  const t=loader.load('./assets/'+name+'.webp')
@@ -13,8 +13,8 @@ function surface(loader,name,color=false,repeats=1){
 
 // Sample visibility in world coordinates, so the mat, boards and joints all
 // share the same contact shadows at the scanned soles, trainer and front tire.
-function ground(scene,station,loader){
- const shadow=loader.load('./assets/ground.webp?v=b1266908bbdc')
+function ground(scene,station,loader,carpet){
+ const shadow=loader.load('./assets/ground.webp?v=a8bd8f7defe0')
  shadow.anisotropy=8
  const oak=surface(loader,'oak',true,2.7)
  const oakNormal=surface(loader,'oak-normal',false,2.7)
@@ -22,7 +22,7 @@ function ground(scene,station,loader){
  const floor=pbr(0xc7a890,1.13,0,{map:oak,normalMap:oakNormal,normalScale:new T.Vector2(.65,.65),roughnessMap:arm})
  const base=box(scene,floor,0,-.045,.2,6.2,.09,6)
  base.userData.architecture=true;base.name='Oak floor'
- for(const mat of [floor,station.getObjectByName('Trainer mat').material]){
+ for(const mat of [floor,station.getObjectByName('Trainer mat').material,carpet].filter(Boolean)){
    mat.customProgramCacheKey=()=>'studio-irradiance'
    mat.onBeforeCompile=shader=>{
      shader.uniforms.groundAO={value:shadow}
@@ -103,12 +103,12 @@ function glazing(scene,loader,register){
  return glow
 }
 
-export function buildRoom(scene,register,loader,models){
+export function buildRoom(scene,register,loader,models,carpet){
  const glow=glazing(scene,loader,register)
  books(scene)
  medalAndGoggles(scene,register)
  const station=installEquipment(scene,register,models)
- ground(scene,station,loader)
+ ground(scene,station,loader,carpet)
  const random=generator(713),n=1840,geom=new T.BufferGeometry(),points=new Float32Array(n*3),speed=new Float32Array(n)
  for(let i=0;i<n;i++){
    points[i*3]=random()*11-5.5;points[i*3+1]=random()*6-1.5;points[i*3+2]=-1.77-random()*6;speed[i]=random()*.24+.12

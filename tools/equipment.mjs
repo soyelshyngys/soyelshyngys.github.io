@@ -11,10 +11,12 @@ export async function loadEquipment(scene){
  globalThis.self=globalThis
  globalThis.createImageBitmap=async()=>({width:8,height:8,close:noop})
  const {equipment,installEquipment}=await import('../docs/bike.js')
- const models=await equipment(async u=>{
-   let data=readFileSync(new URL('../docs/'+u,import.meta.url))
-   if(data[0]===31)data=gunzipSync(data)
-   return data.buffer.slice(data.byteOffset,data.byteOffset+data.length)
- })
+ const models=await equipment(readModel)
  return installEquipment(scene,(key,root)=>root.traverse(o=>{o.userData.action=key}),models)
+}
+
+export async function readModel(url){
+ const file=readFileSync(new URL('../docs/'+url,import.meta.url))
+ const data=file[0]===31?gunzipSync(file):file
+ return data.buffer.slice(data.byteOffset,data.byteOffset+data.length)
 }

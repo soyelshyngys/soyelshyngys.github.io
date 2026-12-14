@@ -2,23 +2,13 @@ import * as T from './lib/three.module.min.js'
 import {mountDrive} from './crank.js?v=fca6b239532d'
 import {makeRacers} from './racer.js?v=f7af2e7e1561'
 import {detailBike,hydration} from './finishes.js?v=b2cc49501b84'
-import {GLTFLoader} from './lib/GLTFLoader.js'
+import {binary,model} from './studio.js?v=1386944d8c34'
 import {pi,put,mesh,box,cylinder,cord,quad,ring,pbr,texture,generator} from './materials.js?v=548ed6a9738c'
 
 export const setup={x:1.183,z:-.708,yaw:-.145,axle:-.4902,height:.33688,mat:.006}
-async function binary(url){
- const res=await fetch(url)
- if(!res.ok)throw new Error(url+' unavailable')
- const data=await res.arrayBuffer()
- // Accept both a gzip bundle and the same GLB already decoded by an HTTP intermediary.
- if(new Uint8Array(data,0,1)[0]!==31)return data
- return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-}
 export async function equipment(read=binary){
- const gltf=new GLTFLoader()
- const load=async url=>(await gltf.parseAsync(await read(url),'')).scene
  const image=read===binary?new T.ImageLoader().loadAsync('./assets/racer-side.webp?v=5d9f53ee8f20'):undefined
- return Promise.all([load('./assets/chassis.bin?v=cd8d8f63b578'),image])
+ return Promise.all([model('./assets/chassis.bin?v=cd8d8f63b578',read),image])
 }
 
 function mat(parent){

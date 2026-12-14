@@ -1,6 +1,7 @@
 // Offline visibility bake. Each channel stores the fraction of light that reaches
 // the floor from a different emitter, using the very same geometry as the site.
-import {loadEquipment} from './equipment.mjs'
+import {studio} from '../docs/studio.js'
+import {loadEquipment,readModel} from './equipment.mjs'
 import {saveLightmap} from './lightmap.mjs'
 import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads'
 import * as THREE from '../docs/lib/three.module.min.js'
@@ -12,6 +13,7 @@ async function geometry(){
  await loadEquipment(scene)
  const {furniture}=await import('../docs/desk.js')
  const {books}=await import('../docs/details.js')
+ scene.add((await studio(readModel)).getObjectByName('Studio'))
  books(scene)
  furniture(scene,noop)
  scene.updateMatrixWorld(true)
@@ -20,7 +22,7 @@ async function geometry(){
    root.traverse(m=>{
      if(!m.isMesh||m.isInstancedMesh||m.material.transparent||m.material.alphaTest>0)return
      const bounds=new THREE.Box3().setFromObject(m)
-     if(bounds.min.y>.53||m.name==='Trainer mat')return
+     if(bounds.min.y>.53||m.name==='Trainer mat'||m.material.name==='Knotted wool')return
      const role=m.userData.action||'scene'
      const pos=m.geometry.attributes.position,xyz=new Float32Array(pos.count*3)
      for(let j=0;j<pos.count;j++){

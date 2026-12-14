@@ -1,4 +1,4 @@
-import {desktop,warmCoffee} from './surface.js?v=f6883c2ddc93'
+import {desktop,warmCoffee} from './surface.js?v=605e94588d2c'
 import {drawProject,drawWallpaper} from './monitor.js?v=a2395b816419'
 import {diskStation} from './disks.js?v=fab3150ff9fa'
 import * as T from './lib/three.module.min.js'
@@ -48,16 +48,21 @@ function display(parent){
   animate(0,false)
   return {monitor,animate,showProject}
 }
-function orbitLamp(parent){
+function orbitLamp(parent,orbit){
   const lamp=put(parent,new T.Group(),-1.024,0,.209)
-  cylinder(lamp,dark,0,.014,0,.117,.023,.118)
-  cylinder(lamp,brass,0,.026,0,.108,.002)
-  cylinder(lamp,dark,0,.028,0,.106,.004)
-  cylinder(lamp,brass,.066,.033,.05,.013,.008)
-  cord(lamp,dark,[[0,.02,0],[0,.11,0],[.014,.178,.001],[.045,.23,0]],.0095)
+  if(orbit){
+    // The static housing was exported in world units, including desk height.
+    lamp.attach(orbit)
+  }else{
+    cylinder(lamp,dark,0,.014,0,.117,.023,.118)
+    cylinder(lamp,brass,0,.026,0,.108,.002)
+    cylinder(lamp,dark,0,.028,0,.106,.004)
+    cylinder(lamp,brass,.066,.033,.05,.013,.008)
+    cord(lamp,dark,[[0,.02,0],[0,.11,0],[.014,.178,.001],[.045,.23,0]],.0095)
+  }
   const head=put(lamp,new T.Group(),.044,.254,0)
   head.rotation.order='ZXY';head.rotation.z=.666;head.rotation.x=-1.17
-  ring(head,brass,0,0,0,.148,.009)
+  if(!orbit)ring(head,brass,0,0,0,.148,.009)
   const strip=ink(0xfff5d9)
   ring(head,strip,0,0,.004,.144,.007)
   ring(head,strip,0,0,-.004,.144,.006)
@@ -76,14 +81,14 @@ function orbitLamp(parent){
     for (const flare of bloom)flare.material.opacity=.19*amount
   }}
 }
-export function furniture(scene,register,loader){
+export function furniture(scene,register,loader,orbit){
  const table=put(scene,new T.Group(),0,.735,0)
  desktop(table,loader)
  for (const x of [-1.209,.153]) {
    for(const z of [.036,.701])box(table,dark,x,-.395,z,.046,.68,.055,.007)
    box(table,dark,x,-.699,.366,.046,.06,.7,.006)
  }
- const {monitor,animate,showProject}=display(table),{lamp,shine}=orbitLamp(table)
+ const {monitor,animate,showProject}=display(table),{lamp,shine}=orbitLamp(table,orbit)
  const phones=put(table,makeHeadphones(),.092,0,.23)
  phones.scale.multiplyScalar(1.16)
  const book=put(table,makeNotebook(),-.264,0,.608)

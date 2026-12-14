@@ -16,7 +16,7 @@ export function desktop(parent,loader){
   }
   if(!loader)return
   // RGB and A encode independent visibility from the room, ring, display, and window.
-  const visibility=loader.load('./assets/desk-light.webp?v=9e4fa3894e70')
+  const visibility=loader.load('./assets/desk-light.webp?v=1393cc666cfc')
   visibility.anisotropy=8
   const addShadow=(chunk,light,occlusion)=>{
     const call=chunk.split('\n').find(line=>line.includes('get'+light+'LightInfo('))

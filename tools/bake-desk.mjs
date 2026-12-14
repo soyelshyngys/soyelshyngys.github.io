@@ -1,5 +1,7 @@
 // Offline visibility bake. Each channel stores the fraction of light that reaches
 // the desktop from a different emitter, using the very same geometry as the site.
+import {studio} from '../docs/studio.js'
+import {readModel} from './equipment.mjs'
 import {saveLightmap} from './lightmap.mjs'
 import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads'
 import * as THREE from '../docs/lib/three.module.min.js'
@@ -14,7 +16,8 @@ async function geometry(){
  globalThis.document={createElement:()=>({getContext:()=>stub})}
  const {furniture}=await import('../docs/desk.js')
  const scene=new THREE.Scene(),groups=[]
- furniture(scene,(action,...meshes)=>meshes.forEach((mesh,j)=>groups.push([action==='work'&&j===0?'screen':action,mesh])))
+ const housing=(await studio(readModel)).getObjectByName('Orbit')
+ furniture(scene,(action,...meshes)=>meshes.forEach((mesh,j)=>groups.push([action==='work'&&j===0?'screen':action,mesh])),undefined,housing)
  scene.updateMatrixWorld(true)
  const result=[],point=new THREE.Vector3()
  for(const [role,root] of groups){
