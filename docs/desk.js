@@ -1,20 +1,22 @@
-import {desktop,warmCoffee} from './surface.js?v=605e94588d2c'
+import {desktop,warmCoffee} from './surface.js?v=e729e79bcd27'
 import {drawProject,drawWallpaper} from './monitor.js?v=a2395b816419'
 import {diskStation} from './disks.js?v=fab3150ff9fa'
 import * as T from './lib/three.module.min.js'
 import {pi,put,mesh,pbr,ink,box,cylinder,quad,cord,ring,texture,glow,fade} from './materials.js?v=548ed6a9738c'
-import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee} from './props.js?v=2378311648df'
+import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=9583bf9f6912'
 
-const dark=pbr(0x14151a,.4,.35),rim=pbr(0x46434a,.34,.84),brass=pbr(0xb88251,.3,.76)
+const dark=pbr(0x14151a,.4,.35),brass=pbr(0xb88251,.3,.76)
 function display(parent){
   const monitor=put(parent,new T.Group(),-.447,0,.107)
+  const rim=satin(0x68656a,.34,.86,.055)
+  const housing=satin(0x1b1c21,.59,.15,.09)
   monitor.rotation.y=.11
-  box(monitor,dark,0,.008,0,.342,.016,.183,.007)
+  box(monitor,housing,0,.008,0,.342,.016,.183,.007)
   box(monitor,rim,0,.006,0,.345,.005,.184,.002)
-  box(monitor,dark,0,.16,-.033,.068,.302,.03,.009)
+  box(monitor,housing,0,.16,-.033,.068,.302,.03,.009)
   box(monitor,rim,0,.358,0,.856,.49,.027,.011)
-  box(monitor,dark,0,.358,.01,.854,.488,.023,.01)
-  box(monitor,dark,0,.334,-.025,.47,.3,.035,.016)
+  box(monitor,housing,0,.358,.01,.854,.488,.023,.01)
+  box(monitor,housing,0,.334,-.025,.47,.3,.035,.016)
   mesh(monitor,new T.SphereGeometry(.0016),ink('#cef6e2'),.38,.118,.022)
   cord(monitor,dark,[[0,.235,-.048],[.007,.129,-.066],[.018,.05,-.07],[.069,.01,-.088],[.166,.005,-.123],[.211,-.149,-.144]],.004)
   const screenMap=texture(1792,984,drawWallpaper)
@@ -81,9 +83,9 @@ function orbitLamp(parent,orbit){
     for (const flare of bloom)flare.material.opacity=.19*amount
   }}
 }
-export function furniture(scene,register,loader,orbit){
+export function furniture(scene,register,loader,orbit,sky){
  const table=put(scene,new T.Group(),0,.735,0)
- desktop(table,loader)
+ desktop(table,loader,sky)
  for (const x of [-1.209,.153]) {
    for(const z of [.036,.701])box(table,dark,x,-.395,z,.046,.68,.055,.007)
    box(table,dark,x,-.699,.366,.046,.06,.7,.006)

@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
-import {pi,put,mesh,pbr,ink,box,quad,texture,fade,generator} from './materials.js?v=548ed6a9738c'
+import {cityWindow} from './window.js?v=33c86cf297a0'
+import {pbr,box} from './materials.js?v=548ed6a9738c'
 import {installEquipment} from './bike.js?v=cf93c2c50f3c'
 import {medalAndGoggles,books} from './details.js?v=4d4b571b995e'
 
@@ -13,7 +14,7 @@ function surface(loader,name,color=false,repeats=1){
 
 // Sample visibility in world coordinates, so the mat, boards and joints all
 // share the same contact shadows at the scanned soles, trainer and front tire.
-function ground(scene,station,loader,carpet){
+function ground(scene,station,loader,carpet,sky){
  const shadow=loader.load('./assets/ground.webp?v=a8bd8f7defe0')
  shadow.anisotropy=8
  const oak=surface(loader,'oak',true,2.7)
@@ -26,21 +27,33 @@ function ground(scene,station,loader,carpet){
    mat.customProgramCacheKey=()=>'studio-irradiance'
    mat.onBeforeCompile=shader=>{
      shader.uniforms.groundAO={value:shadow}
+     shader.uniforms.sunlight=sky.day
+     shader.uniforms.clouds=sky.cloud
+     shader.uniforms.sunset=sky.dusk
      shader.vertexShader='varying vec2 floorPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
        '#include <begin_vertex>\nfloorPos=(modelMatrix*vec4(position,1.0)).xz;')
-     shader.fragmentShader='varying vec2 floorPos;uniform sampler2D groundAO;\n'+shader.fragmentShader
+     shader.fragmentShader='varying vec2 floorPos;uniform sampler2D groundAO; uniform float sunlight, clouds, sunset;\n'+shader.fragmentShader
        .replace('#include <opaque_fragment>',`
          vec4 vis=texture2D(groundAO,vec2(.5+floorPos.x/4.8,(1.4-floorPos.y)/3.));
          float wallAO=smoothstep(.0,.6,min(floorPos.y+1.51,2.4-abs(floorPos.x)));
          float ambient=0.045+.955*pow(vis.r,1.65);
          vec3 fill=vec3(.30)+vis.a*vec3(.17,.25,.38)+vis.b*vec3(.34,.30,.22)+vis.g*vec3(.19,.15,.10);
+         // The satin boards catch a broad reflection of the window.
+         vec2 ray=(floorPos-cameraPosition.xz)/max(.12,cameraPosition.y);
+         float atWindow=-(1.55+floorPos.y)/min(-.01,ray.y);
+         float paneX=floorPos.x+atWindow*ray.x;
+         float pane=(1.-smoothstep(1.,1.51,abs(paneX)))*smoothstep(-.1,.62,atWindow)
+                   *(1.-smoothstep(1.86,2.85,atWindow));
+         vec3 tint=mix(vec3(.23,.43,.98),vec3(.71,.85,1.),sunlight);
+         tint=mix(tint,vec3(1.,.47,.18),sunset*(1.-clouds));
+         outgoingLight+=tint*(.026+.063*sunlight)*pane*vis.a*(1.-roughnessFactor);
          outgoingLight*=ambient*fill*mix(.3,1.,wallAO);
          #include <opaque_fragment>`)
    }
  }
 }
 
-function glazing(scene,loader,register){
+function glazing(scene,loader){
  const frame=pbr(0x29282a,.33,.53),seal=pbr(0x101319,.74,0)
  const bead=pbr(0x988477,.26,.77)
  const wall=pbr(0x745f50,.89,.01,{map:surface(loader,'plaster',true,1.55),normalMap:surface(loader,'plaster-normal',false,1.55),normalScale:new T.Vector2(.37,.37)})
@@ -71,58 +84,14 @@ function glazing(scene,loader,register){
    box(scene,frame,0,y,-1.565,3.45,.042,.107,.003)
    box(scene,seal,0,y,-1.507,3.46,.008,.01)
  }
- const sky=loader.load('./assets/astana.webp')
- sky.colorSpace=T.SRGBColorSpace
- sky.wrapS=T.MirroredRepeatWrapping;sky.wrapT=T.ClampToEdgeWrapping
- sky.offset.set(-1.5,-1);sky.repeat.set(4,3)
- const skyline=quad(scene,ink(0xe2e6ff,{map:sky}),.012,-.934,-12,69.6,29.38)
- skyline.name='city';register('snow',skyline)
- // A Fresnel layer and an analytic reflection of the actual luminous ring.
- // Intersect the eye ray with the lamp plane mirrored across the window.
- const glow={value:1}
- const glass=new T.ShaderMaterial({
-   transparent:true,depthWrite:false,uniforms:{lamp:glow},
-   vertexShader:`varying vec3 panel;
-      void main(){vec4 world=modelMatrix*vec4(position,1.);panel=world.xyz;
-      gl_Position=projectionMatrix*viewMatrix*world;}`,
-   fragmentShader:`varying vec3 panel;uniform float lamp;
-      void main(){
-        vec3 ray=normalize(panel-cameraPosition);
-        vec3 center=vec3(-.98,.989,-3.451);
-        vec3 normal=normalize(vec3(-.571,.724,-.39));
-        float d=dot(ray,normal);
-        float t=dot(center-cameraPosition,normal)/max(.001,d);
-        float r=abs(length(cameraPosition+ray*t-center)-.146);
-        float reflection=(exp(-r*120.)*.63+exp(-r*21.)*.17)*lamp;
-        float edge=min(min(panel.y-.218,2.46-panel.y),1.725-abs(panel.x));
-        float fog=exp(-max(edge,0.)*8.)*.085+.032+.12*pow(1.+ray.z,3.);
-        gl_FragColor=vec4(mix(vec3(.54,.67,.84),vec3(1.,.78,.51),clamp(reflection*6.,0.,1.)),fog+reflection*.32);
-      }`
- })
- const pane=quad(scene,glass,0,1.36,-1.608,3.45,2.26);pane.renderOrder=2
- return glow
 }
 
-export function buildRoom(scene,register,loader,models,carpet){
- const glow=glazing(scene,loader,register)
+export function buildRoom(scene,register,loader,models,carpet,sky,photos){
+ glazing(scene,loader)
+ const precipitation=cityWindow(scene,register,sky,photos)
  books(scene)
  medalAndGoggles(scene,register)
  const station=installEquipment(scene,register,models)
- ground(scene,station,loader,carpet)
- const random=generator(713),n=1840,geom=new T.BufferGeometry(),points=new Float32Array(n*3),speed=new Float32Array(n)
- for(let i=0;i<n;i++){
-   points[i*3]=random()*11-5.5;points[i*3+1]=random()*6-1.5;points[i*3+2]=-1.77-random()*6;speed[i]=random()*.24+.12
- }
- geom.setAttribute('position',new T.BufferAttribute(points,3))
- const flakes=new T.Points(geom,new T.PointsMaterial({size:.02,color:0xdee8ff,transparent:true,opacity:.66,map:fade,depthWrite:false,blending:T.AdditiveBlending}))
- scene.add(flakes)
- return {drive:station.drive,glow,snow(time,dt){
-   for(let i=0;i<n;i++){
-      points[i*3+1]-=dt*speed[i]
-      if(points[i*3+1]<-1.5)points[i*3+1]+=6
-      points[i*3]+=dt*(.044+.035*Math.sin(time*1.31+i*.23))
-      if(points[i*3]>5.5)points[i*3]-=11
-   }
-   geom.attributes.position.needsUpdate=true
- }}
+ ground(scene,station,loader,carpet,sky)
+ return {drive:station.drive,precipitation}
 }

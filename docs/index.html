@@ -27,7 +27,7 @@
 <link rel="preload" href="./assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/courier-prime.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=b2481060e33c">
+<link rel="stylesheet" href="./site.css?v=71cbc87a8834">
 <link rel="icon" href="./assets/stride.svg?v=7fe6ebed02bf" type="image/svg+xml">
 </head>
 <body class="booting">
@@ -62,7 +62,24 @@
 </header>
 <div id="drag"><svg><use href="#drag-icon"/></svg> Drag to look around</div>
 <footer>
-<div class="clock">Astana <time id="time"></time></div>
+<div class="sky">
+<button id="sky-toggle" class="clock" aria-controls="sky-panel" aria-expanded="false" title="Change light and weather">
+<span>Astana</span><time id="time"></time><span id="sky-mode">Live</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg>
+</button>
+<section id="sky-panel" aria-label="Light and weather" hidden>
+<div class="sky-heading">Astana now</div>
+<div id="conditions"></div>
+<div class="sky-choices" role="group" aria-label="Preview a sky or follow Astana">
+<button data-sky="live" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M8 7a6.5 6.5 0 0 0 0 10m8-10a6.5 6.5 0 0 1 0 10M5 4a10.5 10.5 0 0 0 0 16M19 4a10.5 10.5 0 0 1 0 16"/></svg>Live</button>
+<button data-sky="day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Day</button>
+<button data-sky="dusk"><svg viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M3 9l2 2m16-2-2 2M12 3v4"/></svg>Dusk</button>
+<button data-sky="night"><svg viewBox="0 0 24 24"><path d="M19.6 15.4A9.6 9.6 0 0 1 8.5 3.7a9.1 9.1 0 1 0 11.1 11.7ZM17 3v5m-2.5-2.5h5"/></svg>Night</button>
+<button data-sky="rain"><svg viewBox="0 0 24 24"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3.5 3.5 0 1 1 1 7M9 14l-2 6m6-6-2 6m5-3-1 3"/></svg>Rain</button>
+<button data-sky="snow"><svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>Snow</button>
+</div>
+<div class="forecast-credit">Weather effects from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div>
+</section>
+</div>
 <div class="controls">
 <button data-action="reset" aria-label="Reset camera" title="Reset camera"><svg><use href="#reset"/></svg></button>
 <button data-action="sound" aria-label="Sound" title="Play music" aria-pressed="false"><svg><use href="#audio"/></svg><span id="soundlabel">Music off</span></button>
@@ -144,6 +161,6 @@
   </div>
 </section>
 <div id="status" role="status"></div>
-<script type="module" src="./main.js?v=48ebb2256b0d"></script>
+<script type="module" src="./main.js?v=a6f3110bb6f1"></script>
 </body>
 </html>

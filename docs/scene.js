@@ -4,11 +4,13 @@ import * as T from './lib/three.module.min.js'
 import {HDRLoader} from './lib/HDRLoader.js'
 import {equipment} from './bike.js?v=cf93c2c50f3c'
 import {mergeGeometries} from './lib/BufferGeometryUtils.js'
-import {v,put} from './materials.js?v=548ed6a9738c'
+import {panoramas} from './window.js?v=33c86cf297a0'
+import {atmosphere,lights} from './atmosphere.js?v=0b83b077c7dd'
+import {v} from './materials.js?v=548ed6a9738c'
 import {page} from './journal.js?v=f73f943dc861'
 import {projects} from './projects.js?v=1f33b6dfbc14'
-import {furniture} from './desk.js?v=3caacfaf5e9a'
-import {buildRoom} from './apartment.js?v=221956ee3212'
+import {furniture} from './desk.js?v=40824079e68d'
+import {buildRoom} from './apartment.js?v=23c4deae6eb7'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
 function batch(scene){
@@ -39,7 +41,7 @@ function batch(scene){
  }
 }
 
-export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=()=>{}){
+export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSky,progress=()=>{}){
  const small=matchMedia('(pointer:coarse), (max-width: 600px)').matches
  const reader=document.getElementById('reader')
  const scene=new T.Scene()
@@ -52,20 +54,8 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
  const models=equipment()
  const decor=studio().catch(error=>{console.warn('Using the basic room',error);return null})
  const hdr=new HDRLoader().loadAsync('./assets/studio.hdr').catch(()=>null)
- scene.add(new T.HemisphereLight(0xadcfff,0x895943,.33))
- const key=put(scene,new T.DirectionalLight(0xffdaad,1.07),-1.73,2.585,1.242)
- key.target=put(scene,new T.Object3D(),0,.53,-.13)
- key.castShadow=true
- Object.assign(key.shadow.camera,{left:-2.6,right:2.6,top:2.5,bottom:-2.5,near:.15,far:9})
- key.shadow.mapSize.setScalar(small?1024:2048);key.shadow.normalBias=.002;key.shadow.bias=-.00017;key.shadow.radius=4
- put(scene,new T.DirectionalLight(0x91baff,1.18),.88,2.1,-3.9)
- put(scene,new T.PointLight(0x5e9feb,.38,2,1.52),-.404,1.04,.279)
- put(scene,new T.PointLight(0xffb676,.87,3.7,1.63),1.916,1.72,.063)
- const rim=put(scene,new T.SpotLight(0xffdebb,3.55,4,.57,.82,1.65),1.92,2.48,.51)
- rim.target=put(scene,new T.Object3D(),1.32,.22,-.44)
- // A soft bounce from the desk catches the machined edges against the dark mat.
- const bounce=put(scene,new T.SpotLight(0xd1dfff,1.9,2.35,.56,.79,1.7),.645,.642,.36)
- bounce.target=put(scene,new T.Object3D(),.924,.29,-.63)
+ const sky=atmosphere(initialSky)
+ const illuminate=lights(scene,render,small)
  function register(key,...roots){
    for(const root of roots)root.traverse(node=>{if(node.isMesh)node.userData.action=key})
  }
@@ -84,9 +74,12 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
    scene.environmentRotation.y=.73
    environment.dispose();pmrem.dispose()
  }
+ let pending=true
+ const photos=panoramas(loader,()=>{pending=true})
+ const firstLight=photos.prepare(initialSky)
  const {orbit:housing,carpet}=installStudio(scene,asset,loader)
- const {animate,shine,steam,showProject,book,station}=furniture(scene,register,loader,housing)
- const {snow,glow,drive}=buildRoom(scene,register,loader,gear,carpet)
+ const {animate,shine,steam,showProject,book,station}=furniture(scene,register,loader,housing,sky.uniforms)
+ const {precipitation,drive}=buildRoom(scene,register,loader,gear,carpet,sky.uniforms,photos.uniforms)
  const trainer=bindTrainer(drive,camera,sound,reduce)
  let closeBike=false
  batch(scene)
@@ -106,7 +99,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
  }
  const points=[...document.querySelectorAll('#markers button')].map(el=>[el,v(...anchors[el.dataset.action])])
  let w=0,h=0,a=1,mobile=false,view='',light=1,amount=1,signal=null,zoom=1,pan=0,tilt=0
- let pending=true,paused=false,selected=-1,entry=0,displayed=-1
+ let paused=false,selected=-1,entry=0,displayed=-1
  const projectPane=document.getElementById('disk-panel')
  const hoverLabel=document.getElementById('over-disk')
  let hovered=-1
@@ -352,15 +345,20 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
      camera.updateMatrixWorld()
      if(view==='book')notebook.project(book,camera,w,h)
      else placeMarks()
-     shine(amount);glow.value=amount;key.intensity=.17+amount*.88
-     scene.environmentIntensity=.38+amount*.20
+     const changing=sky.update(dt,reduce.matches)
+     sky.uniforms.lamp.value=amount
+     illuminate(sky.uniforms)
+     // The close-up camera adapts to the shaded page with the lamp off.
+     if(view==='book')render.toneMappingExposure+=.58*(1.-amount)*(1.-sky.uniforms.day.value)
+     shine(amount)
      const delta=eye.distanceTo(base)+aim.distanceTo(target)+Math.abs(fov-desired)+Math.abs(offX-ox)+Math.abs(offY-oy)+Math.abs(amount-light)
-     pending=delta>.0007
+     pending=changing||delta>.0007
    }
-   if(!reduce.matches){
-     elapsed+=dt
-     snow(elapsed,dt)
-   }
+   const step=reduce.matches?0:dt
+   elapsed+=step
+   sky.uniforms.clock.value=elapsed
+   sky.uniforms.heightPx.value=canvas.height
+   precipitation(step)
    animate(elapsed,reduce.matches||view==='work'?null:signal?.())
    if(adjusting||turning)trainer.project(w,h)
    drawHover()
@@ -369,12 +367,20 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,progress=
  }
  document.addEventListener('visibilitychange',()=>{paused=document.hidden;pending=true})
  reduce.addEventListener('change',()=>{pending=true})
- await waiting
+ let request=0
+ async function changeSky(snapshot){
+   const sequence=++request
+   await photos.prepare(snapshot)
+   if(sequence!==request)return
+   sky.set(snapshot)
+   pending=true
+ }
+ await Promise.all([waiting,firstLight])
  progress(96)
  render.shadowMap.needsUpdate=true
  frame(performance.now())
  render.setAnimationLoop(frame)
- return {setView,recenter,illuminate(on){light=Number(on);pending=true},music(on,sample){signal=on?sample:null;pending=true},
+ return {setView,recenter,sky:changeSky,illuminate(on){light=Number(on);pending=true},music(on,sample){signal=on?sample:null;pending=true},
    readEntry(index){
      if(index!==entry){entry=index;book.writeEntry(index)}
      framing();pending=true

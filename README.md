@@ -8,7 +8,7 @@ I’m Shyngys Baizhan, a machine learning engineer and triathlete based in Astan
 
 ## Run
 
-Use `npm start` with Python 3 and open [the room](http://127.0.0.1:8439/). Any HTTP server that can serve ES modules from `docs/` works. All runtime resources are bundled. No package installation, API keys, live data feeds or backend are needed.
+Use `npm start` with Python 3 and open [the room](http://127.0.0.1:8439/). Any HTTP server that can serve ES modules from `docs/` works. All code, fonts and 3D assets are bundled. The room runs without package installation, API keys or a backend. An optional weather request updates the view outside.
 
 ## Explore
 
@@ -17,19 +17,40 @@ Drag across the room or use the arrow keys with the canvas focused. The mouse wh
 ## Edit
 
 - `docs/main.js` handles navigation, project links and controls. `docs/profile.js` holds contact and training details.
-- `docs/scene.js` sets the camera, interactive objects, responsive views, snow updates and lighting.
+- `docs/scene.js` sets the camera, interactive objects and responsive views. `docs/atmosphere.js` and `docs/window.js` handle lighting, reflections and weather.
 - `docs/apartment.js`, `desk.js`, `bike.js`, `props.js` and `materials.js` build the geometry and surfaces locally. Dimensions use meters in world space.
 - `docs/site.css` and `index.html` define the navigation and reading panels.
 - `docs/shyngys-baizhan-cv.pdf` is a separate copy with the phone, email and older portfolio URL removed. The original PDF was left intact.
 - `docs/lib` contains Three.js r180 and helpers under the included MIT license.
 
-The interior uses WebGL 2. Devices without it get the text view. Product shapes, the medal and decor are artistic approximations. No training data, live inference or live weather service is connected.
+The interior uses WebGL 2. Devices without it get the text view. Product shapes, the medal and decor are artistic approximations. The training stories and project measurements are static. The window uses current Astana weather when available.
+
+## Astana light and weather
+
+Open the clock in the lower left to choose [Day](https://soyelshyngys.github.io/?sky=day), [Dusk](https://soyelshyngys.github.io/?sky=dusk), [Night](https://soyelshyngys.github.io/?sky=night), [Rain](https://soyelshyngys.github.io/?sky=rain) or [Snow](https://soyelshyngys.github.io/?sky=snow). Select **Live** to follow the city again. A preview changes the room and the link. The clock and the reading under **Astana now** continue to show local conditions. The physical lamp works independently in every mode.
+
+- `docs/climate.js` uses [NOAA solar calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) and the visitor’s device clock for daylight. This works offline. The skyline is an illustration of winter in Astana throughout the year.
+- While the room is visible, the browser requests current conditions at fixed coordinates 51.13° N, 71.43° E from [Open-Meteo](https://open-meteo.com/en/docs) about every 15 minutes. The service receives a normal network request with the visitor’s IP address. The site never asks for their location. The text-only route skips the request.
+- The panel shows the model estimate and its time in Astana. Weather codes, cloud cover and wind speed are adapted into sky colour, precipitation and movement under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The latest estimate is cached in session storage. Readings expire after 30 minutes. If none is available, the clock continues and precipitation stops. The snowfall project in the window remains a separate historical benchmark.
+- The lighting uses two static shadow maps. The window, lamp and display illuminate the desk separately. Day and dusk panoramas load on demand. Reduced motion skips transitions and freezes rain, snow and traffic.
 
 ## Exterior art
 
 The skyline at [docs/assets/astana.webp](docs/assets/astana.webp) is a panoramic backdrop made with built-in ImageGen, encoded to WebP. Snow particles are rendered in 3D. The generation prompt follows.
 
 Photoreal exterior cityscape photograph, wide horizontal full-bleed 16:9, 2560 x 1440. Astana Kazakhstan on a clear deep winter blue-hour evening, seen from the open air several stories above the quiet snow-covered park on Nurzhol Boulevard. The one central landmark is the unmistakable beautiful Baiterek Tower: a slim lit white lattice tree with graceful spires around a glowing reflective golden glass sphere. Photographically accurate proportions. Composition matters: the vertical axis of Baiterek stands just RIGHT of center at 55 percent of the image width. Its top is one quarter down from the top of the frame and its base about 60 percent down. The tower is prominent, fully visible against the smooth deep midnight blue sky. Wide panoramic Astana city skyline around it, modern Kazakh apartment towers reaching up on either side, distant high-rises studded with little warm gold lit windows, blue haze at the horizon. Far below, snow-covered small pines in the park and amber streetlights, patches of snow accumulating on roofs and ground. A single graceful diagonal road traces the lower quarter of the composition with glowing red and warm white trails of moving traffic. Cinematic clean winter blues and warm golds, gently luminous and beautifully realistic architectural night photography, slight atmospheric depth, fine resolved detail, straight verticals. Entire image open outdoor view from edge to edge. No framing, interior, balcony, glass reflections, foreground objects blocking the vista, falling snow or airborne snowflakes, words, signage, logos, watermark, graphics or people.
+
+### Day and dusk artwork
+
+The built-in ImageGen tool edited the original skyline for [daylight](docs/assets/astana-day.webp) and [dusk](docs/assets/astana-dusk.webp). Both use the original frame and were encoded as WebP. The prompts follow.
+
+**Daylight**
+
+Use case lighting-weather. Edit the attached Astana panorama for a seamless day and night transition. Change ONLY the time of day to photoreal crisp winter daylight. Rich arctic blue sky with delicate wispy high clouds, warm low winter sun from off camera illuminating the reflective gold sphere and façades, white snow with soft blue shadows. Switch off artificial lighting and remove traffic light trails. Preserve exact framing, perspective, all buildings, the diagonal road, pines and every landmark. Keep Baiterek exactly registered with the original, its sphere centered at 62.16% of frame width and 23.1% of height, its base at 64.4% of height. Same 16:9 composition, edge to edge. No additional objects, no text, no watermark.
+
+**Dusk**
+
+Use case lighting-weather. Edit the attached Astana panorama for a seamless time-of-day transition. Change ONLY the lighting and sky to photoreal cinematic winter twilight just after sunset. The high sky is deep violet, with delicate textured wispy clouds crossing the central sky in streaky coral, pink and amber ribbons catching golden light from off frame. Peach low horizon. Reflective gold sphere, city lamps switched on, deep lavender shadows over the snow. Natural contrast and atmospheric depth, like a carefully exposed photograph. Keep the framing, perspective, all buildings, road, traffic trails, pines and every landmark unchanged. Keep Baiterek exactly registered with the original, its sphere centered at 62.16% of frame width and 23.1% of height, its base at 64.4% of height. Same 16:9 composition, edge to edge. No sun disk, no additional objects or buildings, no text, no watermark.
 
 ## Version 1.1 • Desktop
 

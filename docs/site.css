@@ -13,7 +13,7 @@ svg.sprites,.sr{position:absolute;overflow:hidden;width:1px;height:1px;clip-path
 [hidden]{display:none!important}
 #world,#room,.vignette,#loading,#reader{position:fixed;inset:0;width:100%;height:100%}
 #room{cursor:grab;touch-action:none;outline-offset:-3px}
-.vignette{pointer-events:none;background:linear-gradient(180deg,#000b1c73,transparent 18%,transparent 77%,#09081091 100%),radial-gradient(ellipse at center,transparent 60%,#03061527 100%)}
+.vignette{pointer-events:none;background:linear-gradient(180deg,#02091d9c,transparent 17%,transparent 75%,#07081797),radial-gradient(ellipse at center,transparent 55%,#06061638)}
 #topbar,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:var(--pad);right:var(--pad);pointer-events:none;transition:opacity .25s}
 #topbar{top:calc(env(safe-area-inset-top) + 16px)}
 #topbar button,footer button,.clock{text-shadow:0 1px 9px #0008;pointer-events:auto}
@@ -273,4 +273,37 @@ kbd{font:1.22rem/1 var(--osd);color:#d0c6c0;min-width:1.44rem;text-align:center;
  #category{font-size:.98rem}
  #journal-keys{gap:6px}
  #journal-keys button{font-size:1.05rem;min-width:33px;padding:6px}
+}
+
+/* Astana time and sky previews */
+.sky{position:relative;pointer-events:auto}
+#sky-toggle{align-items:center;white-space:nowrap;gap:8px}
+#sky-toggle svg{width:13px;height:13px}
+#sky-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#sky-toggle:hover,#sky-toggle:hover time,#sky-mode,.sky-heading{color:var(--sky)}
+#sky-mode{font-size:.84em;letter-spacing:.04em}
+#sky-mode:before{content:'·';padding-right:7px}
+#sky-panel{position:absolute;left:0;bottom:calc(100% + 10px);width:min(370px,100vw - 2*var(--pad));padding:17px 18px;background:#100f19f5;border:1px solid #eed9b044;box-shadow:0 8px 45px #04021169;color:var(--paper);max-height:calc(100dvh - 98px);overflow:auto}
+.sky-heading,.sky-choices button{font:1.24rem/1 var(--osd);letter-spacing:.045em;text-transform:uppercase}
+.sky-heading{font-size:1.4rem}
+#conditions{margin:5px 0 14px;font-size:.94rem;line-height:1.3}
+.sky-choices{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.sky-choices button{flex-direction:column;gap:7px;min-height:66px;background:#fff1;font-size:1.1rem;letter-spacing:.02em;text-shadow:none}
+.sky-choices button:hover{background:#fff2}
+.sky-choices button[aria-pressed=true]{background:var(--paper);color:#151325}
+.sky-choices svg{width:22px;height:22px}
+.forecast-credit{margin-top:14px;font-size:.76rem;color:#cdc7c0;line-height:1.6}
+.forecast-credit a{white-space:nowrap;text-underline-offset:2px}
+body:has(#sky-panel:not([hidden])) #drag{visibility:hidden}
+@media(max-width:460px){
+ #sky-toggle{display:grid;grid-template-columns:auto auto auto;gap:1px 6px;font-size:1.15rem;letter-spacing:.03em}
+ #sky-toggle svg{grid-column:3;grid-row:1}
+ #sky-mode{grid-column:1/3;text-align:left;font-size:1rem}
+ #sky-mode:before{content:none}
+ #sky-panel{padding:14px 11px}
+}
+@media(max-width:340px){
+ .sky-choices{grid-template-columns:repeat(3,1fr)}
+ .sky-choices button{flex-direction:row;min-height:44px}
+ .controls button{min-width:41px;width:41px}
 }

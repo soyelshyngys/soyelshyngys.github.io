@@ -16,9 +16,7 @@ const content={
  '<div class="contact-links">'+person.profiles.map(([text,url])=>link(text==='LinkedIn'?'Message me on LinkedIn':text,url)).join('')+
  '<a href="'+cv.url+'" download="'+cv.file+'">Download CV · PDF</a></div>']
 }
-const time=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})
-const tick=()=>$('#time').textContent=time.format(new Date())
-tick();setInterval(tick,15000)
+let skies
 const reader=$('#reader'),detail=$('#detail'),marks=$('#markers'),world=$('#world'),canvas=$('#room')
 let engine,failed=false,markers=true,lit=true,view='',timeout
 let notebook,starting=false
@@ -182,6 +180,7 @@ function perform(action){
    document.body.classList.remove('focus','studying')
    reader.hidden=!text;world.hidden=text;world.inert=text||!engine;marks.hidden=text||!markers||!engine
    loading.hidden=text||!!engine
+   skies?.active(!text)
    audio.pause(text)
    if(engine&&!failed)engine.setView('')
    if(text){
@@ -299,10 +298,13 @@ async function startRoom(){
      const tag=document.createElement('link')
      tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
    }
-   const [{createRoom},{bindNotebook}]=await Promise.all([import('./scene.js?v=958804643cec'),import('./notebook.js?v=fe4cace3a6ad')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=03860e809acc'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=2aa6bed32893')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
-   engine=await createRoom(canvas,activate,notebook,onDisk,audio,value=>{progress.value=value})
+   skies=bindSky(snapshot=>engine?.sky(snapshot))
+   if(!reader.hidden)skies.active(false)
+   engine=await createRoom(canvas,activate,notebook,onDisk,audio,skies.snapshot(),value=>{progress.value=value})
+   engine.sky(skies.snapshot())
    if(failed)return
    progress.value=100
    audio.refresh()

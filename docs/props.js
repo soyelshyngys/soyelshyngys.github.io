@@ -47,6 +47,27 @@ function texture(w,h,draw) {
 function noise(seed){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 }
+// Red holds the stipple height, green the local roughness. Mip filtering
+// blends this down to a satin finish at the main room's viewing distance.
+function stipple(){
+  const size=128,data=new Uint8Array(size*size*2),rng=noise(4120)
+  for(let i=0;i<data.length;i+=2){
+    const grain=rng()+rng()-1
+    data[i]=128+grain*120
+    data[i+1]=218-grain*24+(rng()-.5)*22
+  }
+  const tile=new THREE.DataTexture(data,size,size,THREE.RGFormat)
+  tile.wrapS=tile.wrapT=THREE.RepeatWrapping
+  tile.magFilter=THREE.LinearFilter
+  tile.minFilter=THREE.LinearMipmapLinearFilter
+  tile.generateMipmaps=true
+  tile.needsUpdate=true
+  return tile
+}
+const grain=stipple()
+export function satin(color,roughness,metalness=0,bumpScale=.12){
+  return paint(color,roughness,metalness,{bumpMap:grain,roughnessMap:grain,bumpScale})
+}
 function speckle(c,w,h,col,n,size,seed=2003){
   const rnd=noise(seed)
   c.fillStyle=col
@@ -170,9 +191,21 @@ export function makeNotebook(){
 
 export function makeHeadphones(){
   const p=start('Sony WH-1000XM6')
-  const rubber=paint(0x202124,.62),padded=paint(0x151416,.81)
-  const shell=paint(0x313135,.44,.13),seam=paint(0x08090a,.77)
-  const swivel=paint(0x444549,.31,.49), copper=paint(0x997554,.45,.42)
+  const rubber=satin(0x1d1e22,.83),padded=satin(0x18171a,.92,0,.23)
+  const shell=satin(0x2b2b30,.54),seam=paint(0x08090a,.87)
+  const swivel=satin(0x535158,.37,.68,.06), copper=paint(0xb78658,.34,.73)
+  const leather=satin(0x252327,.66,0,.26)
+  leather.vertexColors=true
+  const pad=new THREE.TorusGeometry(34,11.8,15,52)
+  const uv=pad.attributes.uv,tones=new Float32Array(uv.count*3)
+  // The inside edge of the cushion recedes into the unlit ear cavity.
+  for(let i=0;i<uv.count;i++){
+    const u=uv.getX(i),v=uv.getY(i),radius=Math.cos(v*tau)
+    const shade=.26+.74*THREE.MathUtils.smoothstep(radius,-1,.21)
+    tones.fill(shade,i*3,i*3+3)
+    uv.setXY(i,3*u,v)
+  }
+  pad.setAttribute('color',new THREE.BufferAttribute(tones,3))
   round(p,seam,0,1.6,0,58,3)
   round(p,shell,0,5.3,0,57,5.2,58)
   round(p,rubber,0,8.2,0,54,1,56.9)
@@ -224,7 +257,7 @@ export function makeHeadphones(){
     dome.scale.set(6.3,52.8,43.2)
     oval(ear,seam,-10,41.3,3.5)
     oval(ear,padded,-13,30,2.8)
-    const cushion=part(ear,new THREE.TorusGeometry(34,11.8,15,52),padded,-21,0,0)
+    const cushion=part(ear,pad,leather,-21,0,0)
     cushion.rotation.y=half;cushion.scale.set(1,1.23,1.2)
     const label=part(ear,new THREE.PlaneGeometry(32,9),type,24.45,0,0)
     label.rotation.y=half
@@ -239,9 +272,10 @@ export function makeHeadphones(){
 
 export function makeKeyboard(){
   const p=start('Graphite mechanical keyboard')
-  const base=paint(0x29292b,.51,.18), recess=paint(0x101113,.83)
-  const cap=paint(0x414144,.48), mod=paint(0x292b30,.53)
-  const accent=paint(0xae6636,.42,.16)
+  const base=satin(0x37363b,.44,.68,.07), recess=paint(0x101113,.83)
+  const cap=satin(0x45454a,.65), mod=satin(0x292b32,.67)
+  const accent=satin(0xc67337,.57)
+  for(const plastic of [cap,mod,accent])plastic.vertexColors=true
   block(p,recess,0,3,0,426,6,146,2)
   block(p,base,0,10,0,430,15,150,4)
   block(p,recess,0,17,0,424,3,144,1.4)
@@ -274,11 +308,16 @@ export function makeKeyboard(){
         const depth=fn?17:20
         if(!shapes.has(id)){
           const geom=new RoundedBoxGeometry(w-1.65,13,depth,1,1.24)
-          const a=geom.getAttribute('position')
+          const {position:a,uv}=geom.attributes
+          const colors=new Float32Array(a.count*3)
           for(let i=0;i<a.count;i++){
             const t=(a.getY(i)+6.5)/13
             a.setXYZ(i,a.getX(i)*(1-3*t/(w-1.65)),a.getY(i),a.getZ(i)*(1-.14*t))
+            // Keep grain density across the space bar and shade the gaps.
+            uv.setX(i,uv.getX(i)*width)
+            colors.fill(.19+.81*t*t,i*3,i*3+3)
           }
+          geom.setAttribute('color',new THREE.BufferAttribute(colors,3))
           geom.computeVertexNormals()
           shapes.set(id,geom)
         }
@@ -302,7 +341,7 @@ export function makeKeyboard(){
   letters.rotation.x=-half
   const gold=warmMetal()
   for(const x of [145,165,185]){
-    round(assembly,mod,x,7,-58,8,12)
+    round(assembly,recess,x,7,-58,8,12)
     round(assembly,base,x,13.1,-58,6,1.6)
     round(assembly,gold,x,14,-58,2,.6)
   }
@@ -311,7 +350,7 @@ export function makeKeyboard(){
 
 export function makeMouse(){
   const p=start('Satin black mouse')
-  const base=paint(0x151617,.65),body=paint(0x343438,.39,.17),steel=paint(0x606268,.44,.45)
+  const base=satin(0x141518,.81),body=satin(0x303036,.52,0,.15),steel=paint(0x6b6b70,.32,.76)
   const shape=(mat,start,end,n)=>{
     const w=32,rs=42,attr=[],uv=[],faces=[]
     for(let i=0;i<=n;i++){
@@ -323,7 +362,7 @@ export function makeMouse(){
         attr.push(curve(x)*w*(1+.05*z)*r,
             Math.max(0,y+(y-8)*(.28*z*r)),
             curve(z)*59*r+9*(1-r))
-        uv.push(j/rs,i/n)
+        uv.push(3*j/rs,i/n)
         if(i<n && j<rs){
           const k=i*(rs+1)+j
           faces.push(k,k+rs+1,k+1, k+rs+1,k+rs+2,k+1)
