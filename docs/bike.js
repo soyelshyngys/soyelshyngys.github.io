@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
-import {mountDrive} from './crank.js?v=fca6b239532d'
-import {makeRacers} from './racer.js?v=f7af2e7e1561'
-import {detailBike,hydration} from './finishes.js?v=b2cc49501b84'
+import {mountDrive} from './crank.js?v=7dfe62fffd60'
+import {makeRacers} from './racer.js?v=9525a9d154f4'
+import {detailBike,hydration} from './finishes.js?v=c62a830346ca'
 import {binary,model} from './studio.js?v=1386944d8c34'
 import {pi,put,mesh,box,cylinder,cord,quad,ring,pbr,texture,generator} from './materials.js?v=548ed6a9738c'
 
@@ -78,6 +78,10 @@ function trainer(root){
  dot.userData.imported=dot.userData.inkShadow=true
  axle(abs,x0,y0,-.068,.094,.01)
  ring(base,orange,x0,y0,-.063,.09,.0027)
+ // A machined lip frames the moving cooling fins.
+ for(const [radius,depth] of [[.127,-.069],[.085,-.063]]){
+   mesh(base,new T.TorusGeometry(radius,.0011,6,64),steel,x0,y0,depth)
+ }
  for(let i=0;i<6;i++)bolt(x0+.134*Math.cos(i*pi/3),y0+.134*Math.sin(i*pi/3),-.069)
  axle(graphite,0,y,-.078,.05,.009)
  for(const x of [-.105,.112]){
@@ -86,6 +90,9 @@ function trainer(root){
      const z=s*(x<0?.317:.235)-.021
      box(base,rubber,x,.027,z,.089,.054,.064,.01)
      box(base,orange,x,.052,z,.056,.002,.006,.0008)
+     mesh(base,new T.CylinderGeometry(.013,.014,.005,24),graphite,x,.055,z)
+     mesh(base,new T.CylinderGeometry(.009,.009,.004,6),steel,x,.058,z)
+     mesh(base,new T.CylinderGeometry(.004,.004,.001,6),rubber,x,.0603,z)
    }
  }
  for(const [x,angle] of [[.06,.29],[-.042,-.45]]){
@@ -104,6 +111,32 @@ function trainer(root){
  cord(base,rubber,[[-.108,.088,-.168],[-.066,.049,-.24],[-.038,.007,-.313],[-.12,.004,-.38],[-.196,.002,-.455],[-.26,-.003,-.635],[-.37,-.003,-.819]],.0028)
 }
 
+function fittings(bike){
+ const aluminum=pbr(0xb6bec4,.25,.75),carbon=pbr(0x20252c,.39,.44)
+ // Centre each adjuster on the joint between the brake housing and bare wire.
+ const up=new T.Vector3(0,1,0)
+ for(const [joint,axis] of [
+   [[.38,.714,.047],[-.25,1,-.08]],
+   [[-.269,.673,.047],[.89,1,-.24]]
+ ]){
+   const barrel=put(bike,new T.Group(),...joint)
+   barrel.quaternion.setFromUnitVectors(up,new T.Vector3(...axis).normalize())
+   mesh(barrel,new T.CylinderGeometry(.004,.006,.009,16),carbon,0,.008,0)
+   mesh(barrel,new T.CylinderGeometry(.006,.006,.008,12),aluminum,0,0,0)
+   mesh(barrel,new T.CylinderGeometry(.0065,.0065,.002,6),carbon,0,-.003,0)
+ }
+ const hub=put(bike,new T.Group(),.49018,.34288,0)
+ for(const [z,r,depth,n,m] of [[.057,.012,.009,24,carbon],[.063,.009,.004,12,aluminum],[.066,.005,.003,6,carbon]]){
+   mesh(hub,new T.CylinderGeometry(r,r,depth,n),m,0,0,z).rotation.x=pi/2
+ }
+ // Place the valve between neighbouring spokes, on the rim's alignment marks.
+ const valve=put(hub,new T.Group())
+ valve.rotation.z=.41-pi/2
+ cylinder(valve,pbr(0xbba478,.26,.68),0,.246,0,.0031,.027)
+ mesh(valve,new T.CylinderGeometry(.0055,.0055,.004,8),aluminum,0,.255,0)
+ cylinder(valve,carbon,0,.232,0,.0042,.012)
+}
+
 export function installEquipment(scene,register,[model,shoe]){
  const root=put(scene,new T.Group(),setup.x,0,setup.z)
  root.rotation.y=setup.yaw;root.name='Training area'
@@ -117,11 +150,7 @@ export function installEquipment(scene,register,[model,shoe]){
  model.name='Carbon aero road bike'
  detailBike(model,bike)
  hydration(bike)
- // Valve stem and a removable dust cap on the front rim.
- const valve=put(bike,new T.Group(),.49018,.34288,0)
- valve.rotation.z=-1.03
- cylinder(valve,pbr(0xbba478,.26,.68),0,.246,0,.0031,.027)
- cylinder(valve,pbr(0x10121a,.45),0,.232,0,.0042,.012)
+ fittings(bike)
  root.drive=mountDrive(bike)
  register('bike',bike)
  const pair=makeRacers(shoe)

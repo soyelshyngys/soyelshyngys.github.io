@@ -1,4 +1,4 @@
-import {createSound} from './sound.js?v=07b28946f61a'
+import {createSound} from './sound.js?v=01dc92067f7f'
 import {siteName,person,contact,training} from './profile.js?v=b89fe17e412f'
 import {cv} from './journal.js?v=f73f943dc861'
 import {projects,measures} from './projects.js?v=1f33b6dfbc14'
@@ -7,8 +7,12 @@ const all=s=>Array.from(document.querySelectorAll(s))
 const link=(text,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+text+'</a>'
 const title=(name,desc)=>'<div class="feature"><h2>'+name+'</h2>'+(desc?'<p>'+desc+'</p>':'')+'</div>'
 const entry=(topic,name,desc,ref='')=>'<section><span class="meta">'+topic+'</span><h3>'+name+'</h3><p>'+desc+'</p>'+ref+'</section>'
+const listen='<div class="ride-actions listen"><button data-action="sound" aria-pressed="false">Play music</button><button data-action="desktop">soyelOS</button></div>'
 const content={
- work:['Projects'],book:['Notebook'],
+ keys:['Keyboard',title('Play along','Try A S D F G H J K for one octave. Tap a letter on the keyboard to hear its note.')+
+   '<div id="notes" role="group" aria-label="Play a note">'+'ASDFGHJK'.split('').map(key=>'<button data-note="'+key+'">'+key+'</button>').join('')+'</div>'+listen],
+ phones:['Headphones',title('River Lights','A lo-fi loop in A flat at 98 beats per minute. Your browser plays the keys, guitar and percussion. Switch to the keyboard and join in.')+listen],
+ work:['Projects'],book:['Notebook'],watch:['Sports watch'],desktop:['soyelOS'],
  ...Object.fromEntries(Object.entries(training).map(([id,[category,name,desc]])=>[id,[category,title(name,desc)]])),
  snow:['Astana Airport',title('Snow at the next check?','Every half hour, Astana Airport files a weather report. I used eight winters of those reports to predict whether the next one would mention snow.')+
  entry('The last winter','One station or two?','I expected observations from the city to help. Across 5,145 forecasts, the airport alone did better.','<button class="load-weather" data-action="disk-'+projects.findIndex(p=>p.id==='snowfall')+'">Load the snowfall disk</button>')],
@@ -60,6 +64,9 @@ function refreshAudio({running,music,mechanical,sample}){
    b.setAttribute('aria-label',label)
  })
  $('#soundlabel').textContent=active?'Music on':'Music off'
+ $('#os-tape button').textContent=label
+ const listenButton=$('.listen [data-action=sound]')
+ if(listenButton)listenButton.textContent=label
  $('#markers [data-action=sound] span').textContent=label
  $('#markers [data-action=sound]').setAttribute('aria-label','Headphones, '+label)
  const chain=$('[data-action=chain]')
@@ -113,10 +120,17 @@ const rideControls='<section id="trainer" aria-label="Interactive bike trainer">
  '<div class="ride-actions"><button data-action="spin" aria-pressed="false">Spin pedals</button>'+
  '<button data-action="zoom-bike" aria-pressed="false">Chain view</button>'+
  '<button data-action="chain" aria-label="Chain sound" aria-pressed="true">Chain on</button></div></section>'
-const sport={bike:'Bike',run:'Run',race:'Race day'}
+const watchControls='<div class="stopwatch"><h2>Stopwatch</h2>'+
+ '<output role="timer" id="timer-value" aria-label="Elapsed time">00:00.0</output>'+
+ '<div class="ride-actions"><button data-action="timer-toggle" id="timer-start">Start</button>'+
+ '<button data-action="timer-lap" id="timer-lap">Lap</button><button data-action="timer-reset" id="timer-reset">Reset</button></div>'+
+ '<p>Tap the watch to start or pause. The timer keeps running while you explore the room.</p>'+
+ '<ol id="laps" aria-label="Last eight splits" aria-live="polite"></ol></div>'
+const sport={bike:'Bike',run:'Run',race:'Race day',watch:'Watch'}
 function sportPanel(action){
  const tabs=Object.entries(sport).map(([key,name])=>'<button data-action="'+key+'" aria-pressed="'+(key===action)+'">'+name+'</button>').join('')
- return '<div class="sports" role="group" aria-label="Training views">'+tabs+'</div>'+(action==='bike'?rideControls:'')+content[action][1]
+ const panel=action==='watch'?watchControls:(action==='bike'?rideControls:'')+content[action][1]
+ return '<div class="sports" role="group" aria-label="Training views">'+tabs+'</div>'+panel
 }
 async function shareProject(){
  const button=$('.copy-link')
@@ -152,6 +166,7 @@ function perform(action){
    return
  }
  if(action==='spin')return engine?.spin()
+ if(view==='watch'&&action.startsWith('timer-'))return engine.timer(action.slice(6))
  if(action==='zoom-bike')return engine?.focusChain()
  if(action==='chain')return audio.changeChain()
  if(action==='lamp'){
@@ -203,6 +218,12 @@ function perform(action){
    notebook.hide();world.inert=false;document.body.classList.remove('studying')
  }
  view=action
+ if(action==='desktop'){
+   world.inert=false;detail.hidden=true;marks.hidden=true
+   document.body.classList.add('focus')
+   engine.setView('desktop')
+   return
+ }
  if(action==='work'){
    world.inert=false;detail.hidden=true;marks.hidden=true
    document.body.classList.add('focus')
@@ -219,7 +240,9 @@ function perform(action){
    return
  }
  $('#category').textContent=content[action][0]
- $('#copy').innerHTML=sport[action]?sportPanel(action):content[action][1]
+ const studio=['keys','phones'].includes(action)
+ const switches=studio?'<div class="sports" role="group" aria-label="Music views"><button data-action="keys" aria-pressed="'+(action==='keys')+'">Keyboard</button><button data-action="phones" aria-pressed="'+(action==='phones')+'">Headphones</button></div>':''
+ $('#copy').innerHTML=sport[action]?sportPanel(action):switches+content[action][1]
  $('#copy h2').id='section-title'
  audio.refresh()
  document.body.classList.add('focus')
@@ -230,8 +253,9 @@ function perform(action){
 }
 // Keep a single history entry for each visit to a section. Switching disks
 // or training views updates the link without making Back retrace each click.
-const routes={'#notebook':'book','#triathlon':'bike','#running':'run','#race':'race',
- '#window':'snow','#contact':'contact','#reader':'reader','#projects':'work',
+const routes={'#notebook':'book','#triathlon':'bike','#running':'run','#race':'race','#watch':'watch',
+ '#window':'snow','#contact':'contact','#reader':'reader','#projects':'work','#desktop':'desktop',
+ '#keyboard':'keys','#headphones':'phones',
  ...Object.fromEntries(projects.map((p,i)=>['#'+p.id,'disk-'+i]))}
 function current(){
  if(!reader.hidden)return 'reader'
@@ -270,6 +294,8 @@ function followLocation(){
  updateTitle()
 }
 document.addEventListener('click',e=>{
+ const note=e.target.closest('button[data-note]')
+ if(note&&view==='keys')return engine.play(note.dataset.note)
  const choice=e.target.closest('button[data-project]')
  if(choice)return activate('disk-'+choice.dataset.project)
  if(e.target.closest('#loading a')){e.preventDefault();return activate('reader')}
@@ -279,6 +305,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(!reader.hidden){if(e.key==='Escape'&&!failed)activate('home');return}
  if(view==='bike'&&e.code==='Space'&&e.target===canvas){e.preventDefault();if(!e.repeat)engine.spin()}
+ if(view==='keys'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&/^[a-z]$/i.test(e.key))engine.play(e.key.toUpperCase())
  if(e.key==='Escape')activate(view==='work'&&activeProject>=0?'eject':'home')
  if(view==='work'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key))activate('disk-'+(Number(e.key)-1))
 })
@@ -294,11 +321,11 @@ async function startRoom(){
  audio.begin()
  try{
    // Only 3D visitors load Three, the notebook and high-resolution surfaces.
-   for(const href of ['./assets/ground.webp?v=a8bd8f7defe0','./assets/desk-light.webp?v=1393cc666cfc','./assets/astana.webp','./assets/walnut.webp','./assets/walnut-grain.webp']){
+   for(const href of ['./assets/ground.webp?v=77de7f841e71','./assets/desk-light.webp?v=e464252aa8ac','./assets/astana.webp','./assets/walnut.webp','./assets/walnut-grain.webp']){
      const tag=document.createElement('link')
      tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
    }
-   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=03860e809acc'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=2aa6bed32893')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=5fd4f6d65a9e'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
    skies=bindSky(snapshot=>engine?.sky(snapshot))

@@ -2,7 +2,7 @@
 
 [![Shyngys Baizhan · ML engineer and triathlete in Astana](docs/assets/soyelshyngys.png)](https://soyelshyngys.github.io/)
 
-[Visit the room](https://soyelshyngys.github.io/) · [Projects](https://soyelshyngys.github.io/#projects) · [Notebook](https://soyelshyngys.github.io/#notebook) · [Text view](https://soyelshyngys.github.io/#reader)
+[Visit the room](https://soyelshyngys.github.io/) · [soyelOS](https://soyelshyngys.github.io/#desktop) · [Projects](https://soyelshyngys.github.io/#projects) · [Notebook](https://soyelshyngys.github.io/#notebook) · [Text view](https://soyelshyngys.github.io/#reader)
 
 I’m Shyngys Baizhan, a machine learning engineer and triathlete based in Astana. This is my interactive portfolio. Load one of five project disks, read my work notebook or turn the pedals on my indoor trainer.
 
@@ -12,7 +12,16 @@ Use `npm start` with Python 3 and open [the room](http://127.0.0.1:8439/). Any H
 
 ## Explore
 
-Drag across the room or use the arrow keys with the canvas focused. The mouse wheel or plus and minus keys adjust zoom. Press 0 to reset, and Escape to exit a section. The monitor leads to projects, the notebook to experience and the downloadable CV, and the window to the snowfall benchmark. The bike and medal tell the endurance story. The headphones toggle the music and the lamp changes the lighting. The mug opens professional contacts.
+Drag across the room or use the arrow keys with the canvas focused. The mouse wheel or plus and minus keys adjust zoom. Press 0 to reset, and Escape to exit a section. The monitor opens soyelOS, the notebook holds experience and the downloadable CV, and the window leads to the snowfall benchmark. The bike and medal tell the endurance story. The headphones toggle the music and the lamp changes the lighting. The mug opens professional contacts.
+
+### On the desk
+
+- Open [soyelOS](https://soyelshyngys.github.io/#desktop) and choose a file to feed its floppy into the computer. Drag the window by its title bar on larger screens. Escape closes the window, then returns to the room. The desktop fills the viewport on a phone.
+- In Terminal, try `ls`, `cat snowfall`, `open framebench` or `help`. Type `run` for a lap along the river. The command list in `docs/shell.js` uses the same project records as the notebook. Terminal history stays in page memory and the commands have no access to a system shell.
+- Open Tape deck to play **River Lights** and inspect the [headphones](https://soyelshyngys.github.io/#headphones). On the [keyboard](https://soyelshyngys.github.io/#keyboard), tap the 3D letters or press A S D F G H J K to play an octave. The rows above and below change the register. Muting the backing track leaves the keys playable.
+- Open the [watch](https://soyelshyngys.github.io/#watch) for Astana time. Tap its face to start or pause the stopwatch. **Lap** records a split and **Reset** clears a paused session. Time and the latest eight laps survive room navigation until the page reloads. They are independent of any fitness account.
+
+`docs/computer.js` projects the desktop onto the monitor. `docs/keys.js` matches each keycap to a note, and `docs/watch.js` draws the dial. The sports watch uses a separate compressed Blender mesh from `tools/watch.py`. A simpler case keeps the controls available if that mesh fails to load.
 
 ## Edit
 
@@ -82,7 +91,7 @@ Open [Triathlon](https://soyelshyngys.github.io/#triathlon) or [Running](https:/
 
 ## Version 1.4 · Project disks
 
-Choose [Projects](https://soyelshyngys.github.io/#projects), tap the computer or select a physical floppy. Hover raises a disk, and clicking its label or its matching menu item loads it. The keys 1–5 select a project while browsing disks. Eject or Escape returns the disk. Press Escape again to leave the desk. The sound toggle also enables a brief drive click. Reduced motion skips the camera and disk movement.
+Choose [Projects](https://soyelshyngys.github.io/#projects), tap the floppy drive or select a physical floppy. Hover raises a disk, and clicking its label or its matching menu item loads it. The keys 1–5 select a project while browsing disks. Eject or Escape returns the disk. Press Escape again to leave the desk. The sound toggle also enables a brief drive click. Reduced motion skips the camera and disk movement.
 
 The five direct links are [MRI tumour grading](https://soyelshyngys.github.io/#tumour), [Astana snowfall](https://soyelshyngys.github.io/#snowfall), [Qazaq Whisper](https://soyelshyngys.github.io/#whisper), [Product Matcher](https://soyelshyngys.github.io/#matcher) and [FrameBench](https://soyelshyngys.github.io/#framebench).
 
@@ -123,6 +132,7 @@ python3.11 -m venv .venv
 .venv/bin/python -m pip install bpy==4.5.3 numpy==1.26.4 Pillow==13.0.0
 .venv/bin/python tools/kilim.py
 .venv/bin/python tools/studio.py
+.venv/bin/python tools/watch.py
 node tools/bake-desk.mjs
 node tools/bake-ground.mjs
 npm run refresh

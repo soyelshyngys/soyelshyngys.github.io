@@ -1,9 +1,10 @@
-import {desktop,warmCoffee} from './surface.js?v=e729e79bcd27'
+import {sportsWatch} from './watch.js?v=64adbb303d27'
+import {desktop,warmCoffee} from './surface.js?v=e31425c7c47e'
 import {drawProject,drawWallpaper} from './monitor.js?v=a2395b816419'
 import {diskStation} from './disks.js?v=fab3150ff9fa'
 import * as T from './lib/three.module.min.js'
 import {pi,put,mesh,pbr,ink,box,cylinder,quad,cord,ring,texture,glow,fade} from './materials.js?v=548ed6a9738c'
-import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=9583bf9f6912'
+import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=37712ee593c6'
 
 const dark=pbr(0x14151a,.4,.35),brass=pbr(0xb88251,.3,.76)
 function display(parent){
@@ -48,7 +49,7 @@ function display(parent){
     bars.instanceMatrix.needsUpdate=true
   }
   animate(0,false)
-  return {monitor,animate,showProject}
+  return {monitor,panel,animate,showProject}
 }
 function orbitLamp(parent,orbit){
   const lamp=put(parent,new T.Group(),-1.024,0,.209)
@@ -83,14 +84,16 @@ function orbitLamp(parent,orbit){
     for (const flare of bloom)flare.material.opacity=.19*amount
   }}
 }
-export function furniture(scene,register,loader,orbit,sky){
+export function furniture(scene,register,loader,orbit,sky,watchModel){
  const table=put(scene,new T.Group(),0,.735,0)
  desktop(table,loader,sky)
  for (const x of [-1.209,.153]) {
    for(const z of [.036,.701])box(table,dark,x,-.395,z,.046,.68,.055,.007)
    box(table,dark,x,-.699,.366,.046,.06,.7,.006)
  }
- const {monitor,animate,showProject}=display(table),{lamp,shine}=orbitLamp(table,orbit)
+ const {monitor,panel,animate,showProject}=display(table),{lamp,shine}=orbitLamp(table,orbit)
+ const wrist=sportsWatch(table,watchModel)
+ register('watch',wrist.watch)
  const phones=put(table,makeHeadphones(),.092,0,.23)
  phones.scale.multiplyScalar(1.16)
  const book=put(table,makeNotebook(),-.264,0,.608)
@@ -101,7 +104,8 @@ export function furniture(scene,register,loader,orbit,sky){
  mug.scale.multiplyScalar(1.23)
  const station=diskStation(table,register)
  const steam=warmCoffee(table)
- register('work',monitor,kb,mouse)
+ register('work',monitor,mouse)
+ register('keys',kb)
  register('lamp',lamp);register('sound',phones);register('book',book);register('contact',mug)
- return {animate,shine,showProject,steam,book,station}
+ return {animate,shine,showProject,steam,book,station,wrist,panel,keybed:kb.getObjectByName('Sculpted keycaps')}
 }

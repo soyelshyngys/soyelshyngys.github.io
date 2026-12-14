@@ -18,6 +18,7 @@ export function bindSky(onChange){
  const snapshot=()=>mode==='live'?current:previews[mode]
  function update(){
    time.textContent=current.time
+   document.querySelector('.os-clock time').textContent=current.time
    badge.textContent=mode
    const weather=current.weather
    conditions.textContent=weather?

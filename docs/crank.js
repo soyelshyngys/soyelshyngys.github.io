@@ -35,9 +35,19 @@ function finish(root,mobile=true){
 function extrude(outline,d){
  return new T.ExtrudeGeometry(outline,{depth:d,curveSegments:4,bevelEnabled:false}).translate(0,0,-d/2)
 }
+// Give a large ring a round edge without subdividing every tiny relief hole.
+function circle(path,x,y,r,reverse=false){
+ const n=r>.04?64:r>.01?16:8
+ path.moveTo(x+r,y)
+ for(let i=1;i<n;i++){
+   const a=(reverse?-tau:tau)*i/n
+   path.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))
+ }
+ path.closePath()
+}
 function cut(shape,x,y,r){
  const hole=new T.Path()
- hole.absarc(x,y,r,0,tau,true);shape.holes.push(hole)
+ circle(hole,x,y,r,true);shape.holes.push(hole)
 }
 function cog(parent,mat,n,z,inside,phase=0,holes=false){
  const rim=new T.Shape(),r=pitch*n/tau
@@ -51,12 +61,17 @@ function cog(parent,mat,n,z,inside,phase=0,holes=false){
  }
  rim.closePath()
  cut(rim,0,0,inside)
- if(holes)for(let i=0;i<10;i++)cut(rim,...polar(i*tau/10,(inside+r-.004)*.5),(r-inside-.005)*.36)
+ if(holes){
+   const span=(inside+r-.004)*.5
+   // Leave metal between neighbouring holes on the largest cassette cogs.
+   const radius=Math.min((r-inside-.005)*.36,span*.26)
+   for(let i=0;i<10;i++)cut(rim,...polar(i*tau/10,span),radius)
+ }
  const gear=mesh(parent,extrude(rim,.0018),mat,0,0,z)
  gear.rotation.z=phase
 }
 function rod(p,m,x,y,xx,yy,z,d,h){
- const obj=box(p,m,(x+xx)*.5,(y+yy)*.5,z,Math.hypot(xx-x,yy-y),h,d,Math.min(d*.34,.003))
+ const obj=box(p,m,(x+xx)*.5,(y+yy)*.5,z,Math.hypot(xx-x,yy-y),h,d,d<.002?0:Math.min(d*.34,.003))
  obj.rotation.z=Math.atan2(yy-y,xx-x)
 }
 function pedal(root,sign){
@@ -72,7 +87,7 @@ function pedal(root,sign){
    box(p,forged,0,0,s*.029,.071,.014,.011,.003)
    box(p,steel,0,0,s*.0346,.064,.003,.0008)
    for(let j=-2;j<=2;j++){
-     box(p,alloy,s*.034,.009, .012*j,.005,.003,.003,.0008)
+     mesh(p,new T.CylinderGeometry(.0018,.0025,.0036,6),alloy,s*.034,.009,.012*j)
    }
  }
  screw(p,.028,0,.0342)
@@ -85,12 +100,14 @@ function crankset(root){
  const {r,z}=front
  axle(rotor,steel,0,0,0,.0146,.161)
  cog(rotor,steel,34,.044,.055,0,true)
- cog(rotor,alloy,48,z,r-.018,front.enter)
+ cog(rotor,alloy,front.teeth,z,r-.011,front.enter)
  const disc=new T.Shape()
- disc.absarc(0,0,r-.0053,0,tau,false);cut(disc,0,0,r-.0245)
- for(let i=0;i<24;i++)cut(disc,.0828*Math.cos(i*tau/24),.0828*Math.sin(i*tau/24),.0023)
+ circle(disc,0,0,r-.0053);cut(disc,0,0,r-.0245)
+ // The cutouts go all the way through the spider, inside the toothed band.
+ for(let i=0;i<24;i++)cut(disc,.0802*Math.cos(i*tau/24),.0802*Math.sin(i*tau/24),.0036)
  mesh(rotor,extrude(disc,.004),forged,0,0,z+.001)
- torus(rotor,steel,0,0,z+.003,.089,.00115)
+ torus(rotor,steel,0,0,z+.003,.088,.00115)
+ torus(rotor,alloy,0,0,z+.003,.0733,.00065)
  for(let i=0;i<4;i++){
    const a=i*tau/4+.74,x=Math.cos(a),y=Math.sin(a)
    rod(rotor,black,.009*x,.009*y,.08*x-.014*y,.08*y+.014*x,z+.001,.01,.024)
@@ -126,17 +143,50 @@ function crankset(root){
  finish(rotor)
  return {rotor,pedals}
 }
+function frontGuide(guide){
+ // The two stamped plates flank the chain on its approach to the big ring.
+ // Keep the outer wall inside the swept face of the crank arm (z = 64 mm).
+ const plate=new T.Shape()
+ plate.moveTo(-.164,.375)
+ plate.lineTo(-.158,.362)
+ plate.quadraticCurveTo(-.118,.376,-.084,.374)
+ plate.lineTo(-.074,.379)
+ plate.lineTo(-.083,.39)
+ plate.quadraticCurveTo(-.128,.397,-.164,.375)
+ const slot=new T.Path()
+ slot.moveTo(-.148,.373)
+ slot.quadraticCurveTo(-.124,.386,-.096,.386)
+ slot.lineTo(-.098,.38)
+ slot.quadraticCurveTo(-.124,.38,-.148,.37)
+ slot.closePath();plate.holes.push(slot)
+ const cage=new T.ExtrudeGeometry(plate,{depth:.001,curveSegments:7,bevelSize:.0005,bevelThickness:.0004,bevelSegments:2}).translate(0,0,-.0005)
+ mesh(guide,cage,steel,0,0,.039)
+ mesh(guide,cage,steel,0,0,.059)
+ rod(guide,black,-.16,.363,-.149,.367,.049,.021,.004)
+ box(guide,forged,-.109,.392,.049,.024,.009,.021,.0015)
+ mesh(guide,new T.CylinderGeometry(.0208,.0208,.017,24),black,-.13,.421,0).rotation.z=.258
+ box(guide,black,-.13,.421,.026,.026,.019,.022,.003).rotation.z=.258
+ for(const x of [-.138,-.122]){
+   rod(guide,forged,x,.421,x+.013,.397,.039,.014,.01)
+   axle(guide,black,x,.421,.042,.006,.011,16)
+   screw(guide,x,.421,.048)
+ }
+ axle(guide,steel,-.117,.398,.044,.008,.021,16)
+ screw(guide,-.117,.398,.055)
+ cord(guide,steel,[[-.109,.337,.019],[-.125,.382,.024],[-.141,.424,.032]],.001)
+}
 function derailleur(root){
  const rearGear=group(root,rear.x,rear.y,rear.z)
  rearGear.name='Eleven-speed cassette'
  const cogs=[27,25,23,21,19,18,17,16,15,13,11]
  cogs.forEach((n,i)=>{
    const z=(i-6)*.00385
-   cog(rearGear,i===6?steel:alloy,n,z,.012,i===6?rear.enter+rear.start/rear.r:i*.3,i<6)
+   cog(rearGear,i%2?alloy:steel,n,z,.012,i===6?rear.enter+rear.start/rear.r:i*.3,i<6)
    axle(rearGear,steel,0,0,z,.014,.0039)
  })
  finish(rearGear)
  const guide=group(root)
+ frontGuide(guide)
  const idlers=[lower,upper].map(g=>{
    const p=group(root,g.x,g.y,g.z)
    p.name='Jockey wheel'
@@ -152,13 +202,23 @@ function derailleur(root){
    rod(guide,forged,lower.x,lower.y,upper.x,upper.y,z,.003,.014)
    rod(guide,steel,lower.x+.005,lower.y+.009,upper.x,upper.y-.01,z+.0016,.0007,.002)
  }
+ axle(guide,black,rear.x,rear.y,.078,.014,.008)
+ axle(guide,steel,rear.x,rear.y,.083,.01,.003,12)
+ axle(guide,black,rear.x,rear.y,.085,.005,.002,6)
  axle(guide,black,rear.x,rear.y-.018,.066,.011,.017)
  screw(guide,rear.x,rear.y-.018,.076)
- rod(guide,forged,rear.x,rear.y-.022,upper.x+.017,upper.y+.021,.063,.018,.027)
+ // Twin links and pivot pins form the rear derailleur's parallelogram.
+ for(const dy of [-.008,.008]){
+   rod(guide,forged,rear.x,rear.y-.022+dy,upper.x+.017,upper.y+.021+dy,.066,.014,.011)
+ }
  rod(guide,steel,upper.x+.017,upper.y+.021,upper.x,upper.y,.06,.017,.018)
+ axle(guide,black,upper.x+.017,upper.y+.021,.065,.013,.021,20)
+ screw(guide,upper.x+.017,upper.y+.021,.076)
  axle(guide,black,upper.x,upper.y,.053,.013,.014)
  screw(guide,upper.x,upper.y,.062)
- cord(guide,grip,[[-.313,.325,.052],[-.417,.338,.061],[-.508,.355,.078],[-.545,.314,.081],[-.493,.271,.069],[-.449,.288,.067]],.0025)
+ cord(guide,grip,[[-.313,.325,.045],[-.417,.338,.061],[-.508,.355,.092],[-.545,.314,.089],[-.493,.271,.069],[-.45,.289,.067]],.0025)
+ rod(guide,steel,-.472,.276,-.453,.287,.067,.009,.009)
+ rod(guide,black,-.468,.278,-.46,.283,.067,.011,.011)
  finish(guide,false)
  return [rearGear,...idlers]
 }
@@ -175,7 +235,11 @@ function chain(root){
  const leaf=extrude(shape,.00082)
  const pair=mergeGeometries([leaf.clone().translate(0,0,.00228),leaf.clone().translate(0,0,-.00228)])
  const pins=new T.CylinderGeometry(.00182,.00182,.0081,9).rotateX(Math.PI/2)
- const rollers=new T.CylinderGeometry(.0032,.0032,.0041,10).rotateX(Math.PI/2)
+ // Rivet centres share the roller transforms to avoid an extra draw call.
+ const rollers=mergeGeometries([
+   new T.CylinderGeometry(.0032,.0032,.0041,8),
+   new T.CylinderGeometry(.00095,.00095,.0084,6)
+ ]).rotateX(Math.PI/2)
  function repeat(geo,mat,name){
    const m=new T.InstancedMesh(geo,mat,path.count)
    m.name=name;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -183,9 +247,9 @@ function chain(root){
    root.add(m);return m
  }
  const plates=repeat(pair,pbr(0xffffff,.32,.48),'Moving side plates')
- const studs=repeat(pins,black,'Chain pins'),drums=repeat(rollers,steel,'Rollers')
+ const studs=repeat(pins,black,'Chain pins'),drums=repeat(rollers,alloy,'Rollers')
  for(let i=0;i<path.count;i++){
-   plates.setColorAt(i,new T.Color(i===2||i===58?0xffaf37:i%2?0xd6d7da:0xa7a7a5))
+   plates.setColorAt(i,new T.Color(i===2||i===58?0xffaf37:i%2?0xe3e4e4:0x939ba0))
  }
  const matrix=new T.Matrix4(),v=new T.Vector3(),w=new T.Vector3(),mid=new T.Vector3()
  const across=new T.Vector3(),normal=new T.Vector3(),scale=new T.Vector3()

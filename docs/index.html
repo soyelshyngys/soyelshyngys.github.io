@@ -27,7 +27,7 @@
 <link rel="preload" href="./assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/courier-prime.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=71cbc87a8834">
+<link rel="stylesheet" href="./site.css?v=4692744a8393">
 <link rel="icon" href="./assets/stride.svg?v=7fe6ebed02bf" type="image/svg+xml">
 </head>
 <body class="booting">
@@ -45,7 +45,8 @@
 <div class="vignette"></div>
 <div id="pedal-cue" aria-hidden="true" hidden><svg viewBox="0 0 64 64"><path d="M12 45a24 24 0 0 1 31-34m9 8a24 24 0 0 1-31 34"/><path d="M36 13l8-2-3-8M28 51l-8 2 3 8"/></svg></div>
 <div id="markers" aria-label="Objects in the room" hidden>
-<button data-action="work" aria-label="Monitor, open projects"><span>Projects</span></button>
+<button data-action="desktop" aria-label="Monitor, open soyelOS"><span>Open soyelOS</span></button>
+<button data-action="keys" aria-label="Play notes on the keyboard"><span>Play the keys</span></button>
 <button data-action="drive" aria-label="Choose a project disk"><span>Project disks</span></button>
 <button data-action="book" aria-label="Notebook, experience and CV"><span>Notebook & CV</span></button>
 <button data-action="bike" aria-label="Bike and Zwift trainer, triathlon"><span>Triathlon</span></button>
@@ -55,6 +56,7 @@
 <button data-action="sound" aria-label="Headphones, play audio" aria-pressed="false"><span>Play music</span></button>
 <button data-action="contact" aria-label="Coffee, contact Shyngys"><span>Get in touch</span></button>
 <button data-action="race" aria-label="IRONMAN finisher medal"><span>Race day</span></button>
+<button data-action="watch" aria-label="Sports watch and stopwatch"><span>Stopwatch</span></button>
 </div>
 <header id="topbar">
 <button data-action="home" class="brand" aria-label="soyelshyngys, return home"><img class="stride" src="./assets/stride.svg?v=7fe6ebed02bf" alt=""><span>soyelshyngys</span></button>
@@ -87,6 +89,57 @@
 <button data-action="reader" aria-label="Text view"><svg><use href="#list"/></svg><span>Text view</span></button>
 </div>
 </footer>
+<section id="computer" aria-label="soyelOS desktop" hidden>
+  <canvas id="wallpaper" width="448" height="246" aria-hidden="true"></canvas>
+  <div class="os-menu">
+    <img src="./assets/stride.svg?v=7fe6ebed02bf" alt=""><strong>soyelOS</strong>
+    <button data-action="sound" aria-pressed="false" aria-label="Play music"><svg><use href="#audio"/></svg></button>
+    <span class="os-clock"><span>Astana </span><time></time></span>
+    <button data-action="home" aria-label="Back to room"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h13"/></svg>Room</button>
+  </div>
+  <div class="os-shelf" role="group" aria-label="Applications">
+    <button data-app="projects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e48648" d="M1 4h9v2h12v14H1z"/><path fill="#f9ecd4" d="M4 8h17v10H4z"/><path fill="#ffcc64" d="M2 10h21l-2 11H1z"/><path fill="#fff3ac" stroke="none" d="M3 11h19v2H3z"/></svg>
+      <span>Projects</span>
+    </button>
+    <button data-app="terminal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b6b9d5" d="M7 22v-2h3v-4h4v4h3v2z"/><rect x="1" y="3" width="22" height="16" fill="#d6dbeb"/><path fill="#162339" d="M3 5h18v12H3z"/><path stroke="#80ffd4" stroke-width="1.8" d="m6 8 4 3-4 3m6 0h6"/></svg>
+      <span>Terminal</span>
+    </button>
+    <button data-action="book">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e77865" d="M4 2h16v20H4z"/><path fill="#ffdfa6" d="M6 1h13v19H6z"/><path stroke="#e18169" d="M9 2v17"/><path d="M3 5h4M3 9h4M3 13h4M3 17h4M11 6h6m-6 3h5m-5 3h4"/></svg>
+      <span>Notebook</span>
+    </button>
+    <button data-app="tape">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" fill="#9e88df"/><rect x="3" y="6" width="18" height="9" fill="#fff1d0"/><path fill="#f18590" d="M3 11h18v4H3z"/><circle fill="#c4acff" cx="7" cy="11" r="2"/><circle fill="#c4acff" cx="17" cy="11" r="2"/><path fill="#646096" d="m5 20 1-3h12l1 3z"/></svg>
+      <span>Tape deck</span>
+    </button>
+    <button data-action="watch">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fd7847" d="M7 1h10v22H7z"/><circle fill="#b8c7d6" cx="12" cy="12" r="9"/><circle fill="#132138" cx="12" cy="12" r="7"/><path stroke="#f9ecb6" stroke-width="2" d="M12 7v5l3 2"/></svg>
+      <span>Watch</span>
+    </button>
+  </div>
+  <section id="os-window" aria-labelledby="os-title">
+    <div class="os-handle"><strong id="os-title"></strong><button type="button" aria-label="Close window"><svg><use href="#close"/></svg></button></div>
+    <div id="os-files" data-window="projects">
+      <div class="os-path"><span>Shyngys / Projects</span><span id="disk-count"></span></div>
+      <div id="os-disks"></div>
+    </div>
+    <div id="os-terminal" data-window="terminal" hidden>
+      <div id="os-log" role="log" aria-label="Terminal output"></div>
+      <form id="os-prompt"><label for="os-input">~ $</label><input id="os-input" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="send" spellcheck="false" aria-label="Terminal command"><button type="submit">Enter</button></form>
+    </div>
+    <div id="os-tape" data-window="tape" hidden>
+      <div class="tape-shell">
+        <div class="tape-label"><span>A</span> River Lights</div>
+        <div class="tape-strip"><i></i><b></b><i></i></div>
+        <div class="tape-bottom">STEREO &nbsp; · &nbsp; 98 BPM</div>
+      </div>
+      <div class="tape-controls"><button data-action="sound" aria-pressed="false">Play music</button><button data-action="phones">Headphones</button></div>
+    </div>
+  </section>
+  <canvas id="os-runner" width="448" height="28" hidden aria-hidden="true"></canvas>
+</section>
 </main>
 <div id="loading">
 <div class="load-art"><img src="./assets/soyelshyngys.png?v=9b04b3502cc6" width="1200" height="630" alt="Shyngys Baizhan · ML engineer and triathlete" fetchpriority="high">
@@ -161,6 +214,6 @@
   </div>
 </section>
 <div id="status" role="status"></div>
-<script type="module" src="./main.js?v=a6f3110bb6f1"></script>
+<script type="module" src="./main.js?v=85e5e09f19e0"></script>
 </body>
 </html>

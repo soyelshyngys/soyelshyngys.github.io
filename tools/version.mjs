@@ -16,7 +16,7 @@ function version(name){
    const source=name==='index.html'?before
      .replace(/<!-- profile -->[\s\S]*?<!-- end profile -->/,'<!-- profile -->\n'+meta(url)+'\n<!-- end profile -->')
      .replace(/<!-- reading -->[\s\S]*?<!-- end reading -->/,'<!-- reading -->\n'+reading+'\n<!-- end reading -->'):before
-   body=source.replace(/(['"])\.\/([\w-]+\.js|site\.css|assets\/(?:desk-light\.webp|ground\.webp|stride\.svg|soyelshyngys\.png|racer-side\.webp|chassis\.bin|studio\.bin|kilim\.webp|astana-(?:day|dusk)\.webp))(?:\?v=[\da-f]+)?\1/g,
+   body=source.replace(/(['"])\.\/([\w-]+\.js|site\.css|assets\/(?:desk-light\.webp|ground\.webp|stride\.svg|soyelshyngys\.png|racer-side\.webp|chassis\.bin|studio\.bin|watch\.bin|kilim\.webp|astana-(?:day|dusk)\.webp))(?:\?v=[\da-f]+)?\1/g,
      (_,quote,source)=>quote+'./'+source+'?v='+version(source)+quote)
    if(body!==before){
      if(checking)throw Error(name+' has outdated asset references. Run node tools/version.mjs')

@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {cityWindow} from './window.js?v=33c86cf297a0'
 import {pbr,box} from './materials.js?v=548ed6a9738c'
-import {installEquipment} from './bike.js?v=cf93c2c50f3c'
+import {installEquipment} from './bike.js?v=6e0a10749252'
 import {medalAndGoggles,books} from './details.js?v=4d4b571b995e'
 
 function surface(loader,name,color=false,repeats=1){
@@ -15,7 +15,7 @@ function surface(loader,name,color=false,repeats=1){
 // Sample visibility in world coordinates, so the mat, boards and joints all
 // share the same contact shadows at the scanned soles, trainer and front tire.
 function ground(scene,station,loader,carpet,sky){
- const shadow=loader.load('./assets/ground.webp?v=a8bd8f7defe0')
+ const shadow=loader.load('./assets/ground.webp?v=77de7f841e71')
  shadow.anisotropy=8
  const oak=surface(loader,'oak',true,2.7)
  const oakNormal=surface(loader,'oak-normal',false,2.7)

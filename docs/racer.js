@@ -4,7 +4,7 @@ import {pbr,texture,generator,mesh} from './materials.js?v=548ed6a9738c'
 
 // Last and tooling. X, Y are profile measurements in the supplied 962 x 630
 // side view, Z is transverse. Fit a 304 mm outsole and loft the sections.
-const {sin,cos,PI:pi,sqrt}=Math
+const {sin,cos,PI:pi}=Math
 const {lerp,smoothstep,clamp}=T.MathUtils
 const profile=pts=>x=>{
  let k=0
@@ -19,21 +19,32 @@ const profile=pts=>x=>{
 const sole=profile([[11,385],[31,427],[64,472],[112,501],[176,515],[258,518],[375,514],[434,514],[586,524],[682,525],[732,518],[809,494],[890,451],[924,417],[937,384],[940,354]])
 const rim=profile([[11,385],[23,367],[53,356],[76,337],[92,335],[158,306],[223,321],[289,340],[343,328],[392,341],[499,372],[609,393],[697,394],[783,390],[847,381],[900,363],[916,356],[940,354]])
 const split=profile([[11,385],[30,378],[114,411],[236,448],[376,412],[471,437],[619,475],[718,453],[827,412],[912,359],[940,354]])
-const width=profile([[11,0],[22,44],[60,91],[129,131],[220,144],[348,139],[447,128],[540,144],[672,172],[748,173],[818,162],[892,120],[927,75],[940,0]])
+const width=profile([[11,0],[22,44],[60,91],[129,131],[220,144],[348,139],[447,128],[540,144],[672,172],[748,173],[818,162],[892,120],[915,86],[927,65],[934,44],[939,18],[940,0]])
 const center=profile([[11,7],[240,8],[446,13],[670,0],[819,-15],[940,-33]])
-const shaft=profile([[87,0],[99,49],[132,87],[185,109],[262,116],[425,110],[494,117],[621,143],[732,157],[827,142],[889,103],[924,58],[935,0]])
-const edge=profile([[87,120],[122,128],[160,164],[205,207],[263,226],[313,213],[364,163],[400,148],[432,182],[486,204],[544,230],[607,252],[669,272],[704,279],[749,281],[882,289],[915,299],[935,356]])
+const shaft=profile([[87,0],[99,49],[132,87],[185,109],[262,116],[425,110],[494,117],[621,143],[732,157],[827,142],[889,103],[915,74],[925,51],[932,30],[935,0]])
+const edge=profile([[87,120],[122,128],[160,164],[205,207],[263,226],[313,213],[364,163],[400,148],[432,182],[486,204],[544,230],[607,252],[669,272],[704,279],[749,281],[824,286],[882,292],[910,299],[926,309],[933,330],[935,356]])
 const gap=profile([[87,0],[126,57],[202,83],[302,84],[374,78],[444,64],[541,61],[626,55],[699,44],[733,0]])
-const crown=profile([[325,172],[383,98],[425,117],[470,140],[504,171],[547,203],[616,230],[669,250],[705,262],[733,280]])
+const crown=profile([[325,172],[383,98],[425,127],[470,149],[504,176],[547,203],[616,230],[669,250],[705,262],[733,280]])
 const heel=x=>30*(1-smoothstep(x,87,198))
 const point=(x,y,z)=>new T.Vector3(x-475,525-y,z+center(x))
-function textile(){
+// Stagger the open stitches in the mesh. The two strands of each stitch
+// overlap their neighbours and leave a small recessed vent at the centre.
+function grain(type){
  const random=generator(461)
  const cloth=texture(256,256,(c,w,h)=>{
    const tile=c.createImageData(w,h)
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-     const a=2*pi*x/8,b=2*pi*y/16
-     const k=(y*w+x)*4,t=141+54*cos(a+.9*sin(b))+39*cos(2*b-a)+32*(random()-.5)
+     const k=(y*w+x)*4
+     let t=145+98*(random()-.5)
+     if(type==='mesh'){
+       const a=2*pi*x/16,b=2*pi*y/16
+       const strand=cos(2*a+2.1*sin(b))+cos(2*b-a)
+       const vent=cos(a+.7*sin(b))+cos(b*.5)*cos(a*.5)
+       t+=28*strand+17*cos(4*a-3*b)-136*smoothstep(vent,.54,1.37)
+     }else if(type==='braid'){
+       const row=y%32<16?y%16:16-y%16
+       t+=16+47*cos(pi*(x+row*.7)/4)+19*cos(pi*y/4)
+     }
      tile.data[k]=tile.data[k+1]=tile.data[k+2]=t
      tile.data[k+3]=255
    }
@@ -46,22 +57,31 @@ function textile(){
 
 // The lateral print follows the shell. At the toe and instep the screen
 // print gives way to the dyed upper. A separate UV set follows the knit.
-function finish(photo,weave,foam){
- const mat=pbr(0xffffff,foam?.61:.84,0,{map:photo,side:T.DoubleSide,vertexColors:true})
+function finish(photo,grainMap,foam){
+ const mat=pbr(0xffffff,foam?.58:.82,0,{map:photo,side:T.DoubleSide,vertexColors:true,
+   bumpMap:grainMap,bumpScale:foam?.31:.67})
  if(!photo){mat.color.setHex(foam?0xff7056:0x232266);return mat}
  mat.customProgramCacheKey=()=>'race-shoe-'+foam
  mat.onBeforeCompile=s=>{
-   s.uniforms.fabric={value:weave}
-   s.vertexShader='attribute vec3 knit; varying vec3 printUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nprintUV=knit;')
-   s.fragmentShader='uniform sampler2D fabric; varying vec3 printUV;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   s.vertexShader='attribute vec3 knit; varying float ink;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvBumpMapUv=knit.xy; ink=knit.z;')
+   s.fragmentShader='varying float ink;\n'+s.fragmentShader.replace('#include <map_fragment>',`
      vec2 sampleAt=vMapUv;
-     // Restore the small midsole legend when the toe faces screen left.
-     vec2 lab=vec2(962.*sampleAt.x,630.*(1.-sampleAt.y));
-     if(${foam?'true':'false'} && abs(lab.x-638.)<40. && abs(lab.y-423.)<12.)sampleAt.x=(1276.-lab.x)/962.;
      vec3 pigment=texture2D(map,sampleAt).rgb;
-     float thread=texture2D(fabric,printUV.xy).r;
-     float detail=1.+(thread-.55)*${foam?'.14':'.65'};
-     diffuseColor.rgb*=detail*mix(vec3(.011,.012,.12),pigment,printUV.z);
+     float grain=texture2D(bumpMap,vBumpMapUv).r;
+     if(${foam?'true':'false'}){
+       // Mirror only the type. Feather the surrounding colour into the foam.
+       vec2 label=vec2(962.*sampleAt.x-638.,630.*(1.-sampleAt.y)-422.);
+       vec2 edge=smoothstep(vec2(35.,6.),vec2(42.,10.),abs(label));
+       vec3 legend=texture2D(map,vec2((638.-label.x)/962.,sampleAt.y)).rgb;
+       pigment=mix(legend,pigment,max(edge.x,edge.y));
+       pigment=mix(pigment,vec3(.016,.017,.117),smoothstep(895.,912.,sampleAt.x*962.));
+       diffuseColor.rgb*=pigment*(1.+.66*(grain-.57));
+     }else{
+       vec3 dye=mix(vec3(.022,.023,.147),pigment,ink);
+       // The heat-transfer graphic fills some of the open mesh.
+       float fabric=1.-.69*smoothstep(.055,.38,dye.g);
+       diffuseColor.rgb*=dye*(1.+fabric*1.75*(grain-.394));
+     }
    `)
  }
  return mat
@@ -73,13 +93,15 @@ function buildShoe(image){
    photo.needsUpdate=true;photo.colorSpace=T.SRGBColorSpace;photo.anisotropy=8
    photo.minFilter=T.LinearFilter
  }
- const weave=textile(),upper=finish(photo,weave,false),foam=finish(photo,weave,true)
- const soleInk=pbr(0x1e1c53,.73,0),rubber=pbr(0x139047,.83,0)
+ const weave=grain('mesh'),upper=finish(photo,weave,false),foam=finish(photo,grain('foam'),true)
+ const soleInk=pbr(0x1e1c53,.73,0),rubber=pbr(0x08643d,.87,0,{bumpMap:foam.bumpMap,bumpScale:.51})
  const midnight=pbr(0x090821,.96,0,{side:T.DoubleSide})
- const trim=pbr(0x282681,.75,0),thread=pbr(0x5149b4,.8,0)
- const binding=pbr(0xff8262,.62,0),shell=pbr(0x25268a,.86,0,{map:weave,side:T.DoubleSide})
- const lace=pbr(0x474cc6,.68,0,{side:T.DoubleSide,map:weave,bumpMap:weave,bumpScale:.00024})
- const laceBack=pbr(0x232576,.78,0,{side:T.DoubleSide})
+ const trim=pbr(0x242372,.75,0),thread=pbr(0x655aa9,.8,0)
+ const braid=grain('braid')
+ const woven={side:T.DoubleSide,map:braid,bumpMap:braid,bumpScale:.64}
+ const binding=pbr(0xf9886d,.72,0),shell=pbr(0x383b95,.86,0,{...woven,map:weave,bumpMap:weave})
+ const lace=pbr(0x544cc6,.72,0,woven),laceBack=pbr(0x413eae,.78,0,woven)
+ const facing=pbr(0x23245e,.69,0,woven)
  function add(m,g){
    if(!parts.has(m))parts.set(m,[])
    parts.get(m).push(g)
@@ -108,36 +130,60 @@ function buildShoe(image){
    add(m,new T.TubeGeometry(track,div,r,7,false))
  }
  const along=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/(n-1)))
- // Stacked rocker. The outward heel flares and the two compression
- // ridges are modeled independently of the printed colour transition.
- const bands=[[0,.668],[.04,.788],[.1,.875],[.2,.953],[.36,1],[.52,.996],[.62,.99],[.73,.948],[.89,1],[.98,.969],[1,.929]]
- function section(x,k){
-   const [t,b]=bands[k]
-   const y=t<=.52?lerp(sole(x),split(x),t/.52):lerp(split(x),rim(x),(t-.52)/.48)
-   const span=width(x)*(b+(k===7?.058*cos((x-214)/93):0))
-   return [y,span]
- }
+ // Four sculpted zones from the tread to the upper. Interpolate each
+ // between its own pair of profiles so creases follow the tool lines.
+ const groove=profile([[30,408],[113,463],[275,477],[479,485],[637,488],[748,465],[922,373]])
+ const crest=profile([[20,378],[143,358],[270,365],[387,398],[508,421],[618,455],[814,402],[930,356]])
+ const base=x=>sole(x)-Math.min(5,(sole(x)-split(x))*.2)
+ // Each entry gives the height within its zone, half-width and occlusion.
+ const bands=[[0,.668,.5],[.23,.871,.64],[.7,.955,.88],[.93,.96,.92],[1,.935,.6],
+    [1.09,.969,.85],[1.46,.997,.95],[1.91,.988,.89],[2,.966,.63],
+    [2.07,1,.95],[2.22,1.008,.98],[2.82,.969,.84],[3,.936,.68],
+    [3.16,.979,.94],[3.56,.996,.96],[3.85,.979,.97],[4,.929,.85]]
+ const run=u=>11+929*(u-.095*sin(2*pi*u))
  for(const side of [1,-1]){
    grid(foam,172,bands.length-1,(u,t)=>{
-     const x=11+929*u,[y,z]=section(x,Math.round(t*(bands.length-1)))
+     const x=run(u),k=Math.round(t*(bands.length-1)),[level,size,shade]=bands[k]
+     const floor=base(x),line=split(x),top=rim(x)
+     const low=clamp(groove(x),lerp(line,floor,.19),lerp(line,floor,.8))
+     const high=clamp(crest(x),lerp(top,line,.24),lerp(top,line,.78))
+     const heights=[floor,low,line,high,top],i=Math.min(3,Math.floor(level))
+     const y=lerp(heights[i],heights[i+1],level-i)
+     const depth=smoothstep(line-top,0,26)
+     const z=width(x)*(level>2?lerp(.965,size,depth):size)
      const sx=clamp(x,25,912),sy=clamp(y,rim(sx)+5,sole(sx)-11)
-     return [point(x,y,side*z),sx/962,1-sy/630,.72+.45*smoothstep(t,0,.4),1,x/81,y/81]
+     return [point(x,y,side*z),sx/962,1-sy/630,shade,1,x/173,y/173]
    },side)
  }
  grid(foam,172,6,(u,t)=>{
-   const x=11+929*u,sx=clamp(x,31,905)
-   return [point(x,rim(x),(.5-t)*1.858*width(x)),sx/962,1-(rim(sx)+7)/630,.85]
+   const x=run(u),sx=clamp(x,31,912)
+   const z=(.5-t)*2*width(x)*lerp(.965,.929,smoothstep(split(x)-rim(x),0,26))
+   return [point(x,rim(x),z),sx/962,1-(rim(sx)+7)/630,.75,1,x/173,z/173]
  })
- grid(soleInk,120,8,(u,t)=>{
-   const x=11+929*u
-   return [point(x,sole(x),(.5-t)*1.337*width(x))]
+ grid(soleInk,172,3,(u,t)=>{
+   const x=run(u)
+   return [point(x,base(x),(.5-t)*1.336*width(x))]
  },-1)
- for(const [start,end] of [[52,356],[563,930]]){
-   grid(rubber,82,8,(u,v)=>{
-     const x=lerp(start,end,u),y=sole(x)
-     return [point(x,Math.min(y+1.2,525)-9*(2*v-1)**6,(v-.5)*width(x)*1.65)]
-   })
+ // Bevel each rubber block into the rocker. Raked gaps separate the
+ // contact patches and a central relief leaves the waist exposed.
+ const tread=[[.07,6],[.1,0],[.7,0],[.805,1.8],[.864,5],[.885,9],[.856,14],[.814,18]]
+ for(const side of [-1,1])for(const [from,to,count] of [[53,354,8],[524,923,12]]){
+   const pitch=(to-from)/count
+   for(let i=0;i<count;i++)grid(rubber,6,tread.length-1,(u,v)=>{
+     const [span,depth]=tread[Math.round(v*(tread.length-1))]
+     const bevel=(2*u-1)**8
+     const x=from+pitch*i+(pitch-2.7)*u+13*(span-.5)
+     const z=width(x)*(span-.034*bevel)
+     return [point(x,Math.min(525,sole(x))-depth-4*bevel,side*z),x/120,z/120]
+   },side)
  }
+ // The forefoot rubber turns up over the toe of the last.
+ const toe=[[915,416,24],[927,411,38],[936,392,45],[941,375,43],[942,353,40],[940,334,34],[935,320,26],[929,315,14]]
+ grid(rubber,14,toe.length-1,(u,v)=>{
+   const [x,y,w]=toe[Math.round(v*(toe.length-1))]
+   const z=w*(2*u-1)
+   return [point(x-z*z*.0049,y+z*z*.003,z),z/80,y/80]
+ },-1)
  const fit=(x,t,side)=>{
    const top=edge(x),a=t*pi*.5
    const X=x+heel(x)*sin(a)
@@ -147,26 +193,31 @@ function buildShoe(image){
  }
  for(const side of [1,-1]){
    grid(upper,168,31,(u,t)=>{
-     const x=87+848*u,{X,H,pt}=fit(x,t,side)
+     const x=87+848*(u-.115*sin(2*pi*u)),{X,H,pt}=fit(x,t,side)
      const sx=clamp(X,121,916)
      const sy=clamp(H,edge(sx)+12,rim(sx)-4)
      const stay=smoothstep(X,370,412)*(1-smoothstep(X,698,732))
      const fade=Math.max(smoothstep(t,.45,.94),stay*(1-smoothstep(H-edge(sx),32,51)))
-     const shade=.84+.44*smoothstep(t,0,.32)-.15*smoothstep(t,.7,1)
-     return [pt,sx/962,1-sy/630,shade,1-fade,x/71,t*2.91]
+     const shade=.61+.56*smoothstep(t,0,.24)-.16*smoothstep(t,.7,1)
+     const arc=(rim(x)-edge(x)+shaft(x)-gap(x))*.82
+     return [pt,sx/962,1-sy/630,shade,1-fade,(X+.17*H)/104,(1-t)*arc/113]
    },side)
-   grid(midnight,130,8,(u,t)=>{
+   grid(midnight,112,6,(u,t)=>{
      const x=87+646*u
-     return [point(x+heel(x),lerp(edge(x),rim(x)+8,t),side*gap(x)*(1-.28*sin(t*pi)))]
+     return [point(x+heel(x)*(1-t),lerp(edge(x),rim(x)+8,t),side*gap(x)*(1-.18*sin(t*pi)))]
    },side)
    // The soft lining and its piping trace the ankle aperture.
    pipe(trim,along(65,u=>fit(87+646*u,1,side).pt),7.9,92)
    pipe(thread,along(50,u=>fit(91+603*u,.966,side).pt),1.55,82)
-   pipe(shell,along(56,u=>fit(87+315*u,1,side).pt.clone().add(new T.Vector3(0,-14,-side*6))),11,60)
+   grid(facing,64,12,(u,v)=>{
+     const x=87+326*u,a=pi*v
+     const z=gap(x)-(4+15*sin(a))*smoothstep(x,87,104)
+     return [point(x+heel(x)+10*sin(a),edge(x)+38*v,side*z),u*4.2,v*.52]
+   },side)
  }
  grid(midnight,34,8,(u,t)=>{
    const x=87+385*u
-   return [point(x+heel(x),rim(x)-11,(1-2*t)*gap(x))]
+   return [point(x,rim(x)-11,(1-2*t)*gap(x)*1.3)]
  })
  // Floating padded tongue. The slight falloff at its edges leaves a shadow
  // under the upper binding instead of running the laces across a solid shoe.
@@ -188,36 +239,75 @@ function buildShoe(image){
  for(let j=0;j<3;j++){
    pipe(welt,along(10,u=>tongue(409+5*j,lerp(-.28+j*.02,.26-j*.11,u))),1.54,12)
  }
- // Each coral loop passes under a separate flat lace. Its profile wraps
- // around the tongue with the top pass raised at every crossing.
- const eyes=[416,482,541,596,649,696]
- function ribbon(a,b,ha,hb,cross,layer){
-   grid(layer?lace:laceBack,36,12,(u,v)=>{
-     const a1=v*2*pi
-     const pressure=sin(pi*u)
-     const x=lerp(a,b,u)+9.45*cos(a1)+cross*3*pressure
-     const side=lerp(ha,hb,u)
-     const h=crown(x)+(edge(x)-crown(x)-2)*Math.pow(Math.abs(side),1.62)
-     const y=h-7.3-(layer?9.4:1)*pressure+3*sin(a1)
-     return [point(x,y,side*gap(x)),u*2,v*.36]
-   },ha>0?1:-1)
+ // The eyestay, grommets and webbing follow the curved quarters. Offset
+ // them towards the surface normal so the laces can tuck into each hole.
+ const eyes=[420,479,535,592,647,692]
+ function surface(x,t,side,lift){
+   const {pt}=fit(x,t,side)
+   pt.y+=lift*sin(pi*t/2)
+   pt.z+=side*lift*cos(pi*t/2)
+   return pt
+ }
+ const seat=.813
+ function eyelet(x,side){
+   const ring=[[-.5,1.26],[2.5,1.07],[2.8,.92],[1,.8]]
+   grid(trim,16,3,(u,v)=>{
+     const [height,r]=ring[Math.round(v*3)]
+     return [surface(x+13*r*cos(2*pi*u),seat+.041*r*sin(2*pi*u),side,2+height)]
+   },side)
+   grid(midnight,16,1,(u,r)=>[surface(x+11*r*cos(2*pi*u),seat+.034*r*sin(2*pi*u),side,2.5)])
  }
  for(const side of [-1,1]){
+   // A small bonded cap on the toe and a narrow rear seam.
+   grid(facing,20,22,(u,v)=>{
+     const x=lerp(861+36*smoothstep(v,0,.69),935,u)
+     const pt=surface(x,v,side,1.05)
+     pt.x+=1.75*smoothstep(x,895,932)
+     return [pt,x/86,v*1.9]
+   },side)
+   grid(facing,5,22,(u,v)=>{
+     const {pt}=fit(87+4*u,v,side)
+     pt.x-=1.4
+     return [pt,u*.31,v*2.1]
+   },side)
+   grid(facing,69,6,(u,v)=>{
+     const x=369+353*u
+     const taper=smoothstep(u,0,.14)*(1-smoothstep(u,.93,1))
+     return [surface(x,1-(.41+.012*sin(x*.12))*taper*v,side,1.6),u*4.1,v*.93]
+   },-side)
+   for(let x=408;x<699;x+=9){
+     pipe(thread,along(3,u=>surface(x+4.8*u,.631,side,1.89)),.98,2)
+   }
+   eyelet(390,side)
    for(let i=0;i<eyes.length;i++){
-     const x=eyes[i],l=i===0?24:18
-     const points=along(17,u=>{
-       const x1=x+(u*2-1)*l
-       const {pt}=fit(x1,.98-.275*sin(pi*u),side)
-       pt.z+=side*2.9
-       return pt
-     })
-     pipe(binding,points,3.9,20)
-     pipe(soleInk,points.map(v=>v.clone().add(new T.Vector3(0,-2,side*-3.5))),4.7,20)
-     if(i>0)ribbon(eyes[i-1],x,side,-side,side,side>0)
+     const x=eyes[i]
+     eyelet(x,side)
+     if(!i)continue
+     const loop=[[.19,.856],[.195,.788],[.26,.715],[.39,.68],[.57,.69],[.73,.735],[.81,.78],[.81,.87]]
+     const path=loop.map(([u,t],j)=>surface(lerp(eyes[i-1],x,u),t,side,j===0||j===7?-3:4.2))
+     pipe(binding,path,3.55,14)
    }
  }
- ribbon(694,696,-1,1,0,true)
- ribbon(424,427,-1,1,0,true)
+ // The lace folds down over the piping at both ends. Flatten and twist
+ // its cross section slightly as the lower pass runs beneath its partner.
+ function ribbon(a,b,side,over){
+   grid(over?lace:laceBack,30,10,(u,v)=>{
+     const q=clamp((u-.18)/.64,0,1),span=sin(pi*q),angle=v*2*pi
+     const half=side*(1-2*q),bend=Math.min(u,1-u)/.18
+     const x=lerp(a,b,.39*u+.61*q)+(6.5+3.6*span)*cos(angle)+side*1.9*sin(2*pi*q)
+     const depth=2.7*sin(angle)+1.8*cos(angle)*sin(2*pi*q)
+     const lift=10+depth
+     const pt=bend<1?
+       surface(x,lerp(seat-.02,1,bend),half,lift*smoothstep(bend,-.09,.62)):
+       point(x,lerp(crown(x),edge(x),half*half)-lift+(over?-1.2:6.1)*span,half*gap(x))
+     return [pt,u*2.08,v*.49]
+   },side)
+ }
+ for(const side of [-1,1])for(let i=1;i<eyes.length;i++){
+   ribbon(eyes[i-1]+5,eyes[i]-5,side,side>0)
+ }
+ ribbon(696,698,-1,true)
+ ribbon(414,416,-1,true)
  // Keep both feet as independent, low-draw-call assemblies sharing the
  // same buffers. Three handles the winding of the mirrored last.
  for(const [mat,geos] of parts){

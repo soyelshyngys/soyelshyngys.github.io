@@ -189,23 +189,69 @@ export function makeNotebook(){
   return p
 }
 
+// Radial sections run from the inside of the cup out to the touch surface.
+// The last coordinate is ambient occlusion in the grooves and cloth recess.
+function earSection(profile,steps,soft=false){
+  const g=new THREE.LatheGeometry(profile.map(([x,r])=>new THREE.Vector2(r,x)),steps)
+  const {position,uv}=g.attributes,colors=new Float32Array(position.count*3)
+  for(let i=0;i<position.count;i++){
+    const j=i%profile.length,u=uv.getX(i),a=tau*u
+    let [x,r,shade=1]=profile[j]
+    if(soft){
+      // The cover gathers at the retaining lip and on the inner wall. Let
+      // the creases die away across the smooth face of the memory foam.
+      const tension=THREE.MathUtils.smoothstep(x,-35,-13)
+      const phase=25*a+2*Math.sin(6*a)+1.4*Math.cos(9*a)+.085*x
+      const fold=(.5+.5*Math.cos(phase))**4*tension
+      r+=(r<30?1:-1)*(.66*fold+.2*Math.sin(17*a)*tension)
+      x+=.26*Math.sin(8*a)+.16*Math.cos(11*a)
+      shade*=1-.23*fold
+    }
+    // The opening is taller than a scaled copy of the outside ellipse.
+    const ry=soft?r*1.03+8.4:r*1.22
+    position.setXYZ(i,ry*Math.sin(a),x,r*Math.cos(a))
+    colors.fill(shade,i*3,i*3+3)
+    if(soft)uv.setXY(i,u*5,j/(profile.length-1))
+    else{
+      const reach=(r+Math.max(0,16-x))/48
+      uv.setXY(i,reach*Math.sin(a),reach*Math.cos(a))
+    }
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3))
+  g.computeVertexNormals()
+  // Match the normals on the two sides of the texture wrap.
+  const normal=g.attributes.normal
+  if(!soft)for(let i=0;i<normal.count;i+=profile.length){
+    normal.setXYZ(i,0,-1,0)
+    normal.setXYZ(i+profile.length-1,0,1,0)
+  }
+  for(let i=0;i<profile.length;i++){
+    const last=i+steps*profile.length
+    const n=vec().fromBufferAttribute(normal,i).add(vec().fromBufferAttribute(normal,last)).normalize()
+    normal.setXYZ(i,n.x,n.y,n.z);normal.setXYZ(last,n.x,n.y,n.z)
+  }
+  return g.rotateZ(-half)
+}
+
 export function makeHeadphones(){
   const p=start('Sony WH-1000XM6')
-  const rubber=satin(0x1d1e22,.83),padded=satin(0x18171a,.92,0,.23)
-  const shell=satin(0x2b2b30,.54),seam=paint(0x08090a,.87)
-  const swivel=satin(0x535158,.37,.68,.06), copper=paint(0xb78658,.34,.73)
-  const leather=satin(0x252327,.66,0,.26)
-  leather.vertexColors=true
-  const pad=new THREE.TorusGeometry(34,11.8,15,52)
-  const uv=pad.attributes.uv,tones=new Float32Array(uv.count*3)
-  // The inside edge of the cushion recedes into the unlit ear cavity.
-  for(let i=0;i<uv.count;i++){
-    const u=uv.getX(i),v=uv.getY(i),radius=Math.cos(v*tau)
-    const shade=.26+.74*THREE.MathUtils.smoothstep(radius,-1,.21)
-    tones.fill(shade,i*3,i*3+3)
-    uv.setXY(i,3*u,v)
-  }
-  pad.setAttribute('color',new THREE.BufferAttribute(tones,3))
+  const rubber=satin(0x202025,.79),seam=paint(0x08090a,.9)
+  const shell=satin(0x303034,.59,0,.052),swivel=satin(0x55545b,.4,.64,.048)
+  const copper=paint(0xb78658,.34,.73)
+  const leather=satin(0x272529,.69,0,.19),moulding=satin(0x323236,.58,0,.047)
+  leather.vertexColors=moulding.vertexColors=true
+  const pad=earSection([
+    [-11,24,.12],[-14,21,.15],[-21,20,.24],[-28,20.5,.47],[-32,22,.76],
+    [-34.7,25,.96],[-35.7,29],[-35.5,34],[-34,39],[-31,42.5],[-28,43.9],
+    [-26.7,44.1,.82],[-26,43.5,.32],[-25.2,44.35,.77],[-22,44.7],[-15,44.2],
+    [-12.5,43.4,.75],[-10.8,42,.36],[-10,36,.18]
+  ],88,true)
+  const cup=earSection([
+    [-11,0,.2],[-11,41,.25],[-10.7,43.7,.36],[-9.8,44.5,.66],[-8.2,45],
+    [5,45],[9,44.5],[11.6,43.7],[12.7,42.8,.75],[12.95,41.4,.19],
+    [13.6,41.35,.1],[14,42.4,.5],[15.6,42.85],[18,42.2],[20,40.6],
+    [21.7,37],[23.4,29],[24.1,16],[24.3,0]
+  ],52)
   round(p,seam,0,1.6,0,58,3)
   round(p,shell,0,5.3,0,57,5.2,58)
   round(p,rubber,0,8.2,0,54,1,56.9)
@@ -214,74 +260,180 @@ export function makeHeadphones(){
   const set=group(p,0,0,0)
   set.rotation.y=.65
   block(set,rubber,0,253,0,38,11,48,5)
-  // Flat padded arch with a narrow seam, then exposed sliders at both ends.
-  const arch=(m,w,h,rad,cy,low,high)=>{
-    const g=new THREE.BoxGeometry(w,h,28,68,2,3)
-    const pos=g.getAttribute('position')
-    for(let i=0;i<pos.count;i++){
-      const t=low+(high-low)*(pos.getX(i)/w+.5)
-      const r=rad+pos.getY(i)-Math.pow(pos.getZ(i)/14,4)*1.1
-      pos.setXY(i,r*Math.sin(t),cy+r*Math.cos(t))
-    }
-    g.computeVertexNormals()
-    part(set,g,m)
+
+  // Sweep the leather headband around the stand. A recessed welt separates
+  // the rounded crown from the softer underside, which tapers at the sliders.
+  const bandSection=[[64,0],[64.8,-7],[66.7,-11],[69,-12.7],[71,-13],
+    [71.7,-12.4,.28],[72.5,-13.3,.8],[75,-12.9],[77.5,-11],[78.8,-7],[79.2,0]]
+  bandSection.push(...bandSection.slice(0,-1).reverse().map(([r,z,c])=>[r,-z,c]))
+  const band=new THREE.LatheGeometry(bandSection.map(([r,z])=>new THREE.Vector2(r,z)),48,-1.47,2.94)
+  const {position,uv}=band.attributes,tones=new Float32Array(uv.count*3)
+  for(let i=0;i<position.count;i++){
+    const [r,z,c=1]=bandSection[i%bandSection.length]
+    const u=uv.getX(i),t=(u-.5)*2.94,end=THREE.MathUtils.smoothstep(Math.abs(t),.95,1.47)
+    const radius=r+(77-r)*end*.35
+    position.setXYZ(i,radius*Math.sin(t),z*(1-.12*end),radius*Math.cos(t))
+    tones.fill(c,i*3,i*3+3)
+    uv.setX(i,u*4)
   }
-  arch(shell,200,7.4,75,194,-1.47,1.47)
-  arch(padded,200,8.5,67.7,194,-1.12,1.12)
-  const logo=texture(512,144,(c)=>{
-    c.fillStyle='#d6a778';c.textAlign='center';c.font='bold 118px Georgia, serif';c.fillText('SONY',256,114)
+  band.setAttribute('color',new THREE.BufferAttribute(tones,3))
+  band.computeVertexNormals()
+  part(set,band,leather,0,194,0).rotation.x=-half
+  const logo=texture(384,104,c=>{
+    c.fillStyle='#e5b98a';c.textAlign='center';c.font='bold 93px Georgia, serif';c.fillText('SONY',192,85)
   })
   const type=paint(0xffffff,.42,.06,{map:logo,alphaTest:.23})
-  const oval=(g,m,x,r,depth,rb=r)=>{
-    const o=rod(g,m,x,0,0,r,depth,rb)
-    o.scale.x=1.22
-    return o
-  }
   for(const side of [-1,1]){
-    const bridge=group(set,side*75,185,0)
-    bridge.rotation.z=-side*.06
-    block(bridge,swivel,0,4,0,7,26,21,2)
-    block(bridge,rubber,0,-16,0,10,24,23,3.6)
-    block(bridge,copper,0,-7,0,10.2,1.35,23.2,.58)
+    const bridge=group(set,side*74.5,185,0)
+    bridge.rotation.z=side*.04
+    block(bridge,swivel,0,6,0,6.4,23,17,2,1)
+    block(bridge,rubber,0,16,0,10,4.6,23.5,2)
+    block(bridge,shell,0,-4,0,11.6,19,24,4)
+    block(bridge,seam,0,-12,0,10.8,1.3,23,.6,1)
+    const label=part(bridge,new THREE.PlaneGeometry(18,4.9),type,side*5.86,-3,0)
+    label.rotation.y=side*half
+    // Hinge pin across the slider and a short swivelling neck into the cup.
+    for(const [m,r,length] of [[swivel,4.7,23],[rubber,3.6,23.5],[copper,1.4,23.8]]){
+      round(bridge,m,0,-12,0,r,length,r,16).rotation.x=half
+    }
+    const neck=group(bridge,0,-18,-1.5)
+    neck.rotation.x=.24
+    round(neck,rubber,0,0,0,5.9,13,6.4,24)
+    round(neck,copper,0,-2,0,6.4,1.05,6.4,24)
+    round(neck,shell,0,-5,0,7.1,4,8,24)
     const ear=group(set,side*61,110,0)
-    // Both cups use the same local tilt. The left y rotation mirrors it.
     ear.rotation.z=-.24
     ear.rotation.x=-.13
     ear.rotation.y=side*.13
     if(side<0)ear.rotation.y+=PI
-    block(ear,shell,5,54,0,15,25,25,6)
-    oval(ear,shell,2,45,22,44.7)
-    oval(ear,seam,13.6,44.3,1.4)
-    oval(ear,rubber,16.3,43.4,4,44.5)
-    const dome=part(ear,new THREE.SphereGeometry(1,42,28),shell,18,0,0)
-    dome.scale.set(6.3,52.8,43.2)
-    oval(ear,seam,-10,41.3,3.5)
-    oval(ear,padded,-13,30,2.8)
-    const cushion=part(ear,pad,leather,-21,0,0)
-    cushion.rotation.y=half;cushion.scale.set(1,1.23,1.2)
-    const label=part(ear,new THREE.PlaneGeometry(32,9),type,24.45,0,0)
-    label.rotation.y=half
-    for(const a of [1.96,2.08,2.2,4.3,4.42]) {
-      const pin=part(ear,new THREE.SphereGeometry(1,8,6),seam,9.6,54.65*Math.sin(a),44.85*Math.cos(a))
-      pin.scale.set(1.4,1,1)
+    part(ear,cup,moulding)
+    part(ear,pad,leather)
+    const cloth=rod(ear,seam,-12,0,0,26,3)
+    cloth.scale.x=1.48
+
+    // Mount each control normal to the local surface of the elliptical rim.
+    const rim=(x,a)=>{
+      const mount=group(ear,x,54.9*Math.sin(a),45*Math.cos(a))
+      mount.rotation.x=-Math.atan2(Math.sin(a)/1.22,Math.cos(a))
+      return mount
     }
-    block(ear,swivel,1,-54,0,5,4,14,1.9)
+    for(const a of [.88,2.26,-.11,PI+.11]){
+      const mic=rim(5,a)
+      block(mic,seam,0,0,-.36,2.2,8,1.2,.6,1)
+    }
+    if(side<0){
+      const nc=rim(-1,PI+.54),power=rim(-1,PI+.93),jack=rim(-1,PI+1.39)
+      block(nc,seam,0,0,-.25,6.6,14,1.6,.8,1)
+      block(nc,shell,0,0,.48,5.6,12.8,2,1,1)
+      for(const [m,r,z] of [[seam,4.5,0],[shell,3.8,1]]){
+        round(power,m,0,0,z,r,1.4,r,20).rotation.x=half
+      }
+      for(const [m,r,z] of [[swivel,3.3,0],[seam,2.4,.34]]){
+        round(jack,m,0,0,z,r,.8,r,20).rotation.x=half
+      }
+    }else{
+      const usb=rim(-1,-1.24)
+      block(usb,swivel,0,0,-.2,5.1,11,1.45,.7,1)
+      block(usb,seam,0,0,.12,4.1,10,1.1,.55,1)
+      block(usb,rubber,0,0,.55,1.1,7,.5,.23,1)
+    }
   }
   return p
 }
 
+// Write the scalloped keycaps directly into one indexed mesh. Each row has
+// its own pitch. The silkscreen follows the dished surface down to its centre.
+function keycaps(assembly,keys){
+  const atlas=texture(2048,716,(c,w,h)=>{
+    c.fillStyle='#1a1a1f';c.fillRect(0,0,w,h)
+    c.scale(w/430,h/150);c.translate(215,75)
+    c.textAlign='center';c.textBaseline='middle'
+    const shifted={'1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')',
+      '−':'_','=':'+','[':'{',']':'}',';':':','’':'"','/':'?',',':'<','.':'>','~':'~','|':'|'}
+    for(const {key,x,z,width,depth,tint} of keys){
+      c.fillStyle=tint
+      c.fillRect(x-width/2-.7,z-depth/2-.8,width+1.4,depth+1.6)
+      if(key==='_')continue
+      c.fillStyle='#fff6df'
+      if(shifted[key]){
+        c.font='500 3.85px Arial, sans-serif'
+        c.fillText(shifted[key],x,z-2.8)
+        c.font='500 4.5px Arial, sans-serif'
+        c.fillText(key==='~'?'`':key==='|'?'\\':key,x,z+2.3)
+      }else{
+        c.font='500 '+(key.length>3?3.8:key.length>1?4.3:5.25)+'px Arial, sans-serif'
+        c.fillText(key,x,z)
+      }
+    }
+  })
+  atlas.anisotropy=8
+  const positions=[],normals=[],uv=[],grainUV=[],tones=[],indices=[]
+  const sections=[]
+  const n=vec()
+  for(const {key,x,z,width,depth,row} of keys){
+    const high=[16,15.4,14.4,13.95,14.1,14.7][row]
+    const slope=[-.08,-.1,-.07,-.03,.015,.052][row]
+    const dish=key==='_'?0:.78
+    // Four rings form the skirt and a rolled shoulder. Each edge has
+    // seven samples, including the flat transition onto each corner.
+    const start=positions.length/3
+    for(const [inset,level,up,tone] of [[0,4.3,.13,.24],[1.12,-1.4,.19,.72],[1.55,-.38,.72,.95],[2.34,0,1,1]]){
+      const a=width/2-inset,b=depth/2-inset,corner=1.25-.26*inset
+      for(const side of [1,-1]){
+        for(let j=-3;j<=3;j++){
+          const edge=Math.abs(j)===3
+          const dx=side*(edge?Math.sign(j)*a:j*(a-corner)/2)
+          const dz=side*(edge?b-corner:b)
+          const y=level>0?level:high+level+slope*dz+dish*(dx/a)**2
+          positions.push(x+dx,y,z+dz)
+          const lateral=Math.sqrt(1-up*up)*(edge?Math.SQRT1_2:1)
+          n.set((edge?Math.sign(dx)*lateral:0)-up*2*dish*dx/(a*a),up,side*lateral-slope*up).normalize()
+          normals.push(n.x,n.y,n.z)
+          uv.push(.5+(x+dx)/430,.5-(z+dz)/150)
+          // Unwrap the skirt independently so its grain stays the same
+          // size as the top, even on the narrow sides of the spacebar.
+          const drop=Math.max(0,high-y)
+          grainUV.push((dx+drop*dx/a)/24,(dz+drop*dz/b)/24)
+          tones.push(tone,tone,tone)
+        }
+      }
+    }
+    for(let k=start;k<start+42;k++){
+      const next=(k-start)%14===13?k-13:k+1
+      indices.push(k,next,k+14,next,next+14,k+14)
+    }
+    const top=start+42
+    for(let j=0;j<6;j++){
+      const front=top+j,back=top+13-j
+      indices.push(front,front+1,back,back,front+1,back-1)
+    }
+    sections.push({key,start,end:positions.length/3,triangles:indices.length/3})
+  }
+  const geometry=new THREE.BufferGeometry()
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3))
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
+  geometry.setAttribute('uv1',new THREE.Float32BufferAttribute(grainUV,2))
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(tones,3))
+  geometry.setIndex(indices)
+  const plastic=grain.clone()
+  plastic.channel=1
+  const caps=paint(0xffffff,.65,0,{map:atlas,bumpMap:plastic,bumpScale:.08,roughnessMap:plastic,vertexColors:true})
+  const keybed=part(assembly,geometry,caps)
+  keybed.name='Sculpted keycaps'
+  keybed.userData.sections=sections
+}
+
 export function makeKeyboard(){
   const p=start('Graphite mechanical keyboard')
-  const base=satin(0x37363b,.44,.68,.07), recess=paint(0x101113,.83)
-  const cap=satin(0x45454a,.65), mod=satin(0x292b32,.67)
-  const accent=satin(0xc67337,.57)
-  for(const plastic of [cap,mod,accent])plastic.vertexColors=true
+  const base=satin(0x424146,.46,.64,.07),recess=paint(0x101113,.83)
   block(p,recess,0,3,0,426,6,146,2)
-  block(p,base,0,10,0,430,15,150,4)
-  block(p,recess,0,17,0,424,3,144,1.4)
+  block(p,base,0,9,0,430,13,150,4)
   const assembly=group(p,0,18,0)
   assembly.rotation.x=.025
-  const row=(s)=>s.split(' ').map(token=>{
+  block(assembly,base,0,-3.6,0,429,6,149,2.4)
+  block(assembly,recess,0,-.7,0,422,2.4,142,1.1)
+  const row=s=>s.split(' ').map(token=>{
     const [key,n]=token.split(':')
     return [key,n?Number(n):1]
   })
@@ -294,56 +446,53 @@ export function makeKeyboard(){
     row('ctrl:1.25 fn:1.25 alt:1.25 _:6.25 alt:1.25 fn:1.25 cmd:1.25 ctrl:1.25')
   ]
   const nav=['ins home pg↑','del end pg↓','- - -','- ↑ -','← ↓ →']
-  const shapes=new Map()
-  const legends=[]
-  const pitch=22.1,first=-203.8
-  function keyRow(keys,start,z,fn=false){
+  const keys=[],pitch=22.1
+  function keyRow(layout,start,z,row){
     let x=start
-    for(const [key,width] of keys){
-      const w=width*pitch
+    for(const [key,units] of layout){
+      const w=units*pitch
       if(key!=='-'){
-        const special=key==='esc'||key==='enter'
-        const color=special?accent:(fn||width>1||key.length>1?mod:cap)
-        const id=String(width)+'-'+fn
-        const depth=fn?17:20
-        if(!shapes.has(id)){
-          const geom=new RoundedBoxGeometry(w-1.65,13,depth,1,1.24)
-          const {position:a,uv}=geom.attributes
-          const colors=new Float32Array(a.count*3)
-          for(let i=0;i<a.count;i++){
-            const t=(a.getY(i)+6.5)/13
-            a.setXYZ(i,a.getX(i)*(1-3*t/(w-1.65)),a.getY(i),a.getZ(i)*(1-.14*t))
-            // Keep grain density across the space bar and shade the gaps.
-            uv.setX(i,uv.getX(i)*width)
-            colors.fill(.19+.81*t*t,i*3,i*3+3)
-          }
-          geom.setAttribute('color',new THREE.BufferAttribute(colors,3))
-          geom.computeVertexNormals()
-          shapes.set(id,geom)
-        }
-        part(assembly,shapes.get(id),color,x+w/2,7.5,z)
-        if(key!=='_') legends.push([key,x+w/2,z])
+        const tint=key==='esc'||key==='enter'?'#cd7539':(!row||units>1||key.length>1?'#30313a':'#4b4c52')
+        keys.push({key,x:x+w/2,z,width:w-1.65,depth:row?20:17,row,tint})
       }
       x+=w
     }
   }
-  qwerty.forEach((keys,i)=>keyRow(keys,first, i===0 ? -59 : -56+i*22.4,i===0))
-  nav.forEach((keys,i)=>keyRow(row(keys),137,-33.6+i*22.4))
-  const ink=texture(2048,716,(c,w,h)=>{
-    c.fillStyle='#fcf5e4';c.textAlign='center';c.textBaseline='middle'
-    for(const [key,x,z] of legends){
-      c.font='500 '+(key.length>3?17:key.length>1?20:25)+'px Arial, sans-serif'
-      c.fillText(key,w*(x/430+.5),h*(z/150+.5))
+  qwerty.forEach((layout,i)=>keyRow(layout,-203.8,i===0?-59:-56+i*22.4,i))
+  nav.forEach((layout,i)=>keyRow(row(layout),137,-33.6+i*22.4,i+1))
+  keycaps(assembly,keys)
+
+  // Exposed switches sit on the tilted plate, below the lip of every cap.
+  // The scene batches these shared parts by material and click action.
+  const nylon=paint(0x393a42,.63),stem=paint(0xae633c,.61)
+  const housing=new THREE.BoxGeometry(15.4,2.2,15.4),slider=new THREE.BoxGeometry(10,3.7,10)
+  const corners=housing.attributes.position
+  for(let i=0;i<corners.count;i++){
+    if(corners.getY(i)>0)corners.setXYZ(i,corners.getX(i)*.86,corners.getY(i),corners.getZ(i)*.86)
+  }
+  housing.computeVertexNormals()
+  for(const {key,x,z,width} of keys){
+    part(assembly,housing,nylon,x,1.55,z)
+    part(assembly,slider,stem,x,4.42,z)
+    if(width>40){
+      const span=key==='_'?54:13.5
+      for(const side of [-1,1])part(assembly,slider,nylon,x+side*span,3.4,z).scale.y=1.65
     }
-  })
-  // One mesh for all the silkscreened key legends.
-  const letters=part(assembly,new THREE.PlaneGeometry(430,150),paint(0xffffff,.73,0,{map:ink,alphaTest:.19}),0,14.07,0)
-  letters.rotation.x=-half
-  const gold=warmMetal()
+    if(key==='F'||key==='J')block(assembly,nylon,x,13.95,z+5,5.5,.85,1.25,.38,1)
+  }
+  // Scallops cut into the edges of the three rotary controls.
+  const gold=warmMetal(),dial=new THREE.CylinderGeometry(7.95,7.95,11.9,56,1,true).toNonIndexed()
+  const rim=dial.attributes.position
+  for(let i=0;i<rim.count;i++){
+    if(Math.round(56*dial.attributes.uv.getX(i))%2){
+      rim.setXYZ(i,rim.getX(i)*.94,rim.getY(i),rim.getZ(i)*.94)
+    }
+  }
+  dial.computeVertexNormals()
   for(const x of [145,165,185]){
-    round(assembly,recess,x,7,-58,8,12)
-    round(assembly,base,x,13.1,-58,6,1.6)
-    round(assembly,gold,x,14,-58,2,.6)
+    part(assembly,dial,recess,x,6.44,-58)
+    round(assembly,base,x,13.1,-58,7.5,1.6,8,28)
+    block(assembly,gold,x,14,-62.5,1.6,.4,4.8,.2,1)
   }
   return p
 }

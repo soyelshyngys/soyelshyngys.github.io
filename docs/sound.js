@@ -138,6 +138,23 @@ export function createSound(report,signal){
    pause(value){if(value!==paused){paused=value;visibility();update()}},
    engage(){if(mechanical)start()},
    drive,
+   // Short piano notes are played only on an explicit key press. Leave the
+   // backing track's saved preference and its separate gain untouched.
+   note(frequency){
+     if(paused||document.hidden)return
+     start()
+     if(!ctx)return
+     const now=ctx.currentTime
+     for(const [multiple,level,tail] of [[1,.093,.88],[2.004,.034,.43],[3.99,.016,.12],[10.4,.006,.028]]){
+       const source=ctx.createOscillator(),gain=ctx.createGain()
+       source.frequency.value=frequency*multiple
+       gain.gain.setValueAtTime(0,now)
+       gain.gain.linearRampToValueAtTime(level,now+.005)
+       gain.gain.exponentialRampToValueAtTime(.0001,now+tail)
+       source.connect(gain).connect(mix)
+       source.start(now);source.stop(now+tail+.005)
+     }
+   },
    disk(){
      if(!ctx||!music||ctx.state!=='running')return
      for(const [offset,freq] of [[0,660],[.039,236],[.096,148]]){

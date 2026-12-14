@@ -1,16 +1,19 @@
+import {bindKeys} from './keys.js?v=863d2f502dbc'
+import {bindComputer} from './computer.js?v=67f6a32851cf'
+import {watchModel} from './watch.js?v=64adbb303d27'
 import {studio,installStudio} from './studio.js?v=1386944d8c34'
 import {bindTrainer} from './trainer.js?v=1396f97aade9'
 import * as T from './lib/three.module.min.js'
 import {HDRLoader} from './lib/HDRLoader.js'
-import {equipment} from './bike.js?v=cf93c2c50f3c'
+import {equipment} from './bike.js?v=6e0a10749252'
 import {mergeGeometries} from './lib/BufferGeometryUtils.js'
 import {panoramas} from './window.js?v=33c86cf297a0'
 import {atmosphere,lights} from './atmosphere.js?v=0b83b077c7dd'
 import {v} from './materials.js?v=548ed6a9738c'
 import {page} from './journal.js?v=f73f943dc861'
 import {projects} from './projects.js?v=1f33b6dfbc14'
-import {furniture} from './desk.js?v=40824079e68d'
-import {buildRoom} from './apartment.js?v=23c4deae6eb7'
+import {furniture} from './desk.js?v=fec87ef71435'
+import {buildRoom} from './apartment.js?v=96ab3f012111'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
 function batch(scene){
@@ -65,7 +68,8 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  const loader=new T.TextureLoader(manager)
  // Draw into canvas textures only after the same handwriting is available on every OS.
  const typefaces=['600 64px Caveat','900 condensed 150px Archivo','64px VT323','16px "Courier Prime"']
- const [gear,environment,asset]=await Promise.all([models,hdr,decor,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
+ const watchAsset=watchModel().catch(()=>null)
+ const [gear,environment,asset,watch]=await Promise.all([models,hdr,decor,watchAsset,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
  progress(55)
  if(environment){
    environment.mapping=T.EquirectangularReflectionMapping
@@ -78,7 +82,9 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  const photos=panoramas(loader,()=>{pending=true})
  const firstLight=photos.prepare(initialSky)
  const {orbit:housing,carpet}=installStudio(scene,asset,loader)
- const {animate,shine,steam,showProject,book,station}=furniture(scene,register,loader,housing,sky.uniforms)
+ const {animate,shine,steam,showProject,book,station,wrist,panel,keybed}=furniture(scene,register,loader,housing,sky.uniforms,watch)
+ const keys=bindKeys(keybed,sound,reduce)
+ const computer=bindComputer(panel,activate)
  const {precipitation,drive}=buildRoom(scene,register,loader,gear,carpet,sky.uniforms,photos.uniforms)
  const trainer=bindTrainer(drive,camera,sound,reduce)
  let closeBike=false
@@ -90,12 +96,13 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    mouse.set(e.clientX/window.innerWidth*2-1,1-e.clientY/window.innerHeight*2)
    ray.setFromCamera(mouse,camera)
    const result=ray.intersectObjects(hits,false)[0]
+   if(view==='keys'&&result?.object===keybed)return keys.hit(result.faceIndex)
    return result?.object.userData.action
  }
  const anchors={
-   work:[-.14,.946,.18],drive:[-.781,.794,.261],book:[-.281,.772,.57],bike:[1.203,.539,-.66],run:[1.053,.094,-.012],
+   desktop:[-.14,.946,.18],drive:[-.781,.794,.261],book:[-.281,.772,.57],bike:[1.203,.539,-.66],run:[1.053,.094,-.012],
    lamp:[-.983,.984,.24],sound:[.091,.934,.328],snow:[2.136,.345,-12],
-   contact:[-1.084,.854,.443],race:[1.864,1.277,-1.464]
+   contact:[-1.084,.854,.443],race:[1.864,1.277,-1.464],watch:[.076,.753,.552],keys:[-.527,.77,.334]
  }
  const points=[...document.querySelectorAll('#markers button')].map(el=>[el,v(...anchors[el.dataset.action])])
  let w=0,h=0,a=1,mobile=false,view='',light=1,amount=1,signal=null,zoom=1,pan=0,tilt=0
@@ -125,6 +132,15 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      ox=0;oy=reserve*.29-(height-h)/2
      return
    }
+   if(view==='desktop'){
+     panel.getWorldPosition(target)
+     base.set(0,0,.84).applyMatrix4(panel.matrixWorld)
+     const {width,height}=panel.geometry.parameters
+     const span=Math.max(width/(a*.92),height/.86)
+     desired=T.MathUtils.radToDeg(2*Math.atan(span/(2*base.distanceTo(target))))
+     ox=oy=0
+     return
+   }
    if(view==='work'){
      const watching=displayed>=0&&displayed===selected
      // Keep the scenery in perspective. The adjacent list reserves horizontal
@@ -152,7 +168,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    }
    if(!view){
      const extra=constrain((.69-a)/.22,0,1)
-     base.set(phone?-.543-.102*extra:.096,phone?1.451:1.36,phone?2.44+.286*extra:2.5+(reach-1)*.53)
+     base.set(phone?-.543-.102*extra:.096,phone?1.451:1.36,phone?2.53+.286*extra:2.5+(reach-1)*.53)
      target.set(phone?-.472-.031*extra:-.014,phone?1.02:.864,0)
      desired=phone?Math.min(67,Math.max(55,2*Math.atan(.598/(a*2.15))*180/Math.PI)):Math.min(55,Math.max(39,44*reach**.60))
    }else{
@@ -160,6 +176,9 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
        contact:[[-.806,1.127,.855],[-1.076,.801,.448],.41],
        bike:closeBike?[[1.082,.466,.212],[.937,.28,-.626],.849]:[[1.365,.656,1.547],[1.241,.491,-.674],2.004],
        run:[[1.22,.263,.535],[1.066,.074,-.065],.527],
+       watch:[[.066,.924,.634],[.076,.751,.552],.136],
+       keys:[[-.407,1.093,.578],[-.44,.763,.334],.501],
+       phones:[[-.04,1.004,.68],[.092,.89,.23],.467],
        race:[[1.795,1.482,-.525],[1.967,1.438,-1.45],.76],
        snow:[[.386,1.44,-.282],[anchors.snow[0],phone?1.96:-.02,-12],10.7],
      }[view]
@@ -167,7 +186,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      const drawerWidth=mobile?0:Math.min(468,Math.max(342,w*.365))+32
      left=drawerWidth/2
      up=mobile?h*.205:0
-     const sport=['bike','race','run'].includes(view)
+     const sport=['bike','race','run','watch'].includes(view)
      const roomWidth=Math.min((w-drawerWidth)/h,mobile?(sport?.84:.74):sport?1.56:2.12)
      desired=T.MathUtils.radToDeg(2*Math.atan(visibleWidth/(2*base.distanceTo(target)*roomWidth)))
      desired=constrain(desired,28,86)
@@ -212,6 +231,10 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    hoverDisk(-1)
    closeBike=false
    trainer.show(next==='bike')
+   wrist.show(next==='watch')
+   keys.show(next==='keys')
+   canvas.tabIndex=next==='desktop'?-1:0
+   computer.show(next==='desktop')
    trainer.closeup(false)
    view=next;pan=tilt=0;zoom=1;framing();pending=true;canvas.style.cursor='grab'
  }
@@ -235,13 +258,13 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  eye.copy(base);aim.copy(target);fov=desired
  let down=null
  function orbit(dx,dy){
-   if(view==="work")return
+   if(view==='work'||view==='desktop')return
    pan=constrain(pan-dx/w*(view?1.9:1.13),view?-.85:-.51,view?.85:.72)
    tilt=constrain(tilt+dy/h*.6,view?-.23:-.22,view?.31:.286)
    framing();pending=true
  }
  function magnify(d){
-   if(view==="work")return
+   if(view==='work'||view==='desktop')return
    zoom=constrain(zoom*d,.88,view?1.68:1.54);framing();pending=true
  }
  canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();magnify(Math.exp(-e.deltaY*.0013))},{passive:false})
@@ -287,11 +310,13 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
        else if(key==='work'&&displayed>=0)activate('next-project')
        else if(!key&&selected===-1)activate('home')
      }else if(view){
-       if(['run','bike','race'].includes(view)&&['run','bike','race'].includes(key))activate(key)
+       if(view==='keys'&&key?.startsWith('note-'))keys.play(key.slice(5))
+       else if(view==='watch'&&key==='watch')activate('timer-toggle')
+       else if(['run','bike','race','watch'].includes(view)&&['run','bike','race','watch'].includes(key))activate(key)
        else if(key==='lamp'||key==='sound')activate(key)
        else if(key!==view)activate('home')
      }
-     else if(key)activate(key)
+     else if(key)activate(key==='work'?'desktop':key)
    }
  })
  function cancel(e){
@@ -312,16 +337,18 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  function placeMarks(){
    for(const [el,pos] of points){
      const p=scratch.copy(pos).project(camera),x=(p.x*.5+.5)*w,y=(.5-p.y*.5)*h
-     const gone=x<20||x>w-20||y<58||y>h-62||p.z>1||p.z<0
+     const gone=x<8||x>w-8||y<58||y>h-62||p.z>1||p.z<0
      el.hidden=gone
-     if(!gone)el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'
+     if(!gone)el.style.transform='translate3d('+constrain(Math.round(x),22,w-22)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'
    }
  }
  let last=0,elapsed=0
  function frame(now){
    if(paused||!reader.hidden)return
-   if((reduce.matches||view==='book')&&!pending&&!station.busy&&!trainer.active)return
-   if(!pending&&!trainer.active&&!station.busy&&now-last<1000/35)return
+   const updatingWatch=(!view||view==='watch')&&wrist.tick(now,view==='watch')
+   const playing=keys.update(now)
+   if((reduce.matches||view==='book'||view==='desktop')&&!pending&&!station.busy&&!trainer.active&&!updatingWatch&&!playing)return
+   if(!pending&&!trainer.active&&!station.busy&&!updatingWatch&&!playing&&now-last<1000/35)return
    const dt=Math.min(.075,(now-last)/1000)
    last=now
    const turning=trainer.update(dt,now)
@@ -344,6 +371,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      camera.fov=fov;camera.setViewOffset(w,h,offX,offY+(view==='book'?notebook.scroll():0),w,h)
      camera.updateMatrixWorld()
      if(view==='book')notebook.project(book,camera,w,h)
+     else if(view==='desktop')computer.project(camera,w,h)
      else placeMarks()
      const changing=sky.update(dt,reduce.matches)
      sky.uniforms.lamp.value=amount
@@ -386,6 +414,8 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      framing();pending=true
    },
    spin:trainer.spinPedals,
+   timer:wrist.control,
+   play:keys.play,
    focusChain(){
      closeBike=!closeBike;pan=tilt=0;zoom=1;trainer.closeup(closeBike)
      framing();pending=true

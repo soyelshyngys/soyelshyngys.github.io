@@ -15,9 +15,10 @@ async function geometry(){
    {get:(s,k)=>s[k]??noop})
  globalThis.document={createElement:()=>({getContext:()=>stub})}
  const {furniture}=await import('../docs/desk.js')
+ const {watchModel}=await import('../docs/watch.js')
  const scene=new THREE.Scene(),groups=[]
  const housing=(await studio(readModel)).getObjectByName('Orbit')
- furniture(scene,(action,...meshes)=>meshes.forEach((mesh,j)=>groups.push([action==='work'&&j===0?'screen':action,mesh])),undefined,housing)
+ furniture(scene,(action,...meshes)=>meshes.forEach((mesh,j)=>groups.push([action==='work'&&j===0?'screen':action,mesh])),undefined,housing,undefined,await watchModel(readModel))
  scene.updateMatrixWorld(true)
  const result=[],point=new THREE.Vector3()
  for(const [role,root] of groups){
