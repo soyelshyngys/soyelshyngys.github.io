@@ -1,7 +1,8 @@
 // Hand-built room props. Scene units are metres. Custom surface grids keep
 // the goggle seals, ribbon folds and leaves smooth at close viewing distances.
 import * as T from './lib/three.module.min.js'
-import {v,pi,put,mesh,pbr,ink,box,cylinder,quad,cord,ring,texture,generator} from './materials.js?v=548ed6a9738c'
+import {medallion,medalShadow} from './medal.js?v=971cb9f3c6b1'
+import {pi,put,mesh,pbr,ink,box,cylinder,quad,cord,texture,generator} from './materials.js?v=548ed6a9738c'
 const tau=pi*2, {sin,cos}=Math
 function grid(parent,mat,n,m,at){
  const g=new T.PlaneGeometry(1,1,n,m)
@@ -24,146 +25,6 @@ function grain(c,w,h,count,seed){
    c.fillStyle=random()<.5?'#fff0db33':'#1b080c45'
    c.fillRect(random()*w,random()*h,1+random()*1.32,.6+random())
  }
-}
-function rimText(c,text,step,y){
- for(let i=0;i<text.length;i++){
-   c.save();c.rotate((i-(text.length-1)/2)*step)
-   c.fillText(text[i],0,y);c.restore()
- }
-}
-function coin(){
- // A recessed blue enamel field with raised cast lettering and pyramid relief.
- const face=texture(768,768,(c,w,h)=>{
-   c.translate(w/2,h/2)
-   const wash=c.createLinearGradient(30,-355,-10,340)
-   wash.addColorStop(0,'#244763');wash.addColorStop(.64,'#112639');wash.addColorStop(1,'#152737')
-   c.fillStyle=wash;c.fillRect(-384,-384,768,768)
-   const circle=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
-   const sun=c.createLinearGradient(0,-103,0,64)
-   sun.addColorStop(0,'#ffcc61');sun.addColorStop(1,'#e45724')
-   circle(46,1,104,sun)
-   for(let i=0;i<32;i++){
-     c.save();c.translate(46,1);c.rotate(tau*i/32)
-     c.fillStyle='#ffbd64';c.fillRect(114,-2,i%2?23:38,4);c.restore()
-   }
-   for(const [x,y,d] of [[-58,-82,218],[107,-32,173],[-173,36,97]]){
-     c.fillStyle='#ffda86';c.beginPath();c.moveTo(x,y);c.lineTo(x-d,y+d);c.lineTo(x+1,y+d);c.fill()
-     c.fillStyle='#bc6d32';c.beginPath();c.moveTo(x,y);c.lineTo(x-1,y+d);c.lineTo(x+d,y+d);c.fill()
-     for(let j=18;j<d;j+=16){
-       c.fillStyle='#733b1f4a';c.fillRect(x-j,y+j,j*2,2)
-     }
-   }
-   c.strokeStyle='#5ac4c9';c.lineWidth=6
-   for(let j=0;j<2;j++){
-     c.beginPath()
-     for(let x=-248+j*12;x<248-j*12;x+=3)c.lineTo(x,149+j*14+sin(x/14)*5)
-     c.stroke()
-   }
-   const gold=c.createLinearGradient(-160,-315,48,324)
-   for(const [at,col] of [[0,'#ffe7a5'],[.36,'#ffcc72'],[.59,'#fff4cc'],[1,'#f5bc62']])gold.addColorStop(at,col)
-   c.textAlign='center';c.fillStyle=gold
-   c.shadowColor='#03080d';c.shadowOffsetY=4;c.shadowBlur=3
-   c.font='900 67px Arial,sans-serif';c.fillText('70.3',0,-174)
-   c.font='bold 71px Arial,sans-serif';c.fillText('EGYPT',0,239)
-   c.font='bold 45px Arial,sans-serif';c.fillText('2026',0,290)
-   c.font='900 48px Arial,sans-serif'
-   rimText(c,'IRONMAN',.154,-299);rimText(c,'FINISHER',-.143,343)
-   c.shadowColor='transparent'
-   for(let j=0;j<2;j++)for(let i=-5;i<=5;i++){
-     const a=i*.115+j*pi
-     circle(cos(a)*325,sin(a)*325,i===0?9:4.3,'#efbe6c')
-   }
-   c.translate(-384,-384);grain(c,w,h,15000,527)
- })
- return pbr(0xffffff,.33,.42,{map:face,bumpMap:face,bumpScale:.00042,envMapIntensity:1.7})
-}
-function reverse(){
- // Dark, recessed cuts in brushed brass. Distances are the nominal courses.
- const stamp=texture(768,768,(c,w,h)=>{
-   const brass=c.createLinearGradient(0,74,695,580)
-   for(const [at,col] of [[0,'#b77638'],[.34,'#ffde94'],[.68,'#d7974d'],[1,'#ffe6a9']])brass.addColorStop(at,col)
-   c.fillStyle=brass;c.fillRect(0,0,w,h)
-   const rnd=generator(199)
-   for(let i=0;i<2200;i++){
-     c.fillStyle=i%2?'#fff6df18':'#632b1214'
-     c.fillRect(rnd()*960-192,rnd()*h,28+rnd()*220,.75)
-   }
-   grain(c,w,h,13000,128)
-   c.translate(384,384)
-   c.strokeStyle=c.fillStyle='#252325';c.lineCap=c.lineJoin='round'
-   c.shadowColor='#fff2c4';c.shadowOffsetY=2
-   function line(weight,x,y,...points){
-     c.beginPath();c.moveTo(x,y);c.lineWidth=weight
-     for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
-     c.stroke()
-   }
-   function circle(x,y,r,weight){
-     c.beginPath();c.arc(x,y,r,0,tau)
-     if(weight){c.lineWidth=weight;c.stroke()}else c.fill()
-   }
-   circle(0,0,346,4);circle(0,0,278,4)
-   for(const side of [-1,1])for(let j=-6;j<=11;j++){
-     c.save();c.rotate(side*(j*.089+.13))
-     line(4,294*side,0,(j%3?308:327)*side,0)
-     c.restore()
-   }
-   c.textAlign='center';c.font='bold 48px Arial,sans-serif'
-   rimText(c,'IRONMAN 70.3',.136,-294);rimText(c,'EGYPT',-.158,330)
-   c.font='900 55px Arial,sans-serif';c.fillText('FINISHER',0,-145)
-   line(4,-177,-119,177,-119)
-   // Three cut pictograms share a baseline above their course lengths.
-   circle(-141,-42,13)
-   line(14,-211,-15,-168,-44,-206,-75,-228,-57)
-   for(const y of [-6,15]){
-     c.beginPath();c.lineWidth=8
-     for(let i=-54;i<=54;i++)c.lineTo(-175+i,y+6*cos(i*pi/18))
-     c.stroke()
-   }
-   circle(-39,-4,24,7);circle(39,-4,24,7);circle(16,-78,12)
-   line(12,3,-61,-20,-39,3,-23,-5,13)
-   line(10,3,-61,20,-39,31,-39)
-   line(7,39,-4,26,-36)
-   circle(198,-81,13)
-   line(16,185,-49,166,-22,202,-11,218,16)
-   line(14,166,-22,150,7,122,-4)
-   line(11,148,-45,166,-62,205,-35,224,-51)
-   for(const x of [-88,88])line(3,x,-69,x,107)
-   for(const [x,leg,km] of [[-175,'SWIM','1.9'],[0,'BIKE','90'],[175,'RUN','21.1']]){
-     c.font='bold 32px Arial,sans-serif';c.fillText(leg,x,63)
-     c.font='900 44px Arial,sans-serif';c.fillText(km+' km',x,115,134)
-   }
-   // Echo the sun and Red Sea on the enamel side.
-   for(let j=-4;j<=4;j++){
-     c.save();c.translate(0,213);c.rotate(j*pi/8)
-     line(5,0,-42,0,j%2?-54:-64);c.restore()
-   }
-   c.beginPath();c.arc(0,213,31,pi,tau);c.fill()
-   line(6,-86,229,86,229);line(5,-52,244,52,244)
- })
- return pbr(0xffffff,.43,.54,{map:stamp,bumpMap:stamp,bumpScale:.00034,envMapIntensity:1.37})
-}
-function lanyard(){
- const ribbon=texture(192,1536,(c,w,h)=>{
-   c.fillStyle='#172d45';c.fillRect(0,0,w,h)
-   for(const x of [6,w-30]){
-     c.fillStyle='#dd4a33';c.fillRect(x,0,24,h)
-     c.fillStyle='#fcce82';c.fillRect(x+10,0,4,h)
-   }
-   c.save();c.translate(w/2,h/2);c.rotate(-pi/2);c.textAlign='center'
-   c.font='900 88px Arial,sans-serif';c.fillStyle='#fcf0dc'
-   c.fillText('IRONMAN  70.3',-260,31)
-   c.fillStyle='#ffad64';c.fillText('EGYPT',323,31)
-   for(const x of [536,574,612]){
-     c.beginPath();c.moveTo(x-33,-46);c.lineTo(x+6,-46);c.lineTo(x+28,45);c.lineTo(x-12,45);c.fill()
-   }
-   c.restore()
-   for(let y=0;y<h;y+=4){
-     c.fillStyle='#05030746';c.fillRect(0,y,w,1)
-     c.fillStyle='#fff0e332';c.fillRect(0,y+1,w,1)
-   }
-   for(let x=0;x<w;x+=7){c.fillStyle='#ecdfcd26';c.fillRect(x,0,1,h)}
- })
- return pbr(0xffffff,.86,0,{map:ribbon,bumpMap:ribbon,bumpScale:.00007,side:T.DoubleSide})
 }
 function goggles(parent,rubber,brass){
  const seal=pbr(0x2b3641,.36,.14)
@@ -211,59 +72,6 @@ function goggles(parent,rubber,brass){
  }
  cord(set,rubber,[[-.010,0,.021],[-.006,.002,.025],[0,.004,.028],[.006,.002,.025],[.010,0,.021]],.0032)
 }
-function medallion(group,brass,bronze,contact){
- // The ribbon pivots at the wall peg. Only the disc turns on the swivel
- // under the buckle, so the lanyard keeps its printed side facing out.
- const peg=put(group,new T.Group(),0,.258,.015)
- const strap=lanyard()
- for(const s of [-1,1])grid(peg,strap,8,32,(u,t)=>{
-   const width=.032*(1-.18*Math.pow(t,5))
-   const x=(u-.5)*width+s*.022*sin(t*pi)*(1+t*.29)+s*.007*t
-   const y=.018+.246*t+.003*(u-.5)*s*sin(t*pi)
-   const z=.013+.006*sin(t*5+s)*sin(t*pi)+.003*sin(pi*u)+s*.0033
-   return [x,y-.258,z-.015]
- })
- const clasp=put(peg,new T.Group(),0,-.242,0)
- box(clasp,brass,0,.002,.003,.040,.004,.005,.001)
- for(const x of [-.018,.018])box(clasp,brass,x,.006,0,.004,.012,.007,.001)
- box(clasp,brass,0,.010,-.004,.040,.004,.005,.001)
- cylinder(clasp,bronze,0,-.003,0,.004,.011)
- cylinder(clasp,brass,0,-.003,0,.005,.002)
- const medal=put(clasp,new T.Group(),0,-.068,0)
- medal.name='Finisher medal'
- medal.rotation.z=.036
- disc(medal,bronze,0,0,0,.06155,.008)
- // A reeded edge catches the light as the two faces pass through profile.
- grid(medal,bronze,384,1,(u,t)=>{
-   const a=u*tau,r=.062+.00022*cos(96*a)
-   return [r*cos(a),r*sin(a),.0066*(t-.5)]
- })
- for(const s of [1,-1]){
-   ring(medal,brass,0,0,s*.0034,.060,.0024)
-   ring(medal,bronze,0,0,s*.0046,.0545,.00067)
-   const face=mesh(medal,new T.CircleGeometry(.058,88),s>0?coin():reverse(),0,0,s*.00426)
-   if(s<0)face.rotation.y=pi
- }
- peg.traverse(o=>{
-   if(o.isMesh)o.userData.imported=o.userData.inkShadow=true
- })
- let lift=0,turn=0
- return {update(dt,inspecting,flip,reduced){
-   const nextLift=inspecting?1:0,nextTurn=inspecting&&flip?1:0
-   if((lift===nextLift&&turn===nextTurn)||(!reduced&&dt<=0))return false
-   const approach=(value,target,step)=>reduced?target:value+T.MathUtils.clamp(target-value,-step,step)
-   lift=approach(lift,nextLift,dt*1.7)
-   turn=approach(turn,nextTurn,dt*1.95)
-   const reach=T.MathUtils.smoothstep(lift,0,1)
-   peg.rotation.x=-.244*reach
-   clasp.rotation.x=.169*reach
-   // Keep enough clearance for the rim, even on a quick open/flip/close.
-   medal.rotation.y=pi*T.MathUtils.smoothstep(turn,0,1)*T.MathUtils.smoothstep(reach,.39,.85)-.012*reach
-   medal.rotation.z=.036*(1-reach)
-   contact.material.opacity=1-.94*reach
-   return true
- }}
-}
 export function medalAndGoggles(scene,register){
  const group=put(scene,new T.Group(),1.866,1.344,-1.49)
  group.name='Race keepsakes';group.scale.setScalar(1.39)
@@ -280,7 +88,7 @@ export function medalAndGoggles(scene,register){
  goggles(group,rubber,brass)
  // Keep the hooks and goggles in contact when the medal lifts off the wall.
  wallShadow(group,false)
- group.userData.medallion=medallion(group,brass,bronze,wallShadow(group,true))
+ group.userData.medallion=medallion(group,wallShadow(group,true))
  register('race',group)
 }
 function wallShadow(group,movable){
@@ -291,15 +99,16 @@ function wallShadow(group,movable){
    for(const [blur,alpha] of [[23,.35],[10,.29],[6,.19]]){
      c.save();c.shadowOffsetX=420;c.shadowOffsetY=3;c.shadowColor='#160901';c.shadowBlur=blur
      c.globalAlpha=alpha;c.translate(-420*.36/w,0)
-     for(const [x,y,r] of movable?[[0,-.052,.063]]:[[.154,.152,.018],[0,.258,.018]]){
-       c.beginPath();c.arc(x,y,r,0,tau);c.fill()
-     }
-     if(!movable){c.beginPath();c.ellipse(.154,-.04,.067,.024,0,0,tau);c.fill()}
-     for(const s of [-1,1]){
-       c.lineWidth=movable?.033:.006;c.beginPath()
-       if(movable){c.moveTo(s*.007,.255);c.quadraticCurveTo(s*.045,.155,0,.016)}
-       else{c.moveTo(.154,.157);c.lineTo(.154+s*.067,-.035)}
-       c.stroke()
+     if(movable)medalShadow(c)
+     else{
+       for(const [x,y] of [[.154,.152],[0,.258]]){
+         c.beginPath();c.arc(x,y,.018,0,tau);c.fill()
+       }
+       c.beginPath();c.ellipse(.154,-.04,.067,.024,0,0,tau);c.fill()
+       for(const s of [-1,1]){
+         c.lineWidth=.006;c.beginPath()
+         c.moveTo(.154,.157);c.lineTo(.154+s*.067,-.035);c.stroke()
+       }
      }
      c.restore()
    }

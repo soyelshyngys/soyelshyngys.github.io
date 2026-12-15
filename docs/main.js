@@ -335,7 +335,7 @@ async function startRoom(){
      const tag=document.createElement('link')
      tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
    }
-   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=e95f1e2da70f'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=c3920fce1362'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
    skies=bindSky(snapshot=>engine?.sky(snapshot))

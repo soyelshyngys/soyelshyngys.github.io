@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {cityWindow} from './window.js?v=33c86cf297a0'
 import {pbr,box} from './materials.js?v=548ed6a9738c'
 import {installEquipment} from './bike.js?v=6e0a10749252'
-import {medalAndGoggles,books} from './details.js?v=2190d7844932'
+import {medalAndGoggles,books} from './details.js?v=caa67ea826cc'
 
 function surface(loader,name,color=false,repeats=1){
  const t=loader.load('./assets/'+name+'.webp')

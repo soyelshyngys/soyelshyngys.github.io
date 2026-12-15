@@ -31,8 +31,44 @@ function setup(){
    }
    return changes
  }
- return {medal,rest,center,face,advance}
+ return {scene,medal,rest,center,face,advance}
 }
+
+test('The casting has open windows and both sculpted wings face the viewer',()=>{
+ const {medal}=setup()
+ const plate=medal.getObjectByName('Enamel face')
+ const ray=new T.Raycaster()
+ function castAt(x,y){
+   const origin=plate.localToWorld(new T.Vector3(x-320,554-y,50))
+   ray.set(origin,new T.Vector3(0,0,-1).transformDirection(plate.matrixWorld))
+   return ray.intersectObject(medal,true)[0]?.object.name
+ }
+ assert.equal(castAt(320,390),undefined)
+ assert.equal(castAt(320,468),'Enamel face')
+ assert.equal(castAt(320,696),'Enamel face')
+ for(const s of [-1,1]){
+   assert.equal(castAt(320+s*76,603),undefined)
+   assert.equal(castAt(320+s*94,518),'Falcon relief')
+ }
+})
+
+test('The ribbon stays threaded through the loop and anchored to the peg during a turn',()=>{
+ const {scene,medal,advance}=setup()
+ const ribbon=scene.getObjectByName('Finisher ribbon')
+ const {position,uv}=ribbon.geometry.attributes
+ const at=i=>new T.Vector3().fromBufferAttribute(position,i)
+ const bottom=position.count-1,top=at(0)
+ assert.equal(uv.getY(bottom),0)
+ const fold=()=>medal.worldToLocal(ribbon.localToWorld(at(bottom)))
+ advance(true,false)
+ const start=fold()
+ for(let i=0;i<34;i++){
+   advance(true,true,1)
+   assert.ok(fold().distanceTo(start)<1e-6)
+   assert.ok(at(0).distanceTo(top)<1e-6)
+ }
+ assert.ok(medal.rotation.y>3)
+})
 
 test('The medal lifts, turns to a distinct clickable reverse, then returns to the wall',()=>{
  const {medal,rest,center,face,advance}=setup(),front=face(),restZ=center().z

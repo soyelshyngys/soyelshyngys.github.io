@@ -13,7 +13,7 @@ import {v} from './materials.js?v=548ed6a9738c'
 import {page} from './journal.js?v=f73f943dc861'
 import {projects} from './projects.js?v=1f33b6dfbc14'
 import {furniture} from './desk.js?v=fec87ef71435'
-import {buildRoom} from './apartment.js?v=83e904f568d5'
+import {buildRoom} from './apartment.js?v=76ef3cf5462b'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
 function batch(scene){
@@ -181,7 +181,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
        watch:[[.066,.924,.634],[.076,.751,.552],.136],
        keys:[[-.407,1.093,.578],[-.44,.763,.334],.501],
        phones:[[-.04,1.004,.68],[.092,.89,.23],.467],
-       race:[[1.86,1.32,-.87],[1.866,1.282,-1.415],.43],
+       race:[[1.86,1.32,-.87],[1.866,1.282,-1.415],mobile?constrain(a*.445,.267,.375):.36],
        snow:[[.386,1.44,-.282],[anchors.snow[0],phone?1.96:-.02,-12],10.7],
      }[view]
      base.fromArray(from);target.fromArray(to)
