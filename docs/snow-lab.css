@@ -32,3 +32,43 @@
  .snow-caption,.snow-source{font-size:.8rem}
  .snow-source{margin-top:16px}
 }
+.snow-modes,.snow-view,.snow-dates,.snow-legend,.snow-adjust{display:flex;gap:6px;align-items:center}
+.snow-modes{margin-bottom:16px}
+.snow-modes button,.snow-view button{flex:1}
+.snow-lab .snow-legend button{flex:1;padding:3px 0;background:transparent;border:none;font-size:1.2rem}
+.snow-legend button:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+.snow-legend .snow-hit,.snow-plot .snow-hit{color:#7bf2ca;stroke:#7bf2ca}
+.snow-legend .snow-miss,.snow-plot .snow-miss{color:#9ad9ff;stroke:#9ad9ff}
+.snow-legend .snow-false,.snow-plot .snow-false{color:#ffad7a;stroke:#ffad7a}
+.snow-plot .snow-absent{stroke:#ebe9ff1a}
+.snow-plot{position:relative;background:#0a0b1d}
+.snow-plot svg{display:block;width:100%;height:76px;stroke-width:.85;stroke-linecap:butt}
+.snow-plot input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;appearance:none;cursor:ew-resize;touch-action:pan-y}
+.snow-plot input::-webkit-slider-thumb{appearance:none;width:4px;height:76px;background:white;box-shadow:0 0 6px black}
+.snow-plot input::-moz-range-thumb{width:4px;height:76px;background:white;border:none;border-radius:0}
+.snow-months{display:grid;grid-template-columns:30fr 31fr 31fr 28fr 31fr;font:1.1rem/1 var(--osd);text-transform:uppercase;color:#abb2ce;margin:5px 0 12px}
+.snow-dates select{min-width:0;flex:1;cursor:pointer}
+.snow-dates select:first-of-type{flex:1.8}
+.snow-lab .snow-dates button{padding:0;width:44px;font:1.8rem/1 sans-serif}
+.snow-view{margin:8px 0 14px}
+.snow-hint{margin:0 0 7px;font-size:.9rem;color:#c5c9dd}
+.snow-predictions{display:grid;gap:2px}
+.snow-lab .snow-predictions button{display:grid;grid-template-columns:1fr 23% 21%;font-size:1.25rem;line-height:1;text-align:left;padding:4px 12px;background:#20243e;border-color:transparent}
+.snow-predictions span+span{text-align:right}
+.snow-predictions button[data-alert=true] span:last-child{color:#ffd895}
+.snow-lab .snow-predictions button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#1a364d}
+.snow-adjust{margin-top:12px;gap:14px}
+.snow-adjust label{flex:1;display:flex;align-items:center;gap:10px;font:1.2rem/1 var(--osd);text-transform:uppercase;flex-wrap:wrap}
+.snow-adjust b{color:var(--accent);font-weight:400}
+.snow-adjust input{flex:1;min-width:90px;height:32px;cursor:pointer;margin:0}
+.snow-adjust+.snow-caption{margin-top:6px}
+@container (max-width:410px){
+ .snow-modes{margin-bottom:8px}
+ .snow-lab .snow-modes button,.snow-lab .snow-view button,.snow-lab .snow-dates select{padding-inline:4px;font-size:1.08rem}
+ .snow-lab .snow-legend button{font-size:1.02rem}
+ .snow-lab .snow-predictions button{font-size:1.14rem;padding-inline:6px}
+ .snow-hint{font-size:.82rem}
+ .snow-lab .snow-dates button{width:38px}
+ .snow-adjust label{display:grid;grid-template-columns:auto 1fr;gap:0 6px}
+ .snow-adjust input{grid-column:1/-1;width:100%}
+}

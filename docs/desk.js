@@ -1,10 +1,10 @@
 import {sportsWatch} from './watch.js?v=b6d73d349cce'
 import {desktop,warmCoffee} from './surface.js?v=e31425c7c47e'
 import {drawProject,drawWallpaper} from './monitor.js?v=a2395b816419'
-import {diskStation} from './disks.js?v=9fcdfd7b2846'
+import {diskStation} from './disks.js?v=2fc390ad1188'
 import * as T from './lib/three.module.min.js'
 import {pi,put,mesh,pbr,ink,box,cylinder,quad,cord,ring,texture,glow,fade} from './materials.js?v=548ed6a9738c'
-import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=79159b621085'
+import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=e412d1db3c8f'
 
 const dark=pbr(0x14151a,.4,.35),brass=pbr(0xb88251,.3,.76)
 function display(parent){

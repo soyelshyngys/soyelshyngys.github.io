@@ -1,0 +1,68 @@
+.rank-shop{container-type:inline-size}
+.shop-layout{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(24px,3.5vw,44px);align-items:start;margin:20px 0}
+.shop-layout>div,.shop-layout fieldset{min-width:0}
+.rank-shop p{font-size:.97rem;margin:0}
+.rank-shop fieldset{border:none;padding:0;margin:16px 0 12px}
+.rank-shop fieldset>div{display:grid;grid-template-columns:minmax(95px,2fr) minmax(0,3fr);gap:9px;margin-top:9px}
+.rank-shop legend,.rank-shop summary,.rank-shop label{font:1.18rem/1.2 var(--osd);color:#c9cee8;text-transform:uppercase;letter-spacing:.03em}
+.rank-shop legend{color:var(--accent);padding:0;margin-bottom:7px}
+.rank-shop fieldset label{display:block}
+.rank-shop fieldset :is(input,textarea){display:block;min-height:44px;border-radius:0;margin-top:3px;padding:6px 9px;border:1px solid #8d96b259;background:#0a0c1e;color:var(--paper);font:16px/1.24 'Courier Prime',monospace;width:100%;min-width:0}
+.rank-shop fieldset input[name=part]{color:var(--accent)}
+.rank-shop summary{cursor:pointer;padding-block:14px;color:var(--accent)}
+.custom-offers{margin-top:12px;border-top:1px dashed #eaf2ff42}
+.shop-board>.lab-tag{display:flex;justify-content:space-between;margin-bottom:8px}
+.shop-hits{display:grid;gap:5px}
+.shop-hits button{display:grid;align-items:center;grid-template-columns:19px minmax(0,1fr) 59px;text-align:left;text-transform:none;font:.9rem/1.25 'Courier Prime',monospace;padding:9px 11px;min-height:56px;overflow-wrap:anywhere}
+.rank-shop fieldset textarea{resize:vertical;min-height:56px;max-height:190px}
+.shop-hits small{display:block;font:1.045rem/1.2 var(--osd);letter-spacing:.035em;opacity:.83;margin-top:3px}
+.shop-hits button b,.shop-hits button strong{font:1.55rem/1 var(--osd)}
+.shop-hits button b{text-align:right}
+.shop-inspect:not(:empty){margin-top:16px;padding:14px;background:#0a0d21}
+.shop-inspect dl{margin:8px 0 0;font-size:.9rem;line-height:1.72}
+.shop-inspect dl div{display:grid;grid-template-columns:minmax(120px,.95fr) 1.25fr}
+.shop-inspect dd{margin:0;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.shop-inspect i{height:8px;background:#232741;flex:1;position:relative}
+.shop-inspect i:before{position:absolute;content:'';left:50%;top:-4px;bottom:-4px;border-left:1px solid #ffffff60}
+.shop-inspect b{position:absolute;top:0;bottom:0;background:var(--accent)}
+.rank-shop .shop-footer,.shop-links{color:#c2c6db;font-size:.85rem}
+.shop-links{margin-top:7px}
+@media(prefers-reduced-motion:no-preference){.shop-hits button{transition:background .15s ease}}
+@container(max-width:695px){
+ .shop-layout{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+ .shop-layout>div{width:100%}
+ .rank-shop fieldset{margin-top:10px}
+ .shop-results{order:2}
+ .custom-offers{margin-top:7px}
+ .shop-hits button{font-size:.84rem;padding:8px}
+ .shop-inspect{padding:10px}
+ .shop-inspect dl{font-size:.82rem}
+ .rank-shop .shop-footer{margin-top:16px}
+}
+.shop-modes{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.shop-modes .lab-tag{margin-left:auto;font-size:1.15rem}
+.shop-study .shop-layout{grid-template-columns:1fr 1fr}
+.shop-study .lab-tag{margin-bottom:8px}
+.shop-methods{display:grid;gap:8px;margin:18px 0}
+.shop-methods div{display:grid;grid-template-columns:9rem 1fr 2ch;align-items:center;gap:12px;font:1.19rem/1.2 var(--osd);text-transform:uppercase}
+.shop-methods i{height:12px;background:#30344a}
+.shop-methods b{height:100%;display:block;background:#aeb7de}
+.shop-methods div:first-child{color:var(--accent)}
+.shop-methods div:first-child b,.shop-audit-0{background:var(--accent)}
+.shop-audit{display:grid;grid-template-columns:repeat(20,1fr);grid-auto-rows:16px;gap:3px;margin:19px 0 9px}
+.shop-audit-1{background:repeating-linear-gradient(45deg,#ff936f 0 3px,#7f3c20 3px 5px)}
+.shop-audit-2{background:#373d5b;box-shadow:inset 0 0 0 1px #989ec0}
+.shop-key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin-bottom:20px}
+.shop-key div{display:flex;align-items:center;gap:5px;font:1.09rem/1.14 var(--osd);text-transform:uppercase}
+.shop-key i{width:11px;height:11px}
+.shop-study .shop-layout>section{min-width:0}
+.shop-study .shop-footer{border-top:1px dashed #eaf2ff42;padding-top:12px}
+@container(max-width:695px){
+ .shop-modes{flex-wrap:wrap;gap:6px}
+ .shop-modes button{flex:1;white-space:nowrap;padding-inline:6px}
+ .shop-modes .lab-tag{width:100%;margin-top:4px}
+ .shop-study .shop-layout{gap:22px}
+ .shop-study .shop-layout>section{width:100%}
+ .shop-key{margin-bottom:10px}
+ .shop-key div{font-size:1rem}
+}

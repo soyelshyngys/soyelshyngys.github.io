@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8439 --bind 127.0.0.1 -d docs",
+    "whisper": "python3 -B tools/whisper_server.py",
     "refresh": "node tools/version.mjs",
     "test": "node tools/version.mjs --check && node --test tools/*.test.mjs"
   }

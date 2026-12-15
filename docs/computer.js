@@ -1,7 +1,7 @@
 import {Matrix4} from './lib/three.module.min.js'
 import {drawSkyline} from './skyline.js?v=5fced98c4185'
-import {projects} from './projects.js?v=4dc8da8e103d'
-import {command} from './shell.js?v=2c3f5d0218f2'
+import {projects} from './projects.js?v=b5f56f8e02fb'
+import {command} from './shell.js?v=233edfa83ac4'
 
 // Pixel runner on the riverbank. The joints change with the foot strike.
 function sprint(canvas){

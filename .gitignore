@@ -11,3 +11,10 @@ node_modules/
 *.fit
 *.tcx
 *.zip
+# Private recordings, optional Python runtime and local checkpoints.
+__pycache__/
+*.wav
+*.safetensors
+*.pt
+*.pth
+.ipynb_checkpoints/

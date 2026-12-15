@@ -1,4 +1,4 @@
-import {projects,measures} from './projects.js?v=4dc8da8e103d'
+import {projects,measures} from './projects.js?v=b5f56f8e02fb'
 import {person} from './profile.js?v=58dee4a46148'
 
 // A small command vocabulary for the portfolio, with no host shell or evaluator.

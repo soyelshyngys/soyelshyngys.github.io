@@ -18,7 +18,7 @@ test('Saved UACC issue times are local and every revealed endpoint is exactly 30
 
 function setup(){
  const select=new EventTarget(),panel=new EventTarget(),score={},reports=[]
- const root={querySelector:s=>({select,'.snow-panel':panel,'.snow-top span':score})[s]}
+ const root={querySelector:s=>({select,".snow-modes":new EventTarget(),'.snow-panel':panel,'.snow-top span':score})[s]}
  panel.querySelector=()=>({focus(){}})
  const cleanup=mount(root,{weather:w=>reports.push(w)})
  function choose(i){
@@ -74,4 +74,57 @@ test('Revisiting an answer keeps its outcome and never counts twice. Closing rel
  choose(1)
  click('next')
  assert.equal(reports.length,count)
+})
+
+import {evaluate,observation} from '../docs/snow-winter.js'
+import {rows,cutoffs} from '../docs/snow-data.js'
+
+test('The full winter archive keeps all 5,145 unique scored half-hours and local calendar boundaries',()=>{
+ assert.equal(rows.length,5145)
+ assert.equal(rows.reduce((sum,row)=>sum+row[1],0),165)
+ assert.equal(report(observation(rows[0])).caption,'1 Nov 2025 · 04:30')
+ assert.equal(report(observation(rows.at(-1)),true).caption,'31 Mar 2026 · 23:30')
+ const boundary=rows.find(row=>observation(row).date==='2026-02-28'&&observation(row).time==='23:30')
+ assert.equal(report(observation(boundary),true).date,'2026-03-01')
+ assert.equal(report(observation(boundary),true).time,'00:00')
+ for(const [i,row] of rows.entries()){
+   if(i>0)assert.ok(row[0]>rows[i-1][0])
+   assert.equal(row.length,8)
+   for(const [j,cut] of cutoffs.entries()){
+     const score=row[3+j]/1e6
+     assert.ok(score>=0&&score<=1)
+     assert.equal(!!(row[2]&(1<<j)),score>=cut)
+   }
+ }
+})
+
+test('Switching from any quiz forecast to its archived counterpart preserves both scores and the observation',()=>{
+ for(const c of cases){
+   const date=report(c).date
+   const row=rows.find(row=>observation(row).date===date&&observation(row).time===c.time)
+   assert.equal(observation(row).snow,c.snow)
+   assert.equal(row[5],Math.floor(1e6*c.airport))
+   assert.equal(row[7],Math.floor(1e6*c.city))
+ }
+})
+
+test('The five original decision masks reproduce the counts from results/test.json',()=>{
+ const expected=[[0,165,0],[14,151,23],[13,152,25],[13,152,28],[9,156,31]]
+ for(const [model,counts] of expected.entries()){
+   const {stats,daily}=evaluate(model)
+   assert.deepEqual([stats.hit.length,stats.miss.length,stats.false.length],counts)
+   for(const key of ['hit','miss','false']){
+     assert.equal(daily.reduce((n,d)=>n+d[key],0),stats[key].length)
+   }
+ }
+})
+
+test('Custom thresholds explore the full tradeoff without mutating the study results',()=>{
+ const original=evaluate(2).stats
+ const loose=evaluate(2,0).stats,tight=evaluate(2,1000).stats
+ assert.equal(loose.hit.length,165)
+ assert.equal(loose.false.length,4980)
+ assert.equal(tight.miss.length,165)
+ assert.equal(tight.false.length,0)
+ assert.deepEqual(evaluate(2).stats,original)
 })

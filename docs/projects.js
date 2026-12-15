@@ -2,7 +2,7 @@ const gh='https://github.com/soyelshyngys/'
 const hf='https://huggingface.co/'
 export const projects=[
  {
-  id:'tumour',cta:'Explore a scan',name:'MRI tumour grading',disk:'Tumour MRI',color:'#d84e31',accent:'#ff906d',
+  id:'tumour',cta:'Compare models',name:'MRI tumour grading',disk:'Tumour MRI',color:'#d84e31',accent:'#ff906d',
   topic:'Medical imaging',question:'How much of a brain scan do you need?',
   story:'I tried grading gliomas using a full MRI, small patches and a crop around the predicted tumour.',
   result:'The crop worked best across three runs on 199 cases from a separate dataset.',
@@ -26,15 +26,15 @@ export const projects=[
   rows:[['Base model',35.5,'35.5%'],['Fine-tuned',6.8,'6.8%']],
   source:'Get the model',url:hf+'InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR'
  },{
-  id:'matcher',cta:'Match listings',name:'Product Matcher',disk:'Matcher',color:'#15946f',accent:'#62deaf',
-  topic:'Search & ranking',question:'One radio or a pack of five?',
+  id:'matcher',cta:'Rank listings',name:'Product Matcher',disk:'Matcher',color:'#15946f',accent:'#62deaf',
+  topic:'Search & ranking',question:'What’s in a part number?',
   story:'Two listings can share an exact model number and still sell you different things. I built a matcher that ranks listings across shops, then checks the pack size.',
   result:'For 100 part-number searches with a known match, I got the right item first 96 times. Keyword search got 88.',
   metric:'First-place matches',sample:'100 searches',ceiling:100,
   rows:[['Keywords',88,'88'],['Reranker',96,'96']],
   source:'Look inside the matcher',url:gh+'marketplace-product-matcher'
  },{
-  id:'framebench',cta:'Judge two clips',name:'FrameBench',disk:'FrameBench',color:'#8759c8',accent:'#c9a5ff',
+  id:'framebench',cta:'Rank video models',name:'FrameBench',disk:'FrameBench',color:'#8759c8',accent:'#c9a5ff',
   topic:'Video model routing',question:'Which video model gets the job?',
   story:'I audited 1,148,689 human votes and built a router that picks a video model from a prompt.',
   result:'On 45 validation prompts it switched away from Seedance 2.5 three times. One switch helped. Two hurt.',

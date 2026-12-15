@@ -8,8 +8,6 @@ import {reading} from './reading.mjs'
 import {program} from '../docs/lab.js'
 import {command} from '../docs/shell.js'
 import {pages} from '../docs/field-notes.js'
-import {rounds} from '../docs/match-lab.js'
-import {voxel} from '../docs/scan-lab.js'
 import {levels,revision} from '../docs/previews.js'
 import {preview} from '../docs/surfaces.js'
 import {sunDirection} from '../docs/atmosphere.js'
@@ -31,29 +29,6 @@ test('Five disks have paired journal entries and demo URLs across the reader, pa
    }
  }
  for(const bad of ['#try-','try-snowfall','#try-constructor','#notes-unknown','#notes-1','#try-matcher/'])assert.equal(program(bad),null)
-})
-
-test('The teaching phantom has a finite central mask, separate from background and scan values',()=>{
- assert.ok(voxel(.37,-.19,0)>256)
- for(const z of [-.9,-.4,.4,.9])assert.ok(voxel(.37,-.19,z)<256)
- for(let x=-1;x<=1;x+=.05)for(let y=-1;y<=1;y+=.05){
-   const gray=voxel(x,y,0)
-   assert.ok(Number.isFinite(gray)&&gray>=0&&gray<512)
-   if(gray>=256)assert.ok(x>.16&&x<.58&&y>-.43&&y<.04)
- }
-})
-
-test('Public retail examples include both a ranking error and a purchase veto',()=>{
- const hits=field=>rounds.filter(r=>r[field]===r.answer).length
- assert.equal(rounds.length,4)
- assert.equal(hits('model'),3)
- assert.equal(hits('words'),0)
- assert.equal(rounds.filter(r=>r.buy).length,1)
- for(const r of rounds){
-   assert.ok(r.items[r.model][2]>r.items[1-r.model][2])
-   if(r.buy)assert.equal(r.model,r.answer)
- }
- assert.ok(rounds.some(r=>r.model===r.answer&&!r.buy))
 })
 
 test('Starter textures resolve with a cache revision and leave full-size files available',()=>{

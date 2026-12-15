@@ -1,6 +1,6 @@
 import {mainRows,navigation,dials} from './keys.js?v=f91054d59663'
-import {page, heightAt} from './journal.js?v=68cb46ef4ca6'
-import {pageInk} from './ink.js?v=2a20bd5b6bdd'
+import {page, heightAt} from './journal.js?v=48e173560cc9'
+import {pageInk} from './ink.js?v=52b12d062fbb'
 import * as THREE from './lib/three.module.min.js'
 import { RoundedBoxGeometry } from './lib/RoundedBoxGeometry.js'
 

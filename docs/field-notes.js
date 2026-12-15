@@ -6,7 +6,7 @@ export const pages={
    route:['Full MRI','Find region','Grade crop'],
    observation:'Every scan ends up in a fixed-size input. A small tumour can lose most of its detail before the classifier sees it. I tried three ways of spending those pixels.',
    decision:'I let the predicted mask choose the crop. On 199 external cases, the crop beat both the full scan and patches across the three-run average.',
-   margin:'What if the mask misses?',next:'Group cases by mask quality and measure how often a bad crop changes the grade. The demo uses a known shape, so it can’t expose that failure.'
+   margin:'What if the mask misses?',next:'Group cases by mask quality and measure how often a bad crop changes the grade.'
  },
  snowfall:{
    heading:'The second station',
@@ -25,11 +25,11 @@ export const pages={
    margin:'Which words survived?',next:'Break down substitutions, insertions and deletions by recording type. Then listen to the recurring mistakes before collecting more data.'
  },
  matcher:{
-   heading:'The missing four radios',
+   heading:'One hyphen, two scores',
    drawing:'M10 22L46 8L79 21L45 36ZM10 22L12 54L45 70L79 55V22M45 36V70M30 14L62 28V43L69 40V25L38 11M19 47L34 54M19 51L32 57',
    route:['Shortlist','Rank SKU','Check offer'],
-   observation:'The search result said FR-510. So did the other shop. But the order was for five radios, and the offer was for one. I needed a separate purchase check.',
-   decision:'The ranker got 96 of 100 known counterparts first in the part-number test. In a separate audit of 100 automatic purchase approvals, only 56 were confirmed, 6 differed and 38 stayed unresolved.',
+   observation:'Sony writes WH-1000XM6/B. B&H writes WH1000XM6/B. In my public ranker, that tiny change turns an exact match into a conflict. Even a perfect model number can’t tell me how many units I’m buying.',
+   decision:'In the original research, the reranker got 96 of 100 known counterparts first in the part-number test. In a separate audit of 100 automatic purchase approvals, only 56 were confirmed, 6 differed and 38 stayed unresolved.',
    margin:'Would I place that order?',next:'Make missing evidence visible. I’d measure the cost of sending an offer to review alongside the cost of approving a wrong one.'
  },
  framebench:{
@@ -38,7 +38,7 @@ export const pages={
    route:['Prompt','MiniLM','14 models'],
    observation:'After auditing 1,148,689 votes, I tried a simple challenge. Could picking a model for each prompt beat always choosing Seedance 2.5?',
    decision:'MiniLM predicted votes a little better by log loss. On 45 validation prompts it changed the model only three times. One switch helped and two hurt. The fixed choice kept the lead, 57.00% to 56.69%.',
-   margin:'Score the switches.',next:'Try a minimum advantage before switching and validate it on fresh prompts. The two historical food examples in the demo use an earlier TF-IDF router.'
+   margin:'Score the switches.',next:'Try a minimum advantage before switching and validate it on fresh prompts. The interactive router uses an earlier TF-IDF model. Check its choices against recorded votes before you try a new prompt.'
  }
 }
 export function mount(root,{project}){

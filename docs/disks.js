@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {projects} from './projects.js?v=4dc8da8e103d'
+import {projects} from './projects.js?v=b5f56f8e02fb'
 import {makeDisk,makeDrive} from './disk-models.js?v=5fef78ad8821'
 import {put,ink,quad,texture,cord,pbr,pi} from './materials.js?v=548ed6a9738c'
 

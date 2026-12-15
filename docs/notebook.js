@@ -1,4 +1,4 @@
-import {page,entries,rule,heightAt,cv} from './journal.js?v=68cb46ef4ca6'
+import {page,entries,rule,heightAt,cv} from './journal.js?v=48e173560cc9'
 import {Vector3} from './lib/three.module.min.js'
 
 // The type and illustrations are in the actual book material. Project invisible

@@ -46,12 +46,14 @@ export const cases=[
 ]
 
 export function report(c,reveal=false){
- const date='2025-12-'+String(c.day).padStart(2,'0')
- const at=new Date(Date.parse(date+'T'+c.time+':00+05:00')+(reveal?1_800_000:0))
+ const issue=c.date||'2025-12-'+String(c.day).padStart(2,'0')
+ const at=new Date(Date.parse(issue+'T'+c.time+':00+05:00')+(reveal?1_800_000:0))
+ const date=new Date(+at+5*3600000).toISOString().slice(0,10)
  const {time,elevation}=climateAt(at)
  const snow=reveal&&c.snow
- const mode=snow?'snow':elevation<-6?'night':elevation<4?'dusk':'day'
- return {mode,time,date,snow,caption:c.day+' Dec 2025 · '+time}
+ const mode=snow?'snow':reveal&&c.rain?'rain':elevation<-6?'night':elevation<4?'dusk':'day'
+ const label=at.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Almaty'})
+ return {mode,time,date,snow,caption:label+' · '+time}
 }
 
 const pct=value=>(100*value).toFixed(2)+'%'
@@ -97,6 +99,10 @@ export function mount(root,{weather}){
  const picks=new Map()
  let index=0
  root.innerHTML=`<section class="snow-lab">
+   <div class="snow-modes" role="group" aria-label="Snowfall demo">
+     <button aria-pressed="true">Quiz · 6</button><button aria-pressed="false">Winter · 5,145</button>
+   </div>
+   <div class="snow-quiz">
    <div class="snow-top"><select aria-label="Forecast date and local time">
      ${cases.map((c,i)=>`<option value="${i}">${report(c).caption}</option>`).join('')}
    </select><span class="lab-tag"></span></div>
@@ -104,10 +110,35 @@ export function mount(root,{weather}){
    <p class="snow-source">Six handpicked forecasts from my winter test. The scene follows local time and the observed weather at the airport.
      <a href="https://mesonet.agron.iastate.edu/request/download.phtml?network=KZ__ASOS" target="_blank" rel="noopener noreferrer">UACC reports ↗</a>
    </p>
+   </div>
+   <div class="snow-winter" hidden></div>
  </section>`
  const select=root.querySelector('select')
  const score=root.querySelector('.snow-top span')
  const panel=root.querySelector('.snow-panel')
+ const modes=root.querySelector('.snow-modes')
+ const quiz=root.querySelector('.snow-quiz'),winter=root.querySelector('.snow-winter')
+ let archive,closed=false
+ async function switchMode(event){
+   const button=event.target.closest('button')
+   if(!button)return
+   const explore=button===modes.lastElementChild
+   for(const item of modes.children)item.setAttribute('aria-pressed',String(item===button))
+   root.scrollTop=0
+   quiz.hidden=explore;winter.hidden=!explore
+   if(!explore)return render()
+   if(archive)return archive.refresh()
+   winter.innerHTML='<p role="status">Loading all 5,145 forecasts…</p>'
+   try{
+     const {explorer}=await import('./snow-winter.js?v=9f526260af72')
+     if(closed||winter.hidden||archive)return
+     archive=explorer(winter,weather,report,cases[index])
+     archive.refresh()
+   }catch(error){
+     console.error(error)
+     winter.innerHTML='<p role="alert">Couldn’t load the archive. Select Winter to retry.</p>'
+   }
+ }
  function render(focus=false){
    const c=cases[index],reveal=picks.has(c)
    select.selectedIndex=index
@@ -138,8 +169,12 @@ export function mount(root,{weather}){
  }
  select.addEventListener('change',choose)
  panel.addEventListener('click',interact)
+ modes.addEventListener('click',switchMode)
  render()
  return ()=>{
+   closed=true
+   modes.removeEventListener('click',switchMode)
+   archive?.close()
    select.removeEventListener('change',choose)
    panel.removeEventListener('click',interact)
  }

@@ -1,70 +1,118 @@
-// Procedural axial teaching phantom. The mask comes from its analytic shape,
-// never a patient, a trained model, or a prediction about a visitor.
-export function voxel(x,y,z){
- const {sin,cos,hypot,abs,atan2}=Math
- const dx=abs(x+.012*sin(y*8)),r=hypot(dx/.79,(y+.04)/.92,z)
- const angle=atan2(y,dx)
- if(r>1.01)return 0
- if(r>.917)return r<.95?12:65+100*sin((r-.95)*52)
- const warp=.034*sin(16*y+z*4)+.019*cos(24*x)
- const a=dx+warp,b=y+.025*cos(11*a+z*6)
- const folds=sin(angle*24+sin(r*23)+z*5)+.55*sin(a*39+sin(b*14))+.35*cos(b*56+sin(a*20))
- let tissue=100+17*cos(r*29+folds*1.6)+11*sin(a*34)*cos(b*25)
- if(r>.56&&folds>1.2-(r-.56))tissue=45
- if(r>.83+.03*folds||dx<.009+Math.max(0,r-.72)*.14)tissue=16
- if(hypot((dx-.092-.07*cos(y*12))/.052,(y+.035)/.29,z/.32)<1)tissue=25
- const lesion=hypot((x-.37+.016*cos(y*55))/.17,(y+.19+.015*sin(x*46))/.20,z/.32)
- if(lesion<1.32)tissue+=52*(1.32-lesion)
- if(lesion<1)return 256+175+38*sin(lesion*8)+13*cos(x*42)
- return tissue
+import {runs} from './scan-data.js?v=9836e438791d'
+
+// Each table comes from one of the nine actual classifiers. No individual
+// record, image or model parameter is needed to reproduce these totals.
+const models=['Full scan','Patches','Tumour crop']
+const colors=['#9fd3ff','#c1a3f7','#ff906d']
+const seeds=Object.keys(runs)
+export function outcomes(seed,model,step){
+ if(!Object.hasOwn(runs,seed)||!Number.isInteger(model)||!runs[seed][model]||
+    !Number.isInteger(step)||step<0||step>100)throw new RangeError('Unknown evaluation setting')
+ const {counts,auc}=runs[seed][model]
+ const [hits,alarms]=counts[step]
+ return {hits,alarms,misses:100-hits,correctLow:99-alarms,auc}
 }
 
-export function mount(root,{project}){
- root.innerHTML=`<div class="scan-grid">
- <div><div class="scan-frame"><canvas width="384" height="384" role="img" aria-label="Illustrated axial slice with a highlighted region"></canvas><span>R</span><span>L</span></div>
- <label class="scan-range">Slice <input type="range" min="1" max="41" value="21"><output></output></label></div>
- <div><div class="lab-tag">Teaching phantom / synthetic MRI</div><h2 class="lab-title">What reaches the model?</h2>
- <p class="lab-copy">Move through the slices, hide the mask, then compare the three ways I framed the input.</p>
- <div class="lab-actions"><button class="mask" aria-pressed="true">Mask on</button><button class="centre">Recenter</button></div>
- <div class="scan-results"><div class="lab-tag">Study · mean AUROC · 199 cases</div>
- ${project.rows.map(([name,value,label],i)=>`<button data-view="${i}" aria-pressed="${i===0}"><span>${name}</span><i style="width:${100*value}%"></i>${label}</button>`).join('')}</div>
- <p class="lab-copy" role="status"></p></div></div>`
- const canvas=root.querySelector('canvas'),range=root.querySelector('input')
- const ctx=canvas.getContext('2d'),size=canvas.width,mask=root.querySelector('.mask')
- const buffer=ctx.createImageData(size,size),views=[...root.querySelectorAll('[data-view]')]
- const notes=['The full scan preserves context. The small bright region occupies only a few pixels after resizing.','Each square frames local detail. A patch can miss the wider shape of the region.','A predicted mask sets the crop in the study. Here the shape is drawn into the phantom. The numbers are study averages.']
- let view=0,marked=true
+const pt=(hits,alarms)=>[45+alarms*305/99,198-hits*1.8]
+function graph(){
+ const ticks=[0,25,50,75,100]
+ return `<svg viewBox="0 0 373 247" aria-hidden="true">
+  <rect x="45" y="18" width="305" height="180" fill="#0d0e20"/>
+  ${ticks.map(n=>{
+    const [x,y]=pt(n,n*.99)
+    return `<path d="M${x} 18V198M45 ${y}H350" stroke="#373950"/>
+    <text x="36" y="${y+5}" text-anchor="end">${n}</text>
+    <text x="${x}" y="217">${n}</text>`
+  }).join('')}
+  <path d="M45 198L350 18" stroke="#8d91a4" stroke-dasharray="3 6"/>
+  <text x="196" y="241">False positive rate (%)</text>
+  <g class="grade-traces"></g>
+  <path class="grade-guides" stroke-dasharray="3 3" stroke="#fff3d9"/>
+  <circle class="grade-point" r="6.5" stroke="#fff3d9" stroke-width="2.5"/>
+ </svg>`
+}
+function lines(seed,model){
+ // Draw only measured operating points. The 1.00 cutoff can still have hits.
+ return [0,1,2].sort((a,b)=>Number(a===model)-Number(b===model)).map(i=>{
+   const coords=runs[seed][i].counts.map(pair=>pt(...pair).map(v=>v.toFixed(1)).join(' ')).join(' ')
+   return `<polyline points="${coords}" stroke="${colors[i]}" stroke-width="${model===i?3.5:1.8}" opacity="${model===i?1:.67}"/>`
+ }).join('')
+}
+
+function field(name,total){
+ return `<div class="grade-field">
+   <div class="grade-label">${name}</div>
+   <div class="grade-blocks" aria-hidden="true">${'<i></i>'.repeat(total)}</div>
+   <div class="grade-total"></div>
+ </div>`
+}
+
+export function mount(root){
+ let model=2
+ root.innerHTML=`<section class="grade-explorer">
+   <div class="lab-tag">UCSF-PDGM · 199 cases · Saved predictions</div>
+   <h2 class="lab-title">What changes with the cutoff?</h2>
+   <p class="grade-intro">Each model flags grade 4 at or above the cutoff. Drag to compare errors.</p>
+   <div class="grade-options">
+     <div class="grade-views" role="group" aria-label="Model input and AUROC for the selected run">
+       ${models.map((name,i)=>`<button style="--line:${colors[i]}" data-grade-model="${i}"><span>${name}</span><span></span></button>`).join('')}
+     </div>
+     <select class="grade-run" aria-label="Training run">${seeds.map((seed,i)=>`<option value="${seed}">Run ${i+1} · seed ${seed}</option>`).join('')}</select>
+   </div>
+   <div class="grade-grid">
+     <div class="grade-live">
+       <div class="grade-rule">
+         <label for="grade-cutoff">Cutoff <output></output></label>
+         <input id="grade-cutoff" type="range" min="0" max="100" step="1" value="50">
+         <button class="grade-reset" aria-label="Reset cutoff to 0.50">Reset</button>
+       </div>
+       <div class="grade-pair">${field('Grade 4',100)}${field('Grades 2–3',99)}</div>
+       <p class="grade-summary" role="status"></p>
+     </div>
+     <div class="grade-plot">
+       <div class="grade-label">True positive rate (%)</div>
+       ${graph()}
+       <p>The dot tracks the cutoff in steps of 0.01. AUROC measures ranking across all scores, so it stays fixed.</p>
+     </div>
+   </div>
+   <details><summary>How I counted these results</summary>
+     <p>Each run used a different training seed (42, 43 or 44). I evaluated all nine classifiers on the same 100 grade 4 and 99 grade 2–3 cases. One block per case. Light blocks are correct. Stripes mark errors.</p>
+     <p>I computed AUROC from unrounded scores. The disk reports the average over all three runs. This page replays aggregate research results and contains no individual scans or records.</p>
+   </details>
+ </section>`
+ const get=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s))
+ const run=get('.grade-run'),slider=get('#grade-cutoff'),reset=get('.grade-reset')
+ const buttons=all('[data-grade-model]'),groups=all('.grade-field')
+ const squares=groups.map(el=>[...el.querySelectorAll('i')])
+ const point=get('.grade-point'),guides=get('.grade-guides')
  function draw(){
-   const z=(range.value-21)/22,crop=view===2
-   const scale=crop?.36:1.05
-   let seed=314159
-   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
-     const x=(i/size*2-1)*scale+(crop?.37:0),y=(j/size*2-1)*scale-(crop?.19:0)
-     const raw=voxel(x,y,z),on=raw>=256&&marked
-     seed=(Math.imul(1664525,seed)+1013904223)>>>0
-     const value=(raw%256)+(raw?22*(seed/4294967296-.5):0)
-     const k=(j*size+i)*4
-     buffer.data[k]=on?250:value*.95
-     buffer.data[k+1]=on?value*.54:value
-     buffer.data[k+2]=on?value*.33:value*1.07
-     buffer.data[k+3]=255
-   }
-   ctx.putImageData(buffer,0,0)
-   ctx.strokeStyle='#ffa181';ctx.lineWidth=2;ctx.setLineDash([6,4])
-   if(view===1)for(const [x,y] of [[62,87],[218,114],[142,235]])ctx.strokeRect(x,y,80,80)
-   if(!view&&marked)ctx.strokeRect(194,92,132,132)
-   root.querySelector('output').textContent=range.value+' / 41'
-   canvas.setAttribute('aria-label',project.rows[view][0]+', slice '+range.value+'. '+(Math.abs(z)>=.32?'Region outside slice.':marked?'Region marked in orange.':'Mask hidden.'))
-   mask.setAttribute('aria-pressed',marked)
-   mask.textContent=marked?'Mask on':'Mask off'
-   views.forEach((button,i)=>button.setAttribute('aria-pressed',view===i))
-   root.querySelector('[role=status]').textContent=notes[view]
+   const {hits,alarms,misses,correctLow}=outcomes(run.value,model,slider.valueAsNumber)
+   const cutoff=(slider.valueAsNumber/100).toFixed(2)
+   get('output').textContent=cutoff
+   slider.setAttribute('aria-valuetext',cutoff)
+   const [x,y]=pt(hits,alarms)
+   point.setAttribute('cx',x)
+   point.setAttribute('cy',y)
+   point.setAttribute('fill',colors[model])
+   guides.setAttribute('d',`M45 ${y}H${x}V198`)
+   groups.forEach((group,i)=>{
+     const count=i?correctLow:hits
+     squares[i].forEach((sq,j)=>sq.classList.toggle('wrong',j>=count))
+     group.querySelector('.grade-total').textContent=count+' / '+squares[i].length+' correct'
+   })
+   get('.grade-summary').innerHTML=`<strong>${misses}</strong> missed grade 4 ${misses===1?'case':'cases'} · <strong>${alarms}</strong> false ${alarms===1?'alarm':'alarms'}`
  }
- let frame
- range.oninput=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
- views.forEach((button,i)=>button.onclick=()=>{view=i;draw()})
- mask.onclick=()=>{marked=!marked;draw()}
- root.querySelector('.centre').onclick=()=>{range.value=21;draw()}
- draw()
- return ()=>cancelAnimationFrame(frame)
+ function select(){
+   buttons.forEach((button,i)=>{
+     button.setAttribute('aria-pressed',String(i===model))
+     button.lastElementChild.textContent='AUROC '+runs[run.value][i].auc.toFixed(3)
+   })
+   get('.grade-traces').innerHTML=lines(run.value,model)
+   draw()
+ }
+ buttons.forEach((btn,i)=>btn.onclick=()=>{model=i;select()})
+ slider.oninput=draw
+ run.onchange=select
+ reset.onclick=()=>{slider.value=50;draw()}
+ select()
 }

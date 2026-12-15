@@ -1,15 +1,16 @@
-import {projects} from './projects.js?v=4dc8da8e103d'
+import {projects} from './projects.js?v=b5f56f8e02fb'
 
 // One program per disk. A direct URL also works without a WebGL context.
 const programs={
- tumour:()=>import('./scan-lab.js?v=ebe604e5394f'),
- matcher:()=>import('./match-lab.js?v=fbb98d623124'),
- snowfall:()=>import('./snow-lab.js?v=81b1ddc31a3a'),
- whisper:()=>import('./voice-lab.js?v=c12093e90e9b'),
- framebench:()=>import('./frame-lab.js?v=8a6e50f63c68')
+ tumour:()=>import('./scan-lab.js?v=a054bb5d0193'),
+ matcher:()=>import('./match-lab.js?v=ee16fe852955'),
+ snowfall:()=>import('./snow-lab.js?v=e837141f9782'),
+ whisper:()=>import('./voice-lab.js?v=155cbce6f649'),
+ framebench:()=>import('./frame-lab.js?v=10d7548c34b2')
 }
 const styles={
- snowfall:'./snow-lab.css?v=a5c7abd0ff40',whisper:'./voice-lab.css?v=3e394dffa6c3',framebench:'./frame-lab.css?v=c7e346da4683'
+ tumour:'./scan-lab.css?v=c61629ec302e', matcher:'./match-lab.css?v=37315e77379a',
+ snowfall:'./snow-lab.css?v=b769063a16be',whisper:'./voice-lab.css?v=750e4b1ff30b',framebench:'./frame-lab.css?v=11a896615fdd'
 }
 function style(href){
  if(!href||document.querySelector('link[href="'+href+'"]'))return
@@ -24,11 +25,17 @@ export function program(hash){
 }
 
 export function labWindow(dialog,{weather,duck,back,change}){
- let cleanup,load=0
- function clear(){
+ let current,suspended,load=0
+ // Keep a visitor's edits and threshold while they consult the journal.
+ // The microphone is always disposed on navigation, including tab changes.
+ function clear(preserve=false){
    ++load
-   cleanup?.()
-   cleanup=null
+   if(preserve&&current?.mounted&&!current.notes){
+     current.top=current.body.scrollTop
+     suspended=current
+   }else current?.dispose?.()
+   if(!preserve){suspended?.dispose?.();suspended=null}
+   current=null
    duck(false)
    weather(null)
  }
@@ -47,9 +54,11 @@ export function labWindow(dialog,{weather,duck,back,change}){
    else if(button.getAttribute('aria-pressed')!=='true')change('#'+tab+'-'+dialog.dataset.disk)
  })
  async function open({project:p,notes},windowView){
-   clear()
+   const sameDisk=dialog.dataset.disk===p.id&&p.id!=='whisper'
+   clear(sameDisk&&(notes||!!suspended))
    const serial=load
    if(!notes)style(styles[p.id])
+   if(!notes&&p.id==='whisper')style('./dictate.css?v=09b945d0e5aa')
    const split=p.id==='snowfall'&&!notes
    dialog.className=split?'forecast '+(windowView?'room-sky':'flat-sky'):''
    dialog.dataset.disk=p.id
@@ -63,16 +72,33 @@ export function labWindow(dialog,{weather,duck,back,change}){
    if(!dialog.open)dialog.showModal()
    dialog.querySelector('[aria-pressed=true]').focus({preventScroll:true})
    const body=dialog.querySelector('.lab-body')
+   function present(report){
+     dialog.dataset.sky=report.mode
+     dialog.querySelector('#lab-weather').textContent=report.caption+' · Astana'
+     if(windowView)weather(report)
+   }
+   if(!notes&&suspended){
+     current=suspended;suspended=null
+     body.replaceWith(current.body)
+     current.body.scrollTop=current.top
+     if(split&&current.report)present(current.report)
+     return
+   }
+   const panel=current={body,notes}
    try{
-     const app=await (notes?import('./field-notes.js?v=e203d7198ba1'):programs[p.id]())
+     const [app,microphone]=await Promise.all([notes?import('./field-notes.js?v=56bbe0643649'):programs[p.id](),!notes&&p.id==='whisper'?import('./dictate.js?v=771c628ec125'):null])
      if(serial!==load)return
      body.replaceChildren()
-     cleanup=app.mount(body,{project:p,duck,weather:report=>{
-       if(serial!==load||!split)return
-       dialog.dataset.sky=report.mode
-       dialog.querySelector('#lab-weather').textContent=report.caption+' · Astana'
-       if(windowView)weather(report)
+     panel.dispose=app.mount(body,{project:p,duck,weather:report=>{
+       panel.report=report
+       if(panel===current&&split)present(report)
      }})
+     if(microphone&&body.querySelector('[data-dictate]')){
+       const stopDemo=panel.dispose
+       const stopMic=microphone.mount(body.querySelector('[data-dictate]'),{duck})
+       panel.dispose=()=>{stopMic();stopDemo?.()}
+     }
+     panel.mounted=true
    }catch(error){
      if(serial!==load)return
      console.error(error)

@@ -20,13 +20,45 @@ In portrait orientation, swipe between **Desk** and **Training** or use the butt
 
 Choose an experiment on a loaded disk or tap the monitor. Each one has an engineering journal with a sketch, results and a next experiment. The project rows in the notebook open the same notes. The links here and in [Quick view](https://soyelshyngys.github.io/#reader) work without WebGL.
 
-- [MRI](https://soyelshyngys.github.io/#try-tumour) lets you scrub through an illustrated volume, toggle a synthetic mask and explore cropping. The study metrics come from the external evaluation.
-- [Snowfall](https://soyelshyngys.github.io/#try-snowfall) replays six selected historical forecasts using [the saved test predictions](https://github.com/soyelshyngys/astana-snowfall-nowcast) and [archived airport observations](https://mesonet.agron.iastate.edu/request/download.phtml?network=KZ__ASOS). When opened from the disk, the room window follows the recorded conditions.
-- [Qazaq Whisper](https://soyelshyngys.github.io/#try-whisper) uses three original sentences synthesized with [Piper Iseke](https://huggingface.co/rhasspy/piper-voices/blob/main/kk/kk_KZ/iseke/x_low/MODEL_CARD), based on [IS2AI KazakhTTS](https://github.com/IS2AI/Kazakh_TTS) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I wrote the substitutions for the exercise. The published test error rates are separate.
-- [Product Matcher](https://soyelshyngys.github.io/#try-matcher) compares your picks to saved scores from four [fictional retail cases](https://github.com/soyelshyngys/marketplace-product-matcher). These cases illustrate the difference between catalog identity and purchasing the same bundle.
-- [FrameBench](https://soyelshyngys.github.io/#try-framebench) pairs original motion studies with two historical comparisons and a local TF-IDF prompt experiment. The illustrations are independent of the [archived judgments](https://soyelshyngys.github.io/FrameBench/sources.txt). The journal covers the later MiniLM validation.
+- [MRI](https://soyelshyngys.github.io/#try-tumour) compares nine runs from [my grading study](https://huggingface.co/soyelshyngys7/brats-small-tumor-segmentation/blob/main/paper/manuscript.pdf). Choose a full scan, patches or a tumour crop, then move the cutoff to see misses and false alarms on the same 199 UCSF-PDGM cases. The browser receives aggregate counts and AUROCs only.
+- [Snowfall](https://soyelshyngys.github.io/#try-snowfall) opens with a six-forecast quiz. Explore all 5,145 [held-out forecasts](https://github.com/soyelshyngys/astana-snowfall-nowcast) from five models and change the alert threshold. The window follows the [airport observations](https://mesonet.agron.iastate.edu/request/download.phtml?network=KZ__ASOS) when you come from the room. A report without snow can still include rain.
+- [Qazaq Whisper](https://soyelshyngys.github.io/#try-whisper) plays three real Kazakh recordings and compares the text from [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) and [Qazaq Whisper ASR](https://huggingface.co/InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR) with a human reference. Both checkpoints decoded the same audio. The published error rates come from a separate 30-hour evaluation.
+- [Product Matcher](https://soyelshyngys.github.io/#try-matcher) runs my [public pairwise ranker](https://github.com/soyelshyngys/marketplace-product-matcher) in your browser. Try removing the hyphen in Sony’s part number, then edit any of the three offers. Click a score to see what each of the five learned weights contributed. The public model was trained on fictional listings. Switch to **Original study** to see the separate results from the 17-feature research model and purchase audit.
+- [FrameBench](https://soyelshyngys.github.io/#try-framebench) runs my historical TF-IDF router on your prompt and ranks 12 video generators. Compare forecasts with recorded human preferences on 47 validation prompts. A separate screen replays a saved 14-generator MiniLM prediction. [Sources and model details](docs/frame-sources.txt) describe the two evaluations.
 
-Terminal also understands `try matcher` and `notes framebench`. Votes and quiz answers stay in the open page.
+Terminal also understands `try matcher` and `notes framebench`. Inputs and quiz answers stay in the open page. Each disk loads its data on demand.
+
+### Try your own Kazakh recording
+
+**On the public site**, choose **Try your voice**, record up to ten seconds, and play it back. To compare both models, save the WAV and choose it in the [Colab notebook](https://colab.research.google.com/github/soyelshyngys/soyelshyngys.github.io/blob/main/notebooks/qazaq-whisper.ipynb). This step sends the selected file to your Google runtime. The portfolio itself never uploads the recording.
+
+**For a local comparison**, install the optional Python dependencies and start the server from the repository root.
+
+```sh
+python3 -m pip install "transformers>=5.4,<6" torch numpy safetensors
+npm run whisper
+```
+
+Open [the local Whisper disk](http://127.0.0.1:8440/#try-whisper), record, then select **Compare models**. The server accepts audio only from this local page and keeps recordings in memory. The first run downloads about 4.9 GB of weights unless local snapshots are available in `~/.cache/soyelshyngys/whisper/`. To select another directory, use `npm run whisper -- --models /path/to/checkpoints` with `base/` and `qazaq/` underneath. The local server releases model memory after five idle minutes and reloads the models on the next comparison. The model revisions are pinned in [whisper_pair.py](tools/whisper_pair.py).
+
+The International Qazaq Language Society released Qazaq Whisper under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The demonstration clips are from the Kazakh test split of [Google FLEURS](https://huggingface.co/datasets/google/fleurs/tree/main/data/kk_kz) (Conneau et al., 2022), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I trimmed outer silence and encoded the clips as MP3. The [exporter](tools/voice-export.py) records the source filenames, trim points, checkpoint hashes and decoding settings.
+
+### Reproduce the demo data
+
+Use Python 3.12 or later, Node.js and the corresponding source files. The speech export also needs FFmpeg and the optional dependencies above. Keep model weights and private evaluation files outside the repository.
+
+```sh
+python3 tools/export-matcher.py /path/to/marketplace-product-matcher
+python3 tools/export-snow.py /path/to/astana_winter/results/test_predictions.csv.gz
+python3 tools/export-scan.py /path/to/outputs/grade-patch-control > docs/scan-data.js
+python3 tools/voice-export.py --base /path/to/base --qazaq /path/to/qazaq --device mps
+python3 tools/whisper_notebook.py
+python3 -m unittest discover -s tools -p test_whisper_server.py
+npm run refresh
+npm test
+```
+
+The speech examples use float32 on Apple Silicon. Choose `--device cpu` or `--device cuda` for other hardware. Small numerical differences can change a transcript. FrameBench uses the frozen [historical model and validation files](docs/frame-sources.txt) under the included [Apache license](docs/frame-license.txt).
 
 ### Race replays
 
@@ -67,7 +99,7 @@ npm test
 
 The initial camera uses small versions of the room textures. Closer views request the relevant full-resolution maps unless the browser signals data saving. The detailed watch loads on inspection. To regenerate the previews after changing textures, install the libwebp command-line tools, then run `node tools/previews.mjs`, `npm run refresh` and `npm test`.
 
-The interior uses WebGL 2. Devices without it get Quick view. Product shapes, the medal and decor are artistic approximations. The training stories and project measurements are static. The window uses current Astana weather when available.
+The interior uses WebGL 2. Devices without it get Quick view. Product shapes, the medal and decor are artistic approximations. The training replays and study results use saved data. The window uses current Astana weather when available.
 
 ## Astana light and weather
 

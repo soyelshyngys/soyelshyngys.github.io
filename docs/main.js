@@ -1,9 +1,9 @@
 import {createSound} from './sound.js?v=38a31f6bfae0'
 import {typingKey} from './keys.js?v=f91054d59663'
 import {siteName,person,contact,training} from './profile.js?v=58dee4a46148'
-import {cv} from './journal.js?v=68cb46ef4ca6'
-import {projects,measures} from './projects.js?v=4dc8da8e103d'
-import {program,labWindow} from './lab.js?v=0774ffcf3d46'
+import {cv} from './journal.js?v=48e173560cc9'
+import {projects,measures} from './projects.js?v=b5f56f8e02fb'
+import {program,labWindow} from './lab.js?v=eaf2cba5db6c'
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
 const link=(text,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+text+'</a>'
@@ -395,7 +395,7 @@ async function startRoom(){
  audio.begin()
  try{
    // Only 3D visitors load Three, the notebook and high-resolution surfaces.
-   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=7be768d07b9c'),import('./notebook.js?v=76f4e717a995'),import('./sky-controls.js?v=d8ac9288bbe8')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=805f27e06585'),import('./notebook.js?v=84d344e9066a'),import('./sky-controls.js?v=d8ac9288bbe8')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
    skies=bindSky(snapshot=>{if(!forecasting)engine?.sky(snapshot)})

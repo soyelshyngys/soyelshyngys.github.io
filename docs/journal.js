@@ -1,4 +1,4 @@
-import {projects} from './projects.js?v=4dc8da8e103d'
+import {projects} from './projects.js?v=b5f56f8e02fb'
 
 const bilim='Bilim Media Group'
 const nu='Nazarbayev University'
