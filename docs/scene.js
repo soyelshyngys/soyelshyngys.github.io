@@ -1,5 +1,5 @@
 import {bindKeys} from './keys.js?v=863d2f502dbc'
-import {bindComputer} from './computer.js?v=67f6a32851cf'
+import {bindComputer} from './computer.js?v=937acb4fbf3c'
 import {watchModel} from './watch.js?v=64adbb303d27'
 import {studio,installStudio} from './studio.js?v=1386944d8c34'
 import {bindTrainer} from './trainer.js?v=1396f97aade9'
@@ -13,7 +13,7 @@ import {v} from './materials.js?v=548ed6a9738c'
 import {page} from './journal.js?v=f73f943dc861'
 import {projects} from './projects.js?v=1f33b6dfbc14'
 import {furniture} from './desk.js?v=fec87ef71435'
-import {buildRoom} from './apartment.js?v=96ab3f012111'
+import {buildRoom} from './apartment.js?v=83e904f568d5'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
 function batch(scene){
@@ -86,6 +86,8 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  const keys=bindKeys(keybed,sound,reduce)
  const computer=bindComputer(panel,activate)
  const {precipitation,drive}=buildRoom(scene,register,loader,gear,carpet,sky.uniforms,photos.uniforms)
+ const {medallion}=scene.getObjectByName('Race keepsakes').userData
+ let reverse=false
  const trainer=bindTrainer(drive,camera,sound,reduce)
  let closeBike=false
  batch(scene)
@@ -179,7 +181,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
        watch:[[.066,.924,.634],[.076,.751,.552],.136],
        keys:[[-.407,1.093,.578],[-.44,.763,.334],.501],
        phones:[[-.04,1.004,.68],[.092,.89,.23],.467],
-       race:[[1.795,1.482,-.525],[1.967,1.438,-1.45],.76],
+       race:[[1.86,1.32,-.87],[1.866,1.282,-1.415],.43],
        snow:[[.386,1.44,-.282],[anchors.snow[0],phone?1.96:-.02,-12],10.7],
      }[view]
      base.fromArray(from);target.fromArray(to)
@@ -223,6 +225,9 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    framing();pending=true
  }
  function setView(next){
+   const replay=next==='replay'||next==='ultra'?next:''
+   if(replay)next='desktop'
+   reverse=false
    if(next!=='work'){
      station.choose(-1)
      selected=displayed=-1
@@ -234,7 +239,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    wrist.show(next==='watch')
    keys.show(next==='keys')
    canvas.tabIndex=next==='desktop'?-1:0
-   computer.show(next==='desktop')
+   computer.show(next==='desktop',replay)
    trainer.closeup(false)
    view=next;pan=tilt=0;zoom=1;framing();pending=true;canvas.style.cursor='grab'
  }
@@ -310,7 +315,8 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
        else if(key==='work'&&displayed>=0)activate('next-project')
        else if(!key&&selected===-1)activate('home')
      }else if(view){
-       if(view==='keys'&&key?.startsWith('note-'))keys.play(key.slice(5))
+       if(view==='race'&&key==='race')activate('flip')
+       else if(view==='keys'&&key?.startsWith('note-'))keys.play(key.slice(5))
        else if(view==='watch'&&key==='watch')activate('timer-toggle')
        else if(['run','bike','race','watch'].includes(view)&&['run','bike','race','watch'].includes(key))activate(key)
        else if(key==='lamp'||key==='sound')activate(key)
@@ -351,6 +357,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    if(!pending&&!trainer.active&&!station.busy&&!updatingWatch&&!playing&&now-last<1000/35)return
    const dt=Math.min(.075,(now-last)/1000)
    last=now
+   const lifting=medallion.update(dt,view==='race',reverse,reduce.matches)
    const turning=trainer.update(dt,now)
    const moving=station.busy
    if(moving||view==='work'||!view)station.update(dt,reduce.matches)
@@ -380,7 +387,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      if(view==='book')render.toneMappingExposure+=.58*(1.-amount)*(1.-sky.uniforms.day.value)
      shine(amount)
      const delta=eye.distanceTo(base)+aim.distanceTo(target)+Math.abs(fov-desired)+Math.abs(offX-ox)+Math.abs(offY-oy)+Math.abs(amount-light)
-     pending=changing||delta>.0007
+     pending=lifting||changing||delta>.0007
    }
    const step=reduce.matches?0:dt
    elapsed+=step
@@ -415,6 +422,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    },
    spin:trainer.spinPedals,
    timer:wrist.control,
+   flip(){reverse=!reverse;pending=true;return reverse},
    play:keys.play,
    focusChain(){
      closeBike=!closeBike;pan=tilt=0;zoom=1;trainer.closeup(closeBike)

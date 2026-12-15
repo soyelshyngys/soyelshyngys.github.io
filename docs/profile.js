@@ -13,5 +13,5 @@ export const contact='Tell me what you’re building, what you’re training for
 export const training={
  bike:['Triathlon','Winter miles','When Astana freezes over, I swap the back wheel for a trainer and ride by the window.'],
  run:['Ultramarathon · 2024','100 km on foot','I finished a 100 km ultramarathon in 2024. Two years later, I crossed the finish line at IRONMAN 70.3 Egypt.'],
- race:['Race day · 2026','IRONMAN 70.3 Egypt','A 1.9 km swim, 90 km on the bike, then a half marathon. I finished all three in Egypt in 2026.']
+ race:['Race day · 2026','IRONMAN 70.3 Egypt','I swam 1.9 km, rode 90 km and ran a half marathon. The replay follows my GPS tracks, including the time between recordings.']
 }

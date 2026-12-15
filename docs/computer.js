@@ -1,7 +1,7 @@
 import {Matrix4} from './lib/three.module.min.js'
 import {drawSkyline} from './skyline.js?v=5fced98c4185'
 import {projects} from './projects.js?v=1f33b6dfbc14'
-import {command} from './shell.js?v=019e5cfb4abf'
+import {command} from './shell.js?v=b341d67086f2'
 
 // Pixel runner on the riverbank. The joints change with the foot strike.
 function sprint(canvas){
@@ -117,7 +117,8 @@ export function bindComputer(panel,activate){
  }
  window.visualViewport?.addEventListener('resize',fitKeyboard)
  window.visualViewport?.addEventListener('scroll',fitKeyboard)
- let active='',built=false
+ let active='',built=false,player
+ const race=$('#race-replay')
  function open(app,initial=false){
    const previous=active
    active=app
@@ -155,12 +156,36 @@ export function bindComputer(panel,activate){
  root.addEventListener('keydown',e=>{
    if(active&&e.key==='Escape'){e.stopPropagation();open('')}
  })
- function show(on){
+ let request=0
+ async function show(on,replay=''){
+   const sequence=++request
    root.hidden=!on
-   if(on){
+   root.classList.toggle('racing',!!replay)
+   root.classList.toggle('ultra',replay==='ultra')
+   race.hidden=!replay
+   player?.hide()
+   stop()
+   if(replay){
+     active=''
+     $('.replay-return').focus({preventScroll:true})
+     try{
+       const [{bindReplay},data]=await Promise.all([
+         import('./replay.js?v=f3067d630880'),
+         replay==='ultra'?import('./ultra-track.js?v=dce4a95f9bb2'):import('./egypt.js?v=031422f1cb94')
+       ])
+       if(sequence!==request)return
+       player??=bindReplay(race)
+       player.show(data)
+     }catch(error){
+       if(sequence!==request)return
+       console.error('Replay unavailable',error)
+       race.textContent='Could not open the tracks. Reload the page to retry.'
+       player=null
+     }
+   }else if(on){
      if(!built)build()
      open('projects',true)
-   }else stop()
+   }
  }
  // Use the very same panel corners as the WebGL renderer. The CSS plane stays
  // attached to the bezel even while the camera flies in at an oblique angle.

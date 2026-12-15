@@ -6,3 +6,8 @@ node_modules/
 *.log
 .venv/
 /Studio.blend*
+# Keep original activity exports and archives out of the repository.
+*.gpx
+*.fit
+*.tcx
+*.zip

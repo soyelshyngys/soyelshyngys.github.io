@@ -1,5 +1,5 @@
 import {projects,measures} from './projects.js?v=1f33b6dfbc14'
-import {person} from './profile.js?v=b89fe17e412f'
+import {person} from './profile.js?v=58dee4a46148'
 
 // A small command vocabulary for the portfolio, with no host shell or evaluator.
 export function command(line,weather){
@@ -12,6 +12,8 @@ export function command(line,weather){
    'whoami          Meet Shyngys',
    'weather         Astana now',
    'ride / watch    Visit the trainer or stopwatch',
+   'race            Replay IRONMAN 70.3 Egypt',
+   'ultra           Explore the 100 km run',
    'tape            Open the tape deck',
    'keys            Play along on my keyboard',
    'clear / exit    Clear or close this window',
@@ -29,6 +31,8 @@ export function command(line,weather){
  case 'weather':return {text:'Astana · '+weather}
  case 'ride':return {action:'bike'}
  case 'watch':return {action:'watch'}
+ case 'race':return {action:'replay'}
+ case 'ultra':return {action:'ultra'}
  case 'keys':return {action:'keys'}
  case 'exit':return {app:''}
  case 'tape':return {app:'tape'}

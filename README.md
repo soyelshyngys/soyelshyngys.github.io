@@ -14,6 +14,23 @@ Use `npm start` with Python 3 and open [the room](http://127.0.0.1:8439/). Any H
 
 Drag across the room or use the arrow keys with the canvas focused. The mouse wheel or plus and minus keys adjust zoom. Press 0 to reset, and Escape to exit a section. The monitor opens soyelOS, the notebook holds experience and the downloadable CV, and the window leads to the snowfall benchmark. The bike and medal tell the endurance story. The headphones toggle the music and the lamp changes the lighting. The mug opens professional contacts.
 
+### Race replays
+
+- Turn the [medal](https://soyelshyngys.github.io/#race) over or choose **Replay race** for [IRONMAN 70.3 Egypt](https://soyelshyngys.github.io/#replay). The engraving is an original design. The clock covers 7:30:59 from the first swim point to the last run point. T1 and T2 measure gaps between recordings. These are GPS estimates and may differ from official results. Dashed lines bridge sample gaps longer than 15 seconds. Pace is suppressed when the measurement window includes a gap.
+- Choose the [running shoes](https://soyelshyngys.github.io/#running) for my [100 km ultramarathon](https://soyelshyngys.github.io/#ultra). The export includes elevation and omits timestamps, so playback advances by distance. The speed selector controls how fast the route draws. Seventeen jumps larger than 50 m split the track into 18 sections. The recorded sections total approximately 99.22 km. Each starts in its own coordinate frame.
+- In soyelOS, choose **Race replay** or type `race` or `ultra` in Terminal. Drag the route to rotate and tilt it. **Top view** points north. Vertical relief is exaggerated for clarity. Select a stage or drag the elevation strip to seek. With the slider focused, the arrow keys step through the recording, Shift increases the step, and Space toggles playback.
+
+The browser loads only the selected recording when its replay opens. The exports use rounded local offsets, relative time or distance, and elevation where available. They omit latitude, longitude, absolute timestamps, device identifiers and sensor readings such as heart rate and cadence. Route shapes remain recognizable.
+
+To regenerate from the original private files, run the commands below from the repository root with Python 3.11 or newer. Keep the originals outside the served directory.
+
+```sh
+python3 tools/race.py /path/to/swim.gpx /path/to/bike.gpx /path/to/run.gpx
+python3 tools/ultra.py /path/to/ultra.gpx
+npm run refresh
+npm test
+```
+
 ### On the desk
 
 - Open [soyelOS](https://soyelshyngys.github.io/#desktop) and choose a file to feed its floppy into the computer. Drag the window by its title bar on larger screens. Escape closes the window, then returns to the room. The desktop fills the viewport on a phone.

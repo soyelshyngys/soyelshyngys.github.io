@@ -1,0 +1,154 @@
+/* Race replay on the same physical panel as soyelOS. */
+.race-controls{margin:0 0 1.42rem}
+#computer:not(.racing) .replay-return,#computer.racing :is(.os-shelf,#os-window,.replay-link,#wallpaper){display:none}
+.os-menu .replay-link,.os-menu .replay-return{border-left:2px solid var(--ink)}
+.os-menu strong+button,.os-menu .replay-link+.replay-return{margin-left:1em}
+.os-menu .replay-link{background:#ffc47c;border-right:2px solid var(--ink)}
+.os-menu .replay-link span{margin-left:.05em}
+#race-replay{
+ --night:#0c1125;--line:#3f4361;--mist:#bdc7e2;
+ display:grid;grid-template-rows:minmax(0,1fr) clamp(60px,13cqh,125px) clamp(70px,14cqh,148px);
+ height:calc(100% - var(--bar));color:var(--page);background:var(--night);
+ font-size:clamp(19px,1.9cqw,32px);line-height:1
+}
+#computer.pocket #race-replay{height:calc(100% - var(--bar) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.race-wait{display:grid;place-items:center}
+.race-body{display:grid;grid-template-columns:66% 1fr;min-height:0}
+.race-stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(205deg,#151533 0%,#1a2142 50%,#1c183b 100%)}
+#course-map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#course-map:active{cursor:grabbing}
+.race-place,.race-gaps,.map-actions{position:absolute;pointer-events:none}
+.race-place{top:1.3cqw;left:1.5cqw;letter-spacing:.045em}
+.race-place span,.race-gaps{color:var(--mist)}
+.race-gaps{bottom:1.3cqw;left:50%;transform:translateX(-50%);font-size:.82em;white-space:nowrap}
+.map-actions{bottom:1cqw;right:1cqw;display:flex;gap:.4em;pointer-events:auto}
+.map-actions button{font-size:.92em;background:var(--night);border:1px solid #737ea3;padding:.36em .6em}
+.map-actions svg{width:.94em;height:.94em}
+.map-actions button:hover,.map-actions button[aria-pressed=true]{background:var(--page);color:var(--ink)}
+#transfer{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#0c1125bb;font-size:1.83em}
+.race-data{border-left:2px solid var(--line);background:linear-gradient(135deg,#171e37,#111328);padding:2.4cqw;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.race-kicker{text-transform:uppercase;letter-spacing:.06em;color:var(--mist)}
+#discipline{font-size:clamp(48px,7.4cqw,158px);letter-spacing:-.025em;color:var(--tint);margin:.06em 0 .02em;font-stretch:64%;line-height:1}
+.stage-clock{font-size:clamp(42px,5.5cqw,105px);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#ride-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.32em;margin:2.5cqh 0 2.1cqh;border-block:1px solid var(--line);padding-block:2.3cqh}
+#ride-metrics span,#fix-caption,.race-duration span{display:block;color:var(--mist);font-size:.91em;white-space:nowrap}
+#ride-metrics b{display:block;margin-top:.13em;font-size:1.5em;white-space:nowrap;font-weight:400}
+#fix-caption{min-height:1em}
+#stage-list{display:grid;grid-template-columns:1.5fr 1fr 1.5fr 1fr 1.5fr;border-top:2px solid var(--line)}
+#stage-list button{position:relative;display:flex;gap:.74em;border-left:1px solid var(--line);font-size:1.08em;background:#191b34}
+#stage-list button:first-child{border:none}
+#stage-list span{text-transform:uppercase;color:var(--leg);letter-spacing:.04em}
+#stage-list b{font-weight:400}
+#stage-list button[aria-pressed=true],#stage-list button:hover{color:var(--ink);background:var(--leg)}
+#stage-list button[aria-pressed=true] span,#stage-list button:hover span{color:inherit}
+.race-film{border-top:1px solid var(--line);display:flex;align-items:center;gap:2cqw;padding:0 1.5cqw;background:#11112a}
+.transport{display:flex;align-items:stretch;gap:.42em}
+.transport button,.transport select{padding:.43em .54em;border:0;font:inherit;cursor:pointer}
+.transport button{width:4.5em;background:var(--page);color:var(--ink);text-transform:uppercase}
+.transport button:hover{background:var(--tint)}
+.transport select{background:#2e3150;color:var(--page);border:1px solid var(--line);border-radius:0}
+.race-scrub{height:72%;flex:1;position:relative}
+.race-scrub svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+#race-seek{position:absolute;inset:0;margin:0;width:100%;height:100%;appearance:none;cursor:ew-resize;background:transparent;touch-action:pan-y}
+#race-seek::-webkit-slider-thumb{appearance:none;width:6px;height:9cqh;min-height:30px;border:1px solid var(--ink);background:var(--page);box-shadow:0 0 12px #ffdfaa85}
+#race-seek::-moz-range-thumb{width:5px;height:9cqh;border:1px solid var(--ink);background:var(--page);border-radius:0}
+.race-duration{white-space:nowrap;color:var(--mist);font-variant-numeric:tabular-nums}
+.race-duration span{margin-bottom:.18em;text-transform:uppercase;letter-spacing:.05em}
+.race-duration b{color:var(--page);font-weight:400}
+@container (max-width:1000px){
+ #stage-list button{flex-direction:column;gap:.14em;font-size:1em}
+ #ride-metrics{margin-block:1.5cqh;padding-block:1.6cqh}
+ .race-data{padding:1.8cqw}
+ #ride-metrics b{font-size:1.36em}
+ .race-gaps{font-size:.86em;left:40%}
+}
+@container (max-width:680px){
+ #computer .os-menu .replay-link span,.os-clock{display:none}
+ #computer .os-menu button{margin-left:0;padding-inline:.5em}
+ #computer .os-menu button[data-action=sound]{margin-left:auto}
+ #computer .os-menu strong{margin-right:auto}
+ .os-menu img{margin-right:.24em}
+ #race-replay{font-size:clamp(17px,4.95cqw,21px)}
+ .race-gaps{bottom:50px;left:50%;background:#13162c9c}
+}
+@container (orientation:portrait){
+ #race-replay{grid-template-rows:minmax(0,1fr) clamp(58px,8.2cqh,96px) clamp(103px,13.8cqh,130px)}
+ .race-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .race-data{border-left:none;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3px;padding:1.5cqh 4cqw}
+ .race-kicker,#ride-metrics,#fix-caption{grid-column:1/-1}
+ #discipline{font-size:min(11.2cqw,6.4cqh)}
+ .stage-clock{font-size:min(11cqw,6.4cqh);text-align:right}
+ #ride-metrics{margin: .5cqh 0;padding:.94cqh 0}
+ #ride-metrics div:nth-child(2){text-align:center}
+ #ride-metrics div:last-child{text-align:right}
+ #ride-metrics b{font-size:1.33em}
+ .race-place{top:14px;left:14px;font-size:.98em}
+ .race-place span{display:block}
+ .map-actions{right:8px;bottom:7px}
+ .map-actions button{padding:.5em .82em}
+ #stage-list{grid-template-columns:1.18fr .84fr 1.25fr .84fr 1.25fr}
+ .race-film{display:grid;grid-template-columns:auto 1fr;grid-template-rows:42% 1fr;padding:0 3cqw 5px;gap:2px}
+ .race-scrub{grid-column:1/-1;grid-row:1;height:100%}
+ .race-duration{text-align:right;font-size:.94em}
+ #race-seek::-webkit-slider-thumb{height:5cqh}
+ #race-seek::-moz-range-thumb{height:5cqh}
+ .transport button,.transport select{padding:.55em .32em}
+ .transport button{width:3.7em}
+ .transport{gap:.22em}
+}
+@container (max-width:380px){
+ #computer .os-menu{font-size:18px;padding-left:5px}
+ #computer .os-menu button{padding-inline:.4em}
+ #computer .os-menu img{width:23px}
+ #computer.racing .os-menu img{display:none}
+ .race-kicker{font-size:.93em}
+ #stage-list button{font-size:.96em}
+}
+@container (max-height:460px) and (orientation:landscape){
+ #race-replay{grid-template-rows:minmax(0,1fr) 48px 54px;font-size:17px}
+ .race-body{grid-template-columns:61% 1fr}
+ .race-data{padding:1.1cqw}
+ #discipline{font-size:clamp(29px,10cqh,46px)}
+ .stage-clock{font-size:9cqh}
+ #ride-metrics{margin-block:.9cqh;padding-block:1.5cqh}
+ #ride-metrics b{font-size:1.24em}
+ .race-gaps{left:42%;bottom:11px}
+ .race-place{font-size:.91em}
+}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ #copy:has(.race-controls){padding-top:0}
+ #copy:has(.race-controls) .sports{margin-bottom:6px}
+ .race-controls{margin:0 0 .9rem}
+ .race-controls+.feature h2{font-size:1.76rem}
+ .race-controls+.feature p{margin-top:.5rem;font-size:1rem;line-height:1.24}
+}
+
+/* Ultra sections use metres instead of race time. */
+#computer.ultra .replay-return:is([data-action=ultra],[data-action=race]),
+#computer:not(.ultra) .replay-return:is([data-action=replay],[data-action=run]){display:none}
+#computer .race-switch{background:#ffbf7c;color:var(--ink);border-right:2px solid var(--ink)}
+#computer .race-switch:hover{background:var(--ink);color:var(--page)}
+#race-end{display:inline;font:inherit;text-transform:none;letter-spacing:normal}
+.ultra #stage-list{grid-template-columns:repeat(18,1fr)}
+.ultra #ride-metrics b{font-size:1.23em}
+.ultra #ride-metrics{grid-template-columns:1fr 1.16fr 1fr}
+@container (max-width:730px){
+ #computer.racing .os-menu strong{display:none}
+ #computer.racing .os-menu button[data-action=desktop]{margin-left:0}
+ #computer.racing .os-menu button[data-action=sound]{margin-left:auto}
+}
+@container (max-width:650px) and (orientation:portrait){
+ .ultra #stage-list{grid-template-columns:repeat(9,1fr)}
+ .ultra #stage-list button:nth-child(n+10){border-top:1px solid var(--line)}
+ .ultra #race-replay{grid-template-rows:minmax(0,1fr) clamp(68px,10.2cqh,96px) clamp(103px,13.8cqh,130px)}
+ .ultra .stage-clock{white-space:nowrap}
+ .ultra .race-duration{font-size:.86em}
+ .ultra .transport select{font-size:.93em}
+}
+@container (max-width:361px){
+ #computer.racing .os-menu [data-action=sound]{display:none}
+ #computer.racing .os-menu [data-action=home]{margin-left:auto}
+ .ultra #ride-metrics b{font-size:1.14em}
+ .ultra .transport select{font-size:.84em}
+ .ultra .race-duration{font-size:.8em}
+}

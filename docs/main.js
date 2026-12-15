@@ -1,5 +1,5 @@
 import {createSound} from './sound.js?v=01dc92067f7f'
-import {siteName,person,contact,training} from './profile.js?v=b89fe17e412f'
+import {siteName,person,contact,training} from './profile.js?v=58dee4a46148'
 import {cv} from './journal.js?v=f73f943dc861'
 import {projects,measures} from './projects.js?v=1f33b6dfbc14'
 const $=s=>document.querySelector(s)
@@ -12,7 +12,7 @@ const content={
  keys:['Keyboard',title('Play along','Try A S D F G H J K for one octave. Tap a letter on the keyboard to hear its note.')+
    '<div id="notes" role="group" aria-label="Play a note">'+'ASDFGHJK'.split('').map(key=>'<button data-note="'+key+'">'+key+'</button>').join('')+'</div>'+listen],
  phones:['Headphones',title('River Lights','A lo-fi loop in A flat at 98 beats per minute. Your browser plays the keys, guitar and percussion. Switch to the keyboard and join in.')+listen],
- work:['Projects'],book:['Notebook'],watch:['Sports watch'],desktop:['soyelOS'],
+ work:['Projects'],book:['Notebook'],watch:['Sports watch'],desktop:['soyelOS'],replay:['Race replay'],ultra:['100 km route'],
  ...Object.fromEntries(Object.entries(training).map(([id,[category,name,desc]])=>[id,[category,title(name,desc)]])),
  snow:['Astana Airport',title('Snow at the next check?','Every half hour, Astana Airport files a weather report. I used eight winters of those reports to predict whether the next one would mention snow.')+
  entry('The last winter','One station or two?','I expected observations from the city to help. Across 5,145 forecasts, the airport alone did better.','<button class="load-weather" data-action="disk-'+projects.findIndex(p=>p.id==='snowfall')+'">Load the snowfall disk</button>')],
@@ -127,9 +127,12 @@ const watchControls='<div class="stopwatch"><h2>Stopwatch</h2>'+
  '<p>Tap the watch to start or pause. The timer keeps running while you explore the room.</p>'+
  '<ol id="laps" aria-label="Last eight splits" aria-live="polite"></ol></div>'
 const sport={bike:'Bike',run:'Run',race:'Race day',watch:'Watch'}
+const medalControls='<div class="ride-actions race-controls"><button data-action="replay">Replay race</button>'+
+ '<button data-action="flip" aria-pressed="false">Turn medal</button></div>'
 function sportPanel(action){
  const tabs=Object.entries(sport).map(([key,name])=>'<button data-action="'+key+'" aria-pressed="'+(key===action)+'">'+name+'</button>').join('')
- const panel=action==='watch'?watchControls:(action==='bike'?rideControls:'')+content[action][1]
+ const controls={bike:rideControls,race:medalControls,run:'<div class="ride-actions race-controls"><button data-action="ultra">Replay 100 km</button></div>'}
+ const panel=action==='watch'?watchControls:controls[action]+content[action][1]
  return '<div class="sports" role="group" aria-label="Training views">'+tabs+'</div>'+panel
 }
 async function shareProject(){
@@ -166,6 +169,13 @@ function perform(action){
    return
  }
  if(action==='spin')return engine?.spin()
+ if(view==='race'&&action==='flip'){
+   const button=$('[data-action=flip]')
+   const back=engine.flip()
+   button.setAttribute('aria-pressed',String(back))
+   button.textContent=back?'Show front':'Turn medal'
+   return
+ }
  if(view==='watch'&&action.startsWith('timer-'))return engine.timer(action.slice(6))
  if(action==='zoom-bike')return engine?.focusChain()
  if(action==='chain')return audio.changeChain()
@@ -218,10 +228,10 @@ function perform(action){
    notebook.hide();world.inert=false;document.body.classList.remove('studying')
  }
  view=action
- if(action==='desktop'){
+ if(['desktop','replay','ultra'].includes(action)){
    world.inert=false;detail.hidden=true;marks.hidden=true
    document.body.classList.add('focus')
-   engine.setView('desktop')
+   engine.setView(action)
    return
  }
  if(action==='work'){
@@ -254,8 +264,8 @@ function perform(action){
 // Keep a single history entry for each visit to a section. Switching disks
 // or training views updates the link without making Back retrace each click.
 const routes={'#notebook':'book','#triathlon':'bike','#running':'run','#race':'race','#watch':'watch',
- '#window':'snow','#contact':'contact','#reader':'reader','#projects':'work','#desktop':'desktop',
- '#keyboard':'keys','#headphones':'phones',
+ '#window':'snow','#contact':'contact','#reader':'reader','#projects':'work','#desktop':'desktop','#replay':'replay',
+ '#keyboard':'keys','#headphones':'phones','#ultra':'ultra',
  ...Object.fromEntries(projects.map((p,i)=>['#'+p.id,'disk-'+i]))}
 function current(){
  if(!reader.hidden)return 'reader'
@@ -306,7 +316,7 @@ document.addEventListener('keydown',e=>{
  if(!reader.hidden){if(e.key==='Escape'&&!failed)activate('home');return}
  if(view==='bike'&&e.code==='Space'&&e.target===canvas){e.preventDefault();if(!e.repeat)engine.spin()}
  if(view==='keys'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&/^[a-z]$/i.test(e.key))engine.play(e.key.toUpperCase())
- if(e.key==='Escape')activate(view==='work'&&activeProject>=0?'eject':'home')
+ if(e.key==='Escape')activate(view==='work'&&activeProject>=0?'eject':view==='replay'?'race':view==='ultra'?'run':'home')
  if(view==='work'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key))activate('disk-'+(Number(e.key)-1))
 })
 canvas.addEventListener('pointerdown',hideHelp,{once:true})
@@ -325,7 +335,7 @@ async function startRoom(){
      const tag=document.createElement('link')
      tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
    }
-   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=5fd4f6d65a9e'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=e95f1e2da70f'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
    skies=bindSky(snapshot=>engine?.sky(snapshot))
