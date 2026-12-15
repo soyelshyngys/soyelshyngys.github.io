@@ -1,10 +1,24 @@
 """Exercise the loopback endpoint without loading models or opening a mic."""
+
 from http.client import HTTPConnection
 from threading import Thread
 from unittest import TestCase
 
+from whisper_pair import MAX_SECONDS, SAMPLE_RATE, decode_pcm, valid_pcm_size
 from whisper_server import server
-from whisper_pair import decode_pcm
+
+
+class Recording(TestCase):
+    def test_pcm_size_accepts_only_complete_samples_in_the_recording_window(self):
+        minimum = SAMPLE_RATE
+        maximum = 2 * SAMPLE_RATE * MAX_SECONDS
+        self.assertTrue(valid_pcm_size(minimum))
+        self.assertTrue(valid_pcm_size(maximum))
+        for size in [minimum - 2, minimum + 1, maximum - 1, maximum + 2]:
+            with self.subTest(size=size):
+                self.assertFalse(valid_pcm_size(size))
+                with self.assertRaises(ValueError):
+                    decode_pcm(bytes(size))
 
 
 class Probe:
@@ -27,15 +41,23 @@ class Endpoint(TestCase):
         self.app.shutdown()
         self.app.server_close()
 
-    def send(self, raw, origin=None, content="application/octet-stream", headers_only=False):
+    def send(
+        self, raw, origin=None, content="application/octet-stream", headers_only=False
+    ):
         connection = HTTPConnection("127.0.0.1", self.app.server_port, timeout=4)
         # Send only headers when the server is expected to reject the request
         # before reading it. Avoid racing a deliberate early socket close.
         try:
-            connection.request("POST", "/api/whisper", None if headers_only else raw, headers={
-                "Origin": origin or self.origin, "Content-Type": content,
-                "Content-Length": str(len(raw)),
-            })
+            connection.request(
+                "POST",
+                "/api/whisper",
+                None if headers_only else raw,
+                headers={
+                    "Origin": origin or self.origin,
+                    "Content-Type": content,
+                    "Content-Length": str(len(raw)),
+                },
+            )
             result = connection.getresponse()
             result.read()
             return result
@@ -55,8 +77,12 @@ class Endpoint(TestCase):
 
     def test_limits(self):
         data = bytes([0, 16]) * 12000
-        self.assertEqual(self.send(data, "https://unrelated.example", headers_only=True).status, 403)
-        self.assertEqual(self.send(data, content="text/plain", headers_only=True).status, 415)
+        self.assertEqual(
+            self.send(data, "https://unrelated.example", headers_only=True).status, 403
+        )
+        self.assertEqual(
+            self.send(data, content="text/plain", headers_only=True).status, 415
+        )
         self.assertEqual(self.send(b"tiny", headers_only=True).status, 400)
         self.assertEqual(self.send(bytes(320002), headers_only=True).status, 400)
         self.assertEqual(self.pair.calls, 0)

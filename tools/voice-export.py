@@ -5,80 +5,94 @@ the tensor hashes, decodes each public MP3 once using FFmpeg and transcribes
 those exact samples with both networks. No private corpus or network needed.
 Requires torch, transformers, numpy and FFmpeg. See --help for the input flags.
 """
+
 import argparse
 import gc
-from hashlib import file_digest, sha256
 import json
-from pathlib import Path
 import subprocess
+from hashlib import file_digest, sha256
+from pathlib import Path
 
 import numpy as np
 import torch
-from transformers import WhisperForConditionalGeneration, WhisperProcessor
+from whisper_pair import MODELS, SAMPLE_RATE, SETTINGS, WhisperModel
 
-DOCS = Path(__file__).resolve().parents[1] / 'docs'
-MODELS = {
-    'base': {
-        'repo': 'openai/whisper-large-v3-turbo',
-        'revision': '41f01f3fe87f28c78e2fbf8b568835947dd65ed9',
-        'sha256': '542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1',
-    },
-    'qazaq': {
-        'repo': 'InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR',
-        'revision': 'b01b869396cc08fc6060fb621440a181be0f2ed0',
-        'sha256': '757f0c76729babbe1317192661c7cbf46f229901f59176e212dc52aa831da1df',
-    },
-}
-SETTINGS = dict(language='kk', task='transcribe', do_sample=False,
-                num_beams=1, return_timestamps=False, max_new_tokens=128)
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+
 # URL: https://huggingface.co/datasets/google/fleurs/tree/main/data/kk_kz
 # FLEURS test.tsv column 3 is the reference. Times trim outer silence only.
 # ffmpeg -i <wav> -ss START -to STOP -map_metadata -1 -ac 1 -ar 16000 -b:a 48k <id>.mp3
 EXAMPLES = [
-    dict(id='moon', title='Moon', file='10661098780303645984.wav', start=1.6, stop=11.5,
-         reference='Айдың беті тау жынысы мен шаңнан тұрады. Айдың сыртқы қабаты қабық деп аталады.'),
-    dict(id='flights', title='Flights', file='10326227790083580354.wav', start=0.4, stop=12.3,
-         reference='Кейбір маршруттарда үлкенірек компаниялардың өз ұшақтары бар, бірақ басқа маршруттарда және кішірек фирмаларда мәселе болған.'),
-    dict(id='language', title='Language', file='10100303865560585719.wav', start=1.6, stop=12.9,
-         reference='Егер сіз романдық тілді білсеңіз, сізге португал тілін үйрену оңайырақ болатынын айтпай-ақ қойса да болады.'),
+    {
+        "id": "moon",
+        "title": "Moon",
+        "file": "10661098780303645984.wav",
+        "start": 1.6,
+        "stop": 11.5,
+        "reference": "Айдың беті тау жынысы мен шаңнан тұрады. Айдың сыртқы қабаты қабық деп аталады.",
+    },
+    {
+        "id": "flights",
+        "title": "Flights",
+        "file": "10326227790083580354.wav",
+        "start": 0.4,
+        "stop": 12.3,
+        "reference": "Кейбір маршруттарда үлкенірек компаниялардың өз ұшақтары бар, бірақ басқа маршруттарда және кішірек фирмаларда мәселе болған.",
+    },
+    {
+        "id": "language",
+        "title": "Language",
+        "file": "10100303865560585719.wav",
+        "start": 1.6,
+        "stop": 12.9,
+        "reference": "Егер сіз романдық тілді білсеңіз, сізге португал тілін үйрену оңайырақ болатынын айтпай-ақ қойса да болады.",
+    },
 ]
 
 
 def recording(row):
-    clip = DOCS / 'assets' / 'voice' / (row['id'] + '.mp3')
-    samples = subprocess.check_output([
-        'ffmpeg', '-nostdin', '-loglevel', 'error', '-i', str(clip),
-        '-ac', '1', '-ar', '16000', '-f', 'f32le', '-',
-    ])
-    audio = np.frombuffer(samples, dtype='<f4').copy()
+    clip = DOCS / "assets" / "voice" / (row["id"] + ".mp3")
+    samples = subprocess.check_output(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-loglevel",
+            "error",
+            "-i",
+            str(clip),
+            "-ac",
+            "1",
+            "-ar",
+            str(SAMPLE_RATE),
+            "-f",
+            "f32le",
+            "-",
+        ]
+    )
+    audio = np.frombuffer(samples, dtype="<f4").copy()
     peaks = [float(np.max(np.abs(block))) for block in np.array_split(audio, 100)]
-    row.update(sha256=sha256(clip.read_bytes()).hexdigest(), duration=len(audio) / 16000,
-               peaks=[round(n * 99 / max(peaks)) for n in peaks])
+    row.update(
+        sha256=sha256(clip.read_bytes()).hexdigest(),
+        duration=len(audio) / SAMPLE_RATE,
+        peaks=[round(n * 99 / max(peaks)) for n in peaks],
+    )
     return audio
 
 
 def verify(path, model):
-    with (path / 'model.safetensors').open('rb') as file:
-        if file_digest(file, 'sha256').hexdigest() != MODELS[model]['sha256']:
-            raise ValueError('Unexpected checkpoint for ' + MODELS[model]['repo'])
+    with (path / "model.safetensors").open("rb") as file:
+        if file_digest(file, "sha256").hexdigest() != MODELS[model]["sha256"]:
+            raise ValueError("Unexpected checkpoint for " + MODELS[model]["repo"])
 
 
-@torch.inference_mode()
-def transcribe(path, device, signals):
-    processor = WhisperProcessor.from_pretrained(path, local_files_only=True)
-    model = WhisperForConditionalGeneration.from_pretrained(
-        path, local_files_only=True, use_safetensors=True, dtype=torch.float32
-    ).eval().to(device)
+def transcribe(name, path, device, signals):
+    # Archive one checkpoint at a time so both can run at full precision.
+    engine = WhisperModel(name, device, torch.float32, path)
     lines = []
     for audio in signals:
-        inputs = processor(audio, sampling_rate=16000, return_tensors='pt',
-                           return_attention_mask=True)
-        result = model.generate(input_features=inputs.input_features.to(device),
-                                attention_mask=inputs.attention_mask.to(device),
-                                **SETTINGS)
-        line = processor.batch_decode(result.cpu(), skip_special_tokens=True)[0].strip()
+        line = engine.transcribe(audio)
         if not line:
-            raise ValueError('Empty transcript. Please review the model and input.')
+            raise ValueError("Empty transcript. Please review the model and input.")
         lines.append(line)
         print(line, flush=True)
     return lines
@@ -86,35 +100,43 @@ def transcribe(path, device, signals):
 
 def export(rows, device, destination):
     def encode(data):
-        return json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    metadata = dict(models=MODELS, settings=SETTINGS, torch=str(torch.__version__),
-                    device=device, precision='float32')
-    body = '// Generated by tools/voice-export.py from Google FLEURS kk_kz test (CC BY 4.0).\n'
-    body += 'export const run=' + encode(metadata) + '\n'
-    body += 'export const clips=[\n  ' + ',\n  '.join(map(encode, rows)) + '\n]\n'
-    destination.write_text(body, encoding='utf-8')
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+    metadata = {
+        "models": MODELS,
+        "settings": SETTINGS,
+        "torch": str(torch.__version__),
+        "device": device,
+        "precision": "float32",
+    }
+    body = "// Generated by tools/voice-export.py from Google FLEURS kk_kz test (CC BY 4.0).\n"
+    body += "export const run=" + encode(metadata) + "\n"
+    body += "export const clips=[\n  " + ",\n  ".join(map(encode, rows)) + "\n]\n"
+    destination.write_text(body, encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--base', type=Path, required=True)
-    parser.add_argument('--qazaq', type=Path, required=True)
-    parser.add_argument('--device', choices=['mps', 'cpu', 'cuda'], default='cpu')
-    parser.add_argument('--output', type=Path, default=DOCS / 'voice-cases.js')
+    parser.add_argument("--base", type=Path, required=True)
+    parser.add_argument("--qazaq", type=Path, required=True)
+    parser.add_argument("--device", choices=["mps", "cpu", "cuda"], default="cpu")
+    parser.add_argument("--output", type=Path, default=DOCS / "voice-cases.js")
     opts = parser.parse_args()
     rows = [dict(row) for row in EXAMPLES]
     signals = [recording(row) for row in rows]
     for key in MODELS:
         path = getattr(opts, key)
         verify(path, key)
-        print('Verified', MODELS[key]['repo'], flush=True)
-        for row, text in zip(rows, transcribe(path, opts.device, signals), strict=True):
+        print("Verified", MODELS[key]["repo"], flush=True)
+        for row, text in zip(
+            rows, transcribe(key, path, opts.device, signals), strict=True
+        ):
             row[key] = text
         gc.collect()
-        if opts.device == 'mps':
+        if opts.device == "mps":
             torch.mps.empty_cache()
     export(rows, opts.device, opts.output)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

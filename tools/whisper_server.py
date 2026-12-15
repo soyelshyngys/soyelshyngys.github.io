@@ -1,4 +1,5 @@
 """Loopback-only portfolio with a live microphone comparison. No audio files or logs."""
+
 import argparse
 import json
 from functools import partial
@@ -7,14 +8,15 @@ from pathlib import Path
 from threading import Lock
 from time import monotonic
 
-from whisper_pair import MAX_SECONDS, SAMPLE_RATE, WhisperPair
+from whisper_pair import MAX_SECONDS, SAMPLE_RATE, WhisperPair, valid_pcm_size
 
 # Optional local snapshot pair for an offline room. Never serve these files.
-cache = Path.home() / ".cache" / "soyelshyngys" / "whisper"
+CACHE = Path.home() / ".cache" / "soyelshyngys" / "whisper"
 
 
 class LocalServer(ThreadingHTTPServer):
     """Release the two large models after five minutes without a comparison."""
+
     idle_seconds = 300
 
     def __init__(self, port, handler, factory):
@@ -42,11 +44,13 @@ class LocalServer(ThreadingHTTPServer):
             if monotonic() - self.used < self.idle_seconds:
                 return
             import gc
+
             device = getattr(self.pair, "device", None)
             self.pair = None
             gc.collect()
             if device in ("mps", "cuda"):
                 import torch
+
                 getattr(torch, device).empty_cache()
         finally:
             self.lock.release()
@@ -82,7 +86,10 @@ class Portfolio(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/api/whisper":
             return self.send_error(404)
-        if not self.valid_host() or self.headers.get("Origin") != "http://" + self.headers["Host"]:
+        if (
+            not self.valid_host()
+            or self.headers.get("Origin") != "http://" + self.headers["Host"]
+        ):
             return self.send_error(403)
         if self.headers.get("Content-Type") != "application/octet-stream":
             return self.send_error(415)
@@ -90,10 +97,15 @@ class Portfolio(SimpleHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", ""))
         except ValueError:
             return self.send_error(400)
-        if not SAMPLE_RATE <= size <= SAMPLE_RATE * 2 * MAX_SECONDS or size % 2:
-            return self.answer(400, {"error": "Record between half a second and ten seconds."})
+        if not valid_pcm_size(size):
+            return self.answer(
+                400, {"error": "Record between half a second and ten seconds."}
+            )
         if not self.server.lock.acquire(blocking=False):
-            return self.answer(409, {"error": "Another recording is being compared. Try again shortly."})
+            return self.answer(
+                409,
+                {"error": "Another recording is being compared. Try again shortly."},
+            )
         try:
             self.connection.settimeout(15)
             audio = self.rfile.read(size)
@@ -103,9 +115,12 @@ class Portfolio(SimpleHTTPRequestHandler):
                 result = self.server.compare(audio)
             except ValueError as error:
                 return self.answer(400, {"error": str(error)})
-            except Exception as error:
+            # Keep exception details (which may include audio) out of the logs.
+            except Exception as error:  # noqa: BLE001
                 print("Inference failed", type(error).__name__, flush=True)
-                return self.answer(500, {"error": "Inference failed. Check the local model runtime."})
+                return self.answer(
+                    500, {"error": "Inference failed. Check the local model runtime."}
+                )
             return self.answer(200, result)
         finally:
             self.server.lock.release()
@@ -119,8 +134,12 @@ def server(port, factory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", type=Path, default=cache if cache.is_dir() else None,
-                        help="Folder with base/ and qazaq/ checkpoints")
+    parser.add_argument(
+        "--models",
+        type=Path,
+        default=CACHE if CACHE.is_dir() else None,
+        help="Folder with base/ and qazaq/ checkpoints",
+    )
     parser.add_argument("--port", type=int, default=8440)
     parser.add_argument("--device", choices=["cpu", "cuda", "mps"])
     args = parser.parse_args()

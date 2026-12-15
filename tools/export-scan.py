@@ -26,11 +26,16 @@ def aggregate(rows, published, view, seed):
     if len(high) != 100 or len(low) != 99:
         raise ValueError("Unexpected external cohort size")
     # Compare every HGG/LGG pair. Identical scores receive half credit.
-    area = sum((a > b) + 0.5 * (a == b) for a in high for b in low) / (len(high) * len(low))
+    area = sum((a > b) + 0.5 * (a == b) for a in high for b in low) / (
+        len(high) * len(low)
+    )
     if not isclose(area, float(published[seed][view + "_roc_auc_hgg"]), abs_tol=1e-9):
         raise ValueError("AUROC disagrees with the external evaluation")
     # Each entry is [true positives, false positives] at step / 100.
-    counts = [[sum(x >= step / 100 for x in group) for group in (high, low)] for step in range(101)]
+    counts = [
+        [sum(x >= step / 100 for x in group) for group in (high, low)]
+        for step in range(101)
+    ]
     return {"auc": round(area, 8), "counts": counts}
 
 
@@ -50,10 +55,15 @@ def main():
         if not key or key in group or labels.setdefault(key, label) != label:
             raise ValueError("Duplicate case or inconsistent label")
         group[key] = (label, score)
-    if len(labels) != 199 or any(group.keys() != labels.keys() for group in runs.values()):
+    if len(labels) != 199 or any(
+        group.keys() != labels.keys() for group in runs.values()
+    ):
         raise ValueError("External cohort mismatch")
     summary = {int(row["seed"]): row for row in read_csv(folder / "comparison.csv")}
-    results = {seed: [aggregate(runs[seed, view], summary, view, seed) for view in VIEWS] for seed in SEEDS}
+    results = {
+        seed: [aggregate(runs[seed, view], summary, view, seed) for view in VIEWS]
+        for seed in SEEDS
+    }
     # Only numbers and fixed field names leave this script.
     print("// UCSF-PDGM external evaluation of three BraTS-trained input variants.")
     print("// By seed, in order full MRI, patches, tumour crop. Each pair contains")
