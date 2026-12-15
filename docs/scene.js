@@ -1,4 +1,4 @@
-import {bindKeys} from './keys.js?v=863d2f502dbc'
+import {bindKeys} from './keys.js?v=14a9acd2c36c'
 import {bindComputer} from './computer.js?v=937acb4fbf3c'
 import {watchModel} from './watch.js?v=64adbb303d27'
 import {studio,installStudio} from './studio.js?v=1386944d8c34'
@@ -12,7 +12,7 @@ import {atmosphere,lights} from './atmosphere.js?v=0b83b077c7dd'
 import {v} from './materials.js?v=548ed6a9738c'
 import {page} from './journal.js?v=f73f943dc861'
 import {projects} from './projects.js?v=1f33b6dfbc14'
-import {furniture} from './desk.js?v=fec87ef71435'
+import {furniture} from './desk.js?v=6ed7088bf8fe'
 import {buildRoom} from './apartment.js?v=76ef3cf5462b'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
@@ -98,7 +98,10 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    mouse.set(e.clientX/window.innerWidth*2-1,1-e.clientY/window.innerHeight*2)
    ray.setFromCamera(mouse,camera)
    const result=ray.intersectObjects(hits,false)[0]
-   if(view==='keys'&&result?.object===keybed)return keys.hit(result.faceIndex)
+   if(view==='keys'&&result){
+     if(result.object===keybed)return keys.hit(result.faceIndex)
+     if(result.object.userData.keyId)return 'note-'+result.object.userData.keyId
+   }
    return result?.object.userData.action
  }
  const anchors={
@@ -189,7 +192,14 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      left=drawerWidth/2
      up=mobile?h*.205:0
      const sport=['bike','race','run','watch'].includes(view)
-     const roomWidth=Math.min((w-drawerWidth)/h,mobile?(sport?.84:.74):sport?1.56:2.12)
+     const mobileWidth=view==='keys'?1.04:sport?.84:.74
+     const roomWidth=Math.min((w-drawerWidth)/h,mobile?mobileWidth:sport?1.56:2.12)
+     // Pull back on narrow screens before the lens hits its field-of-view
+     // limit. Otherwise Esc and the arrows fall outside a portrait phone.
+     if(view==='keys'){
+       const distance=visibleWidth/(2*roomWidth*Math.tan(38*Math.PI/180))
+       if(base.distanceTo(target)<distance)base.sub(target).setLength(distance).add(target)
+     }
      desired=T.MathUtils.radToDeg(2*Math.atan(visibleWidth/(2*base.distanceTo(target)*roomWidth)))
      desired=constrain(desired,28,86)
    }
@@ -224,6 +234,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    if(displayed>=0)showProject(projects[displayed],w<820)
    framing();pending=true
  }
+ const roomLabel=canvas.getAttribute('aria-label'),fingers=new Map()
  function setView(next){
    const replay=next==='replay'||next==='ultra'?next:''
    if(replay)next='desktop'
@@ -237,7 +248,9 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    closeBike=false
    trainer.show(next==='bike')
    wrist.show(next==='watch')
+   fingers.clear()
    keys.show(next==='keys')
+   canvas.setAttribute('aria-label',next==='keys'?'Musical keyboard. Play notes with letters, numbers and arrows. Tab to choose a row. Escape returns to the room.':roomLabel)
    canvas.tabIndex=next==='desktop'?-1:0
    computer.show(next==='desktop',replay)
    trainer.closeup(false)
@@ -276,12 +289,29 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  canvas.addEventListener('pointerleave',()=>hoverDisk(-1))
  canvas.addEventListener('pointerdown',e=>{
    hoverDisk(-1)
+   if(view==='keys'&&e.button===0){
+     const action=hit(e)
+     if(action?.startsWith('note-')){
+       canvas.setPointerCapture(e.pointerId)
+       fingers.set(e.pointerId,action)
+       keys.play(action.slice(5))
+       return
+     }
+   }
    if(!e.isPrimary||e.button!==0)return
    canvas.setPointerCapture(e.pointerId)
    down={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,pedal:trainer.grab(e,!view)}
    canvas.style.cursor='grabbing'
  })
  canvas.addEventListener('pointermove',e=>{
+   if(fingers.has(e.pointerId)){
+     const action=hit(e)
+     if(action?.startsWith('note-')&&action!==fingers.get(e.pointerId)){
+       fingers.set(e.pointerId,action)
+       keys.play(action.slice(5))
+     }
+     return
+   }
    if(!down){
      if(e.pointerType==='mouse'){
        if(trainer.locate(e,!view)){canvas.style.cursor='grab';return}
@@ -300,6 +330,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    else orbit(dx,dy)
  })
  canvas.addEventListener('pointerup',e=>{
+   if(fingers.delete(e.pointerId))return
    if(!down || e.pointerId!==down.id)return
    const {moved:drag,pedal}=down;down=null;canvas.style.cursor='grab'
    if(pedal){
@@ -316,7 +347,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
        else if(!key&&selected===-1)activate('home')
      }else if(view){
        if(view==='race'&&key==='race')activate('flip')
-       else if(view==='keys'&&key?.startsWith('note-'))keys.play(key.slice(5))
+       else if(view==='keys'&&key?.startsWith('note-'))return
        else if(view==='watch'&&key==='watch')activate('timer-toggle')
        else if(['run','bike','race','watch'].includes(view)&&['run','bike','race','watch'].includes(key))activate(key)
        else if(key==='lamp'||key==='sound')activate(key)
@@ -326,6 +357,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    }
  })
  function cancel(e){
+   fingers.delete(e.pointerId)
    if(!down||e.pointerId!==down.id)return
    if(down.pedal)trainer.end(e,true)
    down=null;canvas.style.cursor='grab'
@@ -333,6 +365,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  canvas.addEventListener('pointercancel',cancel)
  canvas.addEventListener('lostpointercapture',cancel)
  canvas.addEventListener('keydown',e=>{
+   if(view==='keys')return
    const key=e.key
    if(key.startsWith('Arrow')){
       e.preventDefault();orbit(key==='ArrowRight'?-w/10:key==='ArrowLeft'?w/10:0,key==='ArrowUp'?h/9:key==='ArrowDown'?-h/9:0)

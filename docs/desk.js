@@ -4,7 +4,7 @@ import {drawProject,drawWallpaper} from './monitor.js?v=a2395b816419'
 import {diskStation} from './disks.js?v=fab3150ff9fa'
 import * as T from './lib/three.module.min.js'
 import {pi,put,mesh,pbr,ink,box,cylinder,quad,cord,ring,texture,glow,fade} from './materials.js?v=548ed6a9738c'
-import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=37712ee593c6'
+import {makeHeadphones,makeKeyboard,makeMouse,makeNotebook,makeCoffee,satin} from './props.js?v=6c30c08e8a8b'
 
 const dark=pbr(0x14151a,.4,.35),brass=pbr(0xb88251,.3,.76)
 function display(parent){

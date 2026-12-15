@@ -5,7 +5,7 @@ import {readModel,loadEquipment} from './equipment.mjs'
 import {command} from '../docs/shell.js'
 import {projects,measures} from '../docs/projects.js'
 import {chronograph,duration} from '../docs/stopwatch.js'
-import {bindKeys,pitch} from '../docs/keys.js'
+import {bindKeys,pitch,typingKey,dials} from '../docs/keys.js'
 
 test('The project terminal uses the real disks and only accepts known commands',()=>{
  for(const [i,p] of projects.entries()){
@@ -64,36 +64,85 @@ test('The watch and its fallback sit flat within the desk edge, clear of the not
  }
 })
 
-test('All 26 keycap hits map to a pitch and only the active key moves, returning to rest',async()=>{
+test('Every triangle on each of the 84 caps plays its own key, then returns to rest',async()=>{
  if(!globalThis.document)await loadEquipment(new T.Scene())
  const {makeKeyboard}=await import('../docs/props.js')
  const bed=makeKeyboard().getObjectByName('Sculpted keycaps')
  const notes=[],motion={matches:false}
  const keys=bindKeys(bed,{note:v=>notes.push(v)},motion)
- let triangle=0,found=0
- for(const part of bed.userData.sections){
-   if(/^[A-Z]$/.test(part.key)){
-     assert.equal(keys.hit(triangle),'note-'+part.key)
-     assert.equal(keys.hit(part.triangles-1),'note-'+part.key)
-     found++
+ const {position:pos,color}=bed.geometry.attributes
+ const resting=pos.array.slice(),tones=color.array.slice()
+ const sections=bed.userData.sections
+ assert.equal(sections.length,84)
+ assert.equal(new Set(sections.map(k=>k.id)).size,84)
+ let triangle=0
+ for(const part of sections){
+   while(triangle<part.triangles)assert.equal(keys.hit(triangle++),'note-'+part.id)
+   assert.ok(Number.isFinite(pitch(part.id))&&pitch(part.id)>0)
+   keys.play(part.id)
+   keys.update(performance.now())
+   assert.deepEqual(notes.splice(0),[pitch(part.id)])
+   for(const other of sections){
+     assert.equal(pos.getY(other.start)<resting[other.start*3+1],part===other,part.id)
    }
-   triangle=part.triangles
+   keys.update(performance.now()+500)
+   assert.deepEqual(pos.array,resting)
+   assert.deepEqual(color.array,tones)
  }
- assert.equal(found,26)
  assert.equal(triangle*3,bed.geometry.index.count)
+ assert.equal(keys.hit(triangle),'keys')
+ assert.equal(keys.hit(-1),'keys')
+ assert.equal(pitch('A'),pitch('Z')*2)
  assert.equal(pitch('K'),pitch('A')*2)
- assert.equal(pitch('enter'),undefined)
- const pos=bed.geometry.attributes.position
- const resting=pos.array.slice(),a=bed.userData.sections.find(k=>k.key==='A')
- keys.play('A')
- keys.update(performance.now())
- assert.deepEqual(notes,[pitch('A')])
- assert.ok(pos.getY(a.start)<resting[a.start*3+1])
- assert.equal(pos.getY(a.end),resting[a.end*3+1])
- keys.update(performance.now()+500)
+ assert.equal(pitch('K'),pitch('Q'))
+ assert.equal(pitch('unknown'),undefined)
+ const shifts=sections.filter(k=>k.key==='shift')
+ assert.equal(shifts.length,2)
+ for(const part of shifts)keys.play(part.id)
+ for(const part of shifts)assert.ok(pos.getY(part.start)<resting[part.start*3+1])
+ keys.show(false)
  assert.deepEqual(pos.array,resting)
  motion.matches=true
  keys.play('A')
  keys.update(performance.now())
  assert.deepEqual(pos.array,resting)
+ assert.notDeepEqual(color.array,tones)
+ keys.show(false)
+ assert.deepEqual(color.array,tones)
+})
+
+test('The tactile bars travel with F and J, and each rotary control sounds a triad',async()=>{
+ if(!globalThis.document)await loadEquipment(new T.Scene())
+ const {makeKeyboard}=await import('../docs/props.js')
+ const bed=makeKeyboard().getObjectByName('Sculpted keycaps')
+ const notes=[]
+ const keys=bindKeys(bed,{note:hz=>notes.push(hz)},{matches:false})
+ for(const id of ['F','J',...dials]){
+   const item=bed.parent.children.find(o=>o.userData.control===id)
+   item.traverse(o=>{if(o.isMesh)assert.equal(o.userData.keyId,id)})
+   const y=item.position.y
+   keys.play(id)
+   assert.ok(item.position.y<y)
+   assert.equal(notes[0],pitch(id))
+   assert.equal(new Set(notes).size,dials.includes(id)?3:1)
+   notes.length=0
+   keys.update(performance.now()+500)
+   assert.equal(item.position.y,y)
+   assert.ok(item.rotation.y===0)
+ }
+})
+
+test('Physical keys preserve browser shortcuts and native navigation',()=>{
+ for(const [code,id] of Object.entries({KeyA:'A',Digit0:'0',Enter:'enter',ShiftRight:'shift-right',
+   Comma:',',Space:'_',ArrowDown:'↓',Backspace:'back',Home:'home',Backslash:'|'})){
+   assert.equal(typingKey({code}),id)
+   assert.ok(pitch(id))
+ }
+ for(const code of ['F5','Tab','Escape','MetaLeft'])assert.equal(typingKey({code}),undefined)
+ for(const guard of ['metaKey','ctrlKey','altKey','isComposing','defaultPrevented']){
+   assert.equal(typingKey({code:'KeyR',[guard]:true}),undefined)
+ }
+ const target={closest:selector=>selector.includes('button')}
+ assert.equal(typingKey({code:'Enter',target}),undefined)
+ assert.equal(typingKey({code:'Space',target}),undefined)
 })

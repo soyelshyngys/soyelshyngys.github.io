@@ -1,3 +1,4 @@
+import {mainRows,navigation,dials} from './keys.js?v=14a9acd2c36c'
 import {page, heightAt} from './journal.js?v=f73f943dc861'
 import {pageInk} from './ink.js?v=d969555a3960'
 import * as THREE from './lib/three.module.min.js'
@@ -370,7 +371,7 @@ function keycaps(assembly,keys){
   const positions=[],normals=[],uv=[],grainUV=[],tones=[],indices=[]
   const sections=[]
   const n=vec()
-  for(const {key,x,z,width,depth,row} of keys){
+  for(const {key,id,x,z,width,depth,row} of keys){
     const high=[16,15.4,14.4,13.95,14.1,14.7][row]
     const slope=[-.08,-.1,-.07,-.03,.015,.052][row]
     const dish=key==='_'?0:.78
@@ -407,7 +408,7 @@ function keycaps(assembly,keys){
       const front=top+j,back=top+13-j
       indices.push(front,front+1,back,back,front+1,back-1)
     }
-    sections.push({key,start,end:positions.length/3,triangles:indices.length/3})
+    sections.push({key,id,start,end:positions.length/3,triangles:indices.length/3})
   }
   const geometry=new THREE.BufferGeometry()
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
@@ -433,33 +434,20 @@ export function makeKeyboard(){
   assembly.rotation.x=.025
   block(assembly,base,0,-3.6,0,429,6,149,2.4)
   block(assembly,recess,0,-.7,0,422,2.4,142,1.1)
-  const row=s=>s.split(' ').map(token=>{
-    const [key,n]=token.split(':')
-    return [key,n?Number(n):1]
-  })
-  const qwerty=[
-    row('esc -:1 F1 F2 F3 F4 -:.5 F5 F6 F7 F8 -:.5 F9 F10 F11 F12'),
-    row('~ 1 2 3 4 5 6 7 8 9 0 − = back:2'),
-    row('tab:1.5 Q W E R T Y U I O P [ ] |:1.5'),
-    row('caps:1.75 A S D F G H J K L ; ’ enter:2.25'),
-    row('shift:2.25 Z X C V B N M , . / shift:2.75'),
-    row('ctrl:1.25 fn:1.25 alt:1.25 _:6.25 alt:1.25 fn:1.25 cmd:1.25 ctrl:1.25')
-  ]
-  const nav=['ins home pg↑','del end pg↓','- - -','- ↑ -','← ↓ →']
   const keys=[],pitch=22.1
   function keyRow(layout,start,z,row){
     let x=start
-    for(const [key,units] of layout){
+    for(const {id,key,units} of layout){
       const w=units*pitch
-      if(key!=='-'){
+      if(key){
         const tint=key==='esc'||key==='enter'?'#cd7539':(!row||units>1||key.length>1?'#30313a':'#4b4c52')
-        keys.push({key,x:x+w/2,z,width:w-1.65,depth:row?20:17,row,tint})
+        keys.push({key,id,x:x+w/2,z,width:w-1.65,depth:row?20:17,row,tint})
       }
       x+=w
     }
   }
-  qwerty.forEach((layout,i)=>keyRow(layout,-203.8,i===0?-59:-56+i*22.4,i))
-  nav.forEach((layout,i)=>keyRow(row(layout),137,-33.6+i*22.4,i+1))
+  mainRows.forEach((layout,i)=>keyRow(layout,-203.8,i===0?-59:-56+i*22.4,i))
+  navigation.forEach((layout,i)=>keyRow(layout,137,-33.6+i*22.4,i+1))
   keycaps(assembly,keys)
 
   // Exposed switches sit on the tilted plate, below the lip of every cap.
@@ -478,7 +466,11 @@ export function makeKeyboard(){
       const span=key==='_'?54:13.5
       for(const side of [-1,1])part(assembly,slider,nylon,x+side*span,3.4,z).scale.y=1.65
     }
-    if(key==='F'||key==='J')block(assembly,nylon,x,13.95,z+5,5.5,.85,1.25,.38,1)
+    // The two tactile ridges sit above the keybed and can be hit first.
+    if(key==='F'||key==='J'){
+      const ridge=block(assembly,nylon,x,13.95,z+5,5.5,.85,1.25,.38,1)
+      ridge.userData.control=key
+    }
   }
   // Scallops cut into the edges of the three rotary controls.
   const gold=warmMetal(),dial=new THREE.CylinderGeometry(7.95,7.95,11.9,56,1,true).toNonIndexed()
@@ -489,10 +481,21 @@ export function makeKeyboard(){
     }
   }
   dial.computeVertexNormals()
-  for(const x of [145,165,185]){
-    part(assembly,dial,recess,x,6.44,-58)
-    round(assembly,base,x,13.1,-58,7.5,1.6,8,28)
-    block(assembly,gold,x,14,-62.5,1.6,.4,4.8,.2,1)
+  for(const [i,id] of dials.entries()){
+    const knob=group(assembly,145+20*i,0,-58)
+    knob.userData.control=id
+    part(knob,dial,recess,0,6.44,0)
+    round(knob,base,0,13.1,0,7.5,1.6,8,28)
+    block(knob,gold,0,14,-4.5,1.6,.4,4.8,.2,1)
+  }
+  // Keep these moving details out of the static room batch.
+  for(const item of assembly.children){
+    if(!item.userData.control)continue
+    item.traverse(child=>{
+      if(!child.isMesh)return
+      child.userData.imported=true
+      child.userData.keyId=item.userData.control
+    })
   }
   return p
 }

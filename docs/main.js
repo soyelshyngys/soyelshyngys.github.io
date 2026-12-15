@@ -1,4 +1,5 @@
 import {createSound} from './sound.js?v=01dc92067f7f'
+import {typingKey} from './keys.js?v=14a9acd2c36c'
 import {siteName,person,contact,training} from './profile.js?v=58dee4a46148'
 import {cv} from './journal.js?v=f73f943dc861'
 import {projects,measures} from './projects.js?v=1f33b6dfbc14'
@@ -9,8 +10,9 @@ const title=(name,desc)=>'<div class="feature"><h2>'+name+'</h2>'+(desc?'<p>'+de
 const entry=(topic,name,desc,ref='')=>'<section><span class="meta">'+topic+'</span><h3>'+name+'</h3><p>'+desc+'</p>'+ref+'</section>'
 const listen='<div class="ride-actions listen"><button data-action="sound" aria-pressed="false">Play music</button><button data-action="desktop">soyelOS</button></div>'
 const content={
- keys:['Keyboard',title('Play along','Try A S D F G H J K for one octave. Tap a letter on the keyboard to hear its note.')+
-   '<div id="notes" role="group" aria-label="Play a note">'+'ASDFGHJK'.split('').map(key=>'<button data-note="'+key+'">'+key+'</button>').join('')+'</div>'+listen],
+ keys:['Keyboard',title('Play along','Tap a key or slide across a row. Play A S D F G H J K for an octave, or tap a dial for a chord.')+
+   '<div class="key-strip"><select id="key-row" aria-label="Keyboard row"></select><output id="key-readout">A♭ major</output></div>'+
+   '<div id="notes" role="group" aria-label="Play a note"></div>'+listen],
  phones:['Headphones',title('River Lights','A lo-fi loop in A flat at 98 beats per minute. Your browser plays the keys, guitar and percussion. Switch to the keyboard and join in.')+listen],
  work:['Projects'],book:['Notebook'],watch:['Sports watch'],desktop:['soyelOS'],replay:['Race replay'],ultra:['100 km route'],
  ...Object.fromEntries(Object.entries(training).map(([id,[category,name,desc]])=>[id,[category,title(name,desc)]])),
@@ -258,7 +260,7 @@ function perform(action){
  document.body.classList.add('focus')
  detail.hidden=false;detail.scrollTop=0;marks.hidden=true
  engine?.setView(action)
- const focus=switchingSport?$('.sports [aria-pressed=true]'):$('.back')
+ const focus=action==='keys'?canvas:switchingSport?$('.sports [aria-pressed=true]'):$('.back')
  focus.focus({preventScroll:true})
 }
 // Keep a single history entry for each visit to a section. Switching disks
@@ -315,7 +317,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(!reader.hidden){if(e.key==='Escape'&&!failed)activate('home');return}
  if(view==='bike'&&e.code==='Space'&&e.target===canvas){e.preventDefault();if(!e.repeat)engine.spin()}
- if(view==='keys'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&/^[a-z]$/i.test(e.key))engine.play(e.key.toUpperCase())
+ if(view==='keys'){
+   const id=typingKey(e)
+   if(id){e.preventDefault();if(!e.repeat)engine.play(id);return}
+ }
  if(e.key==='Escape')activate(view==='work'&&activeProject>=0?'eject':view==='replay'?'race':view==='ultra'?'run':'home')
  if(view==='work'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-5]$/.test(e.key))activate('disk-'+(Number(e.key)-1))
 })
@@ -335,7 +340,7 @@ async function startRoom(){
      const tag=document.createElement('link')
      tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
    }
-   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=c3920fce1362'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=665875842005'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
    skies=bindSky(snapshot=>engine?.sky(snapshot))
