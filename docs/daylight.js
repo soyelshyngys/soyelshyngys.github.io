@@ -1,21 +1,26 @@
+import { seededRandom } from './random.js'
 import * as T from './lib/three.module.min.js'
-import {generator} from './materials.js?v=548ed6a9738c'
 
 // A single draw call for dust. The light column is defined in room space
 // so motes catch the sun near the glass and the lamp over the desk.
-export function daylight(scene,sky,small){
- const random=generator(203),count=small?175:350
- const data=new Float32Array(count*3)
- for(let i=0;i<data.length;i+=3){
-   data[i]=random()*3.35-1.6
-   data[i+1]=random()*2.19+.18
-   data[i+2]=random()*1.94-1.22
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.BufferAttribute(data,3))
- const material=new T.ShaderMaterial({
-   uniforms:sky,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,
-   vertexShader:`
+export function daylight(scene, sky, small) {
+  const random = seededRandom(203)
+  const count = small ? 175 : 350
+  const data = new Float32Array(count * 3)
+  for (let i = 0; i < data.length; i += 3) {
+    data[i] = random() * 3.35 - 1.6
+    data[i + 1] = random() * 2.19 + 0.18
+    data[i + 2] = random() * 1.94 - 1.22
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.BufferAttribute(data, 3))
+  const material = new T.ShaderMaterial({
+    uniforms: sky,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+    vertexShader: `
     uniform float clock,day,lamp,cloud,dusk,heightPx;
     varying vec3 tint;
     void main(){
@@ -33,15 +38,15 @@ export function daylight(scene,sky,small){
       gl_Position=projectionMatrix*eye;
       gl_PointSize=clamp(heightPx*.005/max(.6,-eye.z),1.7,5.);
     }`,
-   fragmentShader:`
+    fragmentShader: `
     varying vec3 tint;
     void main(){
       float d=length(gl_PointCoord-.5);
       gl_FragColor=vec4(tint,1.-smoothstep(.03,.48,d));
-    }`
- })
- const points=new T.Points(geo,material)
- points.name='Studio dust'
- scene.add(points)
- return points
+    }`,
+  })
+  const points = new T.Points(geo, material)
+  points.name = 'Studio dust'
+  scene.add(points)
+  return points
 }

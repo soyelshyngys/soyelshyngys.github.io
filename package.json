@@ -5,7 +5,12 @@
   "scripts": {
     "start": "python3 -m http.server 8439 --bind 127.0.0.1 -d docs",
     "whisper": "python3 -B tools/whisper_server.py",
+    "format": "prettier --write \"docs/*.{js,css}\" \"tools/*.mjs\" && npm run refresh",
+    "format:check": "prettier --check \"docs/*.{js,css}\" \"tools/*.mjs\"",
     "refresh": "node tools/version.mjs",
     "test": "node tools/version.mjs --check && node --test tools/*.test.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
   }
 }

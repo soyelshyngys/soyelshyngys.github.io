@@ -1,0 +1,15 @@
+# Third-party libraries, binary assets and their licenses
+docs/lib/
+docs/assets/
+
+# Generated modules and frozen numeric exports
+docs/egypt.js
+docs/ultra-track.js
+docs/print-path.js
+docs/previews.js
+docs/frame-model.js
+docs/frame-credits.js
+docs/match-weights.js
+docs/scan-data.js
+docs/snow-data.js
+docs/voice-cases.js

@@ -1,62 +1,254 @@
-.frame-app{container-type:inline-size;--mint:#72edce;--faint:#bdc0d9;--wire:#ffffff2b;line-height:1.4}
-.frame-switch,.frame-step,.frame-edit-tools,.frame-pick,.frame-foot{display:flex;gap:8px;align-items:center}
-.frame-switch{margin-bottom:20px}
-.frame-switch .lab-tag{margin-left:auto}
-.frame-grid{display:grid;grid-template-columns:1fr 1.17fr;gap:clamp(16px,4cqw,45px)}
-.frame-grid>div{min-width:0}
-.frame-app .lab-title{margin:0 0 8px;font-size:clamp(1.7rem,4.1cqw,2.65rem)}
-.frame-step{margin:14px 0 8px}
-.frame-app select{cursor:pointer;min-width:0;width:100%;font-size:1.3rem;text-overflow:ellipsis}
-.frame-step button{min-width:46px}
-.frame-editor textarea{display:block;width:100%;font:inherit;line-height:1.35;background:#090c1c;color:var(--paper);padding:12px;border:1px solid #8583a4;resize:vertical;min-height:90px;max-height:245px}
-.frame-editor textarea:focus-visible{outline-color:var(--accent)}
-.frame-app .frame-edit-tools button{background:transparent;color:var(--accent);border:0;padding:3px 0;font-size:1.2rem;letter-spacing:.02em}
-.frame-edit-tools{justify-content:space-between}
-.frame-app .frame-edit-tools button:hover{text-decoration:underline;text-underline-offset:4px}
-.frame-choice{padding:11px 14px;background:#21213d;border-left:3px solid var(--accent);margin:8px 0 12px;font-size:.94em}
-.frame-choice>div+div{margin-top:6px}
-.frame-pick{font:1.3rem/1 var(--osd);text-transform:uppercase;justify-content:space-between;color:var(--accent)}
-.frame-pick strong{font:850 1.5rem/1 var(--title);font-stretch:74%;color:var(--paper)}
-.frame-app [data-reveal]{width:100%}
-.frame-verdict{font-size:.94em;margin-top:10px}
-.frame-verdict strong{color:var(--mint)}
-.frame-app details{font-size:.88rem;color:var(--faint)}
-.frame-app summary{cursor:pointer;padding:12px 0}
-.frame-app summary:focus-visible{outline:2px solid var(--accent)}
-.frame-ranking{border-collapse:collapse;width:100%;font:1.26rem/1 var(--osd);font-variant-numeric:tabular-nums;text-align:right;color:var(--paper)}
-.frame-ranking th,.frame-ranking td{font-weight:400;border-bottom:1px solid var(--wire);padding:6px}
-.frame-ranking th:first-child,.frame-ranking th:nth-child(2),.frame-ranking tbody th{text-align:left}
-.frame-ranking thead{font-size:1.15rem;text-transform:uppercase;color:var(--faint)}
-.frame-ranking tr>:first-child{width:1px;color:#a6a7c3;padding-left:5px}
-.frame-ranking tbody tr:first-child{color:var(--accent);background:#be86ff20}
-.frame-ranking td:nth-child(3){width:45%}
-.frame-ranking td>div{display:grid;grid-template-columns:1fr 6ch;align-items:center}
-.frame-ranking i{display:block;height:8px;background:linear-gradient(to right,var(--accent) var(--score),#34344f var(--score))}
-.frame-ranking .frame-actual{color:var(--mint)}
-.frame-note,.frame-foot{color:var(--faint);font-size:.84rem;margin-top:14px}
-.frame-foot{border-top:1px solid var(--wire);padding-top:10px;flex-wrap:wrap;gap:8px 18px}
-.frame-foot span{margin-right:auto}
-.frame-app a{color:var(--accent)}
-.frame-canoe blockquote{margin:16px 0;padding:14px 16px;background:#0c0d20;border:1px dashed #9990b7;color:var(--paper)}
-.frame-canoe{margin:20px 0}
-@container (max-width:760px){
- .frame-grid{grid-template-columns:1fr;gap:10px}
- .frame-switch{margin-bottom:12px}
- .frame-switch .lab-tag{display:none}
- .frame-switch button{flex:1}
- .frame-choice{margin-top:0}
- .frame-app .lab-title{font-size:1.7rem}
- .frame-step{margin:10px 0 6px}
- .frame-ranking td:nth-child(3){width:35%}
+.frame-app {
+  container-type: inline-size;
+  --mint: #72edce;
+  --faint: #bdc0d9;
+  --wire: #ffffff2b;
+  line-height: 1.4;
 }
-@container (max-width:360px){
- .frame-ranking{font-size:1.13rem}
- .frame-ranking th,.frame-ranking td{padding:7px 3px}
- .frame-ranking thead{font-size:1.05rem}
- .frame-ranking td:nth-child(3){width:29%}
- .frame-editor textarea{padding:8px}
- .frame-app .frame-edit-tools button{font-size:1.08rem}
- .frame-pick{font-size:1.1rem}
- .frame-pick strong{font-size:1.3rem}
- .frame-app select{font-size:1.12rem}
+.frame-switch,
+.frame-step,
+.frame-edit-tools,
+.frame-pick,
+.frame-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.frame-switch {
+  margin-bottom: 20px;
+}
+.frame-switch .lab-tag {
+  margin-left: auto;
+}
+.frame-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.17fr;
+  gap: clamp(16px, 4cqw, 45px);
+}
+.frame-grid > div {
+  min-width: 0;
+}
+.frame-app .lab-title {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 4.1cqw, 2.65rem);
+}
+.frame-step {
+  margin: 14px 0 8px;
+}
+.frame-app select {
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+  font-size: 1.3rem;
+  text-overflow: ellipsis;
+}
+.frame-step button {
+  min-width: 46px;
+}
+.frame-editor textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  line-height: 1.35;
+  background: #090c1c;
+  color: var(--paper);
+  padding: 12px;
+  border: 1px solid #8583a4;
+  resize: vertical;
+  min-height: 90px;
+  max-height: 245px;
+}
+.frame-editor textarea:focus-visible {
+  outline-color: var(--accent);
+}
+.frame-app .frame-edit-tools button {
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  padding: 3px 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+}
+.frame-edit-tools {
+  justify-content: space-between;
+}
+.frame-app .frame-edit-tools button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.frame-choice {
+  padding: 11px 14px;
+  background: #21213d;
+  border-left: 3px solid var(--accent);
+  margin: 8px 0 12px;
+  font-size: 0.94em;
+}
+.frame-choice > div + div {
+  margin-top: 6px;
+}
+.frame-pick {
+  font: 1.3rem/1 var(--osd);
+  text-transform: uppercase;
+  justify-content: space-between;
+  color: var(--accent);
+}
+.frame-pick strong {
+  font: 850 1.5rem/1 var(--title);
+  font-stretch: 74%;
+  color: var(--paper);
+}
+.frame-app [data-reveal] {
+  width: 100%;
+}
+.frame-verdict {
+  font-size: 0.94em;
+  margin-top: 10px;
+}
+.frame-verdict strong {
+  color: var(--mint);
+}
+.frame-app details {
+  font-size: 0.88rem;
+  color: var(--faint);
+}
+.frame-app summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.frame-app summary:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.frame-ranking {
+  border-collapse: collapse;
+  width: 100%;
+  font: 1.26rem/1 var(--osd);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--paper);
+}
+.frame-ranking th,
+.frame-ranking td {
+  font-weight: 400;
+  border-bottom: 1px solid var(--wire);
+  padding: 6px;
+}
+.frame-ranking th:first-child,
+.frame-ranking th:nth-child(2),
+.frame-ranking tbody th {
+  text-align: left;
+}
+.frame-ranking thead {
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.frame-ranking tr > :first-child {
+  width: 1px;
+  color: #a6a7c3;
+  padding-left: 5px;
+}
+.frame-ranking tbody tr:first-child {
+  color: var(--accent);
+  background: #be86ff20;
+}
+.frame-ranking td:nth-child(3) {
+  width: 45%;
+}
+.frame-ranking td > div {
+  display: grid;
+  grid-template-columns: 1fr 6ch;
+  align-items: center;
+}
+.frame-ranking i {
+  display: block;
+  height: 8px;
+  background: linear-gradient(to right, var(--accent) var(--score), #34344f var(--score));
+}
+.frame-ranking .frame-actual {
+  color: var(--mint);
+}
+.frame-note,
+.frame-foot {
+  color: var(--faint);
+  font-size: 0.84rem;
+  margin-top: 14px;
+}
+.frame-foot {
+  border-top: 1px solid var(--wire);
+  padding-top: 10px;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.frame-foot span {
+  margin-right: auto;
+}
+.frame-app a {
+  color: var(--accent);
+}
+.frame-canoe blockquote {
+  margin: 16px 0;
+  padding: 14px 16px;
+  background: #0c0d20;
+  border: 1px dashed #9990b7;
+  color: var(--paper);
+}
+.frame-canoe {
+  margin: 20px 0;
+}
+@container (max-width:760px) {
+  .frame-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .frame-switch {
+    margin-bottom: 12px;
+  }
+  .frame-switch .lab-tag {
+    display: none;
+  }
+  .frame-switch button {
+    flex: 1;
+  }
+  .frame-choice {
+    margin-top: 0;
+  }
+  .frame-app .lab-title {
+    font-size: 1.7rem;
+  }
+  .frame-step {
+    margin: 10px 0 6px;
+  }
+  .frame-ranking td:nth-child(3) {
+    width: 35%;
+  }
+}
+@container (max-width:360px) {
+  .frame-ranking {
+    font-size: 1.13rem;
+  }
+  .frame-ranking th,
+  .frame-ranking td {
+    padding: 7px 3px;
+  }
+  .frame-ranking thead {
+    font-size: 1.05rem;
+  }
+  .frame-ranking td:nth-child(3) {
+    width: 29%;
+  }
+  .frame-editor textarea {
+    padding: 8px;
+  }
+  .frame-app .frame-edit-tools button {
+    font-size: 1.08rem;
+  }
+  .frame-pick {
+    font-size: 1.1rem;
+  }
+  .frame-pick strong {
+    font-size: 1.3rem;
+  }
+  .frame-app select {
+    font-size: 1.12rem;
+  }
 }

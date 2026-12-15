@@ -1,235 +1,774 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10161e">
-<!-- profile -->
-<title>soyelshyngys · Shyngys Baizhan</title>
-<meta name="author" content="Shyngys Baizhan">
-<meta name="description" content="Explore Shyngys Baizhan’s 3D workspace in Astana. Load five machine learning projects, open the work notebook or spin the pedals on his triathlon bike.">
-<link rel="canonical" href="https://soyelshyngys.github.io/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="soyelshyngys">
-<meta property="og:title" content="soyelshyngys · Shyngys Baizhan">
-<meta property="og:url" content="https://soyelshyngys.github.io/">
-<meta property="og:description" content="Explore Shyngys Baizhan’s 3D workspace in Astana. Load five machine learning projects, open the work notebook or spin the pedals on his triathlon bike.">
-<meta property="og:image" content="https://soyelshyngys.github.io/assets/soyelshyngys.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Shyngys Baizhan, ML engineer and triathlete, above the Astana skyline at dusk.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://soyelshyngys.github.io/assets/soyelshyngys.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://soyelshyngys.github.io/","name":"soyelshyngys","mainEntity":{"@type":"Person","name":"Shyngys Baizhan","alternateName":"soyelshyngys","jobTitle":"Machine learning engineer","url":"https://soyelshyngys.github.io/","homeLocation":{"@type":"City","name":"Astana, Kazakhstan"},"sameAs":["https://www.linkedin.com/in/shyngys-baizhan-70a899220/","https://github.com/soyelshyngys","https://huggingface.co/soyelshyngys7"]}}</script>
-<!-- end profile -->
-<noscript><style>#world,#loading,#reader header button,.try-links,.jump-list{display:none!important}#reader{display:block!important}</style></noscript>
-<link rel="preload" href="./assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/courier-prime.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./lab.css?v=55b066ce22df">
-<link rel="stylesheet" href="./site.css?v=6fcbd37f51b6">
-<link rel="stylesheet" href="./race.css?v=aad5b34d7c94">
-<link rel="icon" href="./assets/stride.svg?v=7fe6ebed02bf" type="image/svg+xml">
-</head>
-<body class="booting">
-<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
-<symbol id="audio" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm13 0a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z"/></symbol>
-<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c4-9 16-9 20 0-4 9-16 9-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
-<symbol id="reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.3"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
-<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
-<symbol id="drag-icon" viewBox="0 0 24 24"><path d="M8 11V6a2 2 0 0 1 4 0v5-8a1.8 1.8 0 0 1 3.6 0v8-5a1.8 1.8 0 0 1 3.5 0v5-2a1.6 1.6 0 0 1 3.1 0v6c0 5-3 7-7 7h-2c-3 0-5-2-7-5l-3-5c-1-2 1-4 3-2l2 2Z"/></symbol>
-</svg>
-<main id="world" inert>
-<h1 class="sr">Shyngys Baizhan · Engineer, triathlete and ultrarunner</h1>
-<canvas id="room" aria-label="3D workspace. Drag or use the arrow keys to look around. Plus and minus zoom. Press 0 to reset." tabindex="0"></canvas>
-<div class="vignette"></div>
-<div id="pedal-cue" aria-hidden="true" hidden><svg viewBox="0 0 64 64"><path d="M12 45a24 24 0 0 1 31-34m9 8a24 24 0 0 1-31 34"/><path d="M36 13l8-2-3-8M28 51l-8 2 3 8"/></svg></div>
-<div id="markers" aria-label="Objects in the room" hidden>
-<button data-action="desktop" aria-label="Monitor, open soyelOS"><span>Open soyelOS</span></button>
-<button data-action="keys" aria-label="Play notes on the keyboard"><span>Play the keys</span></button>
-<button data-action="drive" aria-label="Choose a project disk"><span>Project disks</span></button>
-<button data-action="book" aria-label="Notebook, experience and CV"><span>Notebook & CV</span></button>
-<button data-action="bike" aria-label="Bike and Zwift trainer, triathlon"><span>Triathlon</span></button>
-<button data-action="run" aria-label="Running shoes, ultramarathon"><span>Running shoes</span></button>
-<button data-action="snow" aria-label="Window, Astana snowfall project"><span>Snowfall forecast</span></button>
-<button data-action="lamp" aria-label="Dim desk lamp" aria-pressed="true"><span>Dim lamp</span></button>
-<button data-action="sound" aria-label="Headphones, play audio" aria-pressed="false"><span>Play music</span></button>
-<button data-action="contact" aria-label="Coffee, contact Shyngys"><span>Get in touch</span></button>
-<button data-action="race" aria-label="IRONMAN finisher medal and race replay"><span>Race day</span></button>
-<button data-action="watch" aria-label="Sports watch and stopwatch"><span>Stopwatch</span></button>
-</div>
-<header id="topbar">
-<button data-action="home" class="brand" aria-label="soyelshyngys, return home"><img class="stride" src="./assets/stride.svg?v=7fe6ebed02bf" alt=""><span>soyelshyngys</span></button>
-<nav aria-label="Portfolio"><button data-action="work">Projects</button><button data-action="book">Notebook</button><button data-action="bike">Triathlon</button><button data-action="contact">Contact</button><a class="cv-link" href="./shyngys-baizhan-cv.pdf" download="Shyngys-Baizhan-CV.pdf" aria-label="Download CV, PDF" title="Download CV · PDF">CV<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg></a></nav>
-</header>
-<div id="zones" role="group" aria-label="Look around the room"><button data-zone="desk" aria-pressed="true">Desk</button><button data-zone="training" aria-pressed="false">Training</button></div>
-<div id="drag"><svg><use href="#drag-icon"/></svg> Drag to look around</div>
-<footer>
-<div class="sky">
-<button id="sky-toggle" class="clock" aria-controls="sky-panel" aria-expanded="false" title="Change light and weather">
-<span>Astana</span><time id="time"></time><span id="sky-mode">Live</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg>
-</button>
-<section id="sky-panel" aria-label="Light and weather" hidden>
-<div class="sky-heading">Astana now</div>
-<div id="conditions"></div>
-<div class="sky-choices" role="group" aria-label="Preview a sky or follow Astana">
-<button data-sky="live" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M8 7a6.5 6.5 0 0 0 0 10m8-10a6.5 6.5 0 0 1 0 10M5 4a10.5 10.5 0 0 0 0 16M19 4a10.5 10.5 0 0 1 0 16"/></svg>Live</button>
-<button data-sky="day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Day</button>
-<button data-sky="dusk"><svg viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M3 9l2 2m16-2-2 2M12 3v4"/></svg>Dusk</button>
-<button data-sky="night"><svg viewBox="0 0 24 24"><path d="M19.6 15.4A9.6 9.6 0 0 1 8.5 3.7a9.1 9.1 0 1 0 11.1 11.7ZM17 3v5m-2.5-2.5h5"/></svg>Night</button>
-<button data-sky="rain"><svg viewBox="0 0 24 24"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3.5 3.5 0 1 1 1 7M9 14l-2 6m6-6-2 6m5-3-1 3"/></svg>Rain</button>
-<button data-sky="snow"><svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/></svg>Snow</button>
-</div>
-<div class="forecast-credit">Weather effects from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div>
-</section>
-</div>
-<div class="controls">
-<button data-action="reset" aria-label="Reset camera" title="Reset camera"><svg><use href="#reset"/></svg></button>
-<button data-action="sound" aria-label="Sound" title="Play music" aria-pressed="false"><svg><use href="#audio"/></svg><span id="soundlabel">Music off</span></button>
-<button data-action="marks" aria-pressed="true" aria-label="Object markers" title="Hide points"><svg><use href="#eye"/></svg><span id="marklabel">Hide points</span></button>
-<button data-action="reader" aria-label="Quick view"><svg><use href="#list"/></svg><span>Quick view</span></button>
-</div>
-</footer>
-<section id="computer" aria-label="soyelOS desktop" hidden>
-  <canvas id="wallpaper" width="448" height="246" aria-hidden="true"></canvas>
-  <div class="os-menu">
-    <img src="./assets/stride.svg?v=7fe6ebed02bf" alt=""><strong>soyelOS</strong>
-    <button class="replay-link" data-action="replay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V3l6-1 6 2v8l-6-2-6 1"/></svg>Race<span> replay</span></button>
-    <button class="replay-return" data-action="desktop">Desktop</button>
-    <button class="replay-return" data-action="race">Medal</button>
-    <button class="replay-return" data-action="run">Shoes</button>
-    <button class="replay-return race-switch" data-action="ultra">100 km</button>
-    <button class="replay-return race-switch" data-action="replay">70.3</button>
-    <button data-action="sound" aria-pressed="false" aria-label="Play music"><svg><use href="#audio"/></svg></button>
-    <span class="os-clock"><span>Astana </span><time></time></span>
-    <button data-action="home" aria-label="Back to room"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h13"/></svg>Room</button>
-  </div>
-  <div class="os-shelf" role="group" aria-label="Applications">
-    <button data-app="projects">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e48648" d="M1 4h9v2h12v14H1z"/><path fill="#f9ecd4" d="M4 8h17v10H4z"/><path fill="#ffcc64" d="M2 10h21l-2 11H1z"/><path fill="#fff3ac" stroke="none" d="M3 11h19v2H3z"/></svg>
-      <span>Projects</span>
-    </button>
-    <button data-app="terminal">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b6b9d5" d="M7 22v-2h3v-4h4v4h3v2z"/><rect x="1" y="3" width="22" height="16" fill="#d6dbeb"/><path fill="#162339" d="M3 5h18v12H3z"/><path stroke="#80ffd4" stroke-width="1.8" d="m6 8 4 3-4 3m6 0h6"/></svg>
-      <span>Terminal</span>
-    </button>
-    <button data-action="book">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e77865" d="M4 2h16v20H4z"/><path fill="#ffdfa6" d="M6 1h13v19H6z"/><path stroke="#e18169" d="M9 2v17"/><path d="M3 5h4M3 9h4M3 13h4M3 17h4M11 6h6m-6 3h5m-5 3h4"/></svg>
-      <span>Notebook</span>
-    </button>
-    <button data-app="tape">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" fill="#9e88df"/><rect x="3" y="6" width="18" height="9" fill="#fff1d0"/><path fill="#f18590" d="M3 11h18v4H3z"/><circle fill="#c4acff" cx="7" cy="11" r="2"/><circle fill="#c4acff" cx="17" cy="11" r="2"/><path fill="#646096" d="m5 20 1-3h12l1 3z"/></svg>
-      <span>Tape deck</span>
-    </button>
-    <button data-action="watch">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fd7847" d="M7 1h10v22H7z"/><circle fill="#b8c7d6" cx="12" cy="12" r="9"/><circle fill="#132138" cx="12" cy="12" r="7"/><path stroke="#f9ecb6" stroke-width="2" d="M12 7v5l3 2"/></svg>
-      <span>Watch</span>
-    </button>
-  </div>
-  <section id="os-window" aria-labelledby="os-title">
-    <div class="os-handle"><strong id="os-title"></strong><button type="button" aria-label="Close window"><svg><use href="#close"/></svg></button></div>
-    <div id="os-files" data-window="projects">
-      <div class="os-path"><span>Shyngys / Projects</span><span id="disk-count"></span></div>
-      <div id="os-disks"></div>
-    </div>
-    <div id="os-terminal" data-window="terminal" hidden>
-      <div id="os-log" role="log" aria-label="Terminal output"></div>
-      <form id="os-prompt"><label for="os-input">~ $</label><input id="os-input" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="send" spellcheck="false" aria-label="Terminal command"><button type="submit">Enter</button></form>
-    </div>
-    <div id="os-tape" data-window="tape" hidden>
-      <div class="tape-shell">
-        <div class="tape-label"><span>A</span> River Lights</div>
-        <div class="tape-strip"><i></i><b></b><i></i></div>
-        <div class="tape-bottom">STEREO &nbsp; · &nbsp; 98 BPM</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#10161e" />
+    <!-- profile -->
+    <title>soyelshyngys · Shyngys Baizhan</title>
+    <meta name="author" content="Shyngys Baizhan">
+    <meta name="description" content="Explore Shyngys Baizhan’s 3D workspace in Astana. Load five machine learning projects, open the work notebook or spin the pedals on his triathlon bike.">
+    <link rel="canonical" href="https://soyelshyngys.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="soyelshyngys">
+    <meta property="og:title" content="soyelshyngys · Shyngys Baizhan">
+    <meta property="og:url" content="https://soyelshyngys.github.io/">
+    <meta property="og:description" content="Explore Shyngys Baizhan’s 3D workspace in Astana. Load five machine learning projects, open the work notebook or spin the pedals on his triathlon bike.">
+    <meta property="og:image" content="https://soyelshyngys.github.io/assets/soyelshyngys.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="Shyngys Baizhan, ML engineer and triathlete, above the Astana skyline at dusk.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://soyelshyngys.github.io/assets/soyelshyngys.png">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://soyelshyngys.github.io/","name":"soyelshyngys","mainEntity":{"@type":"Person","name":"Shyngys Baizhan","alternateName":"soyelshyngys","jobTitle":"Machine learning engineer","url":"https://soyelshyngys.github.io/","homeLocation":{"@type":"City","name":"Astana, Kazakhstan"},"sameAs":["https://www.linkedin.com/in/shyngys-baizhan-70a899220/","https://github.com/soyelshyngys","https://huggingface.co/soyelshyngys7"]}}</script>
+    <!-- end profile -->
+    <!-- modules -->
+    <script type="importmap">
+    {
+      "imports": {
+        "./apartment.js": "./apartment.js?v=adedee9422c1",
+        "./atmosphere.js": "./atmosphere.js?v=d158bb83a35d",
+        "./bike-computer.js": "./bike-computer.js?v=fc2ae15834cf",
+        "./bike.js": "./bike.js?v=1ba09cafcab3",
+        "./climate.js": "./climate.js?v=92a3781a8d70",
+        "./coffee.js": "./coffee.js?v=1a3cb96a36d1",
+        "./computer.js": "./computer.js?v=d6009e8e2cc8",
+        "./crank.js": "./crank.js?v=6abe6a64b2f0",
+        "./daylight.js": "./daylight.js?v=2bd57cb314c4",
+        "./desk-surface.js": "./desk-surface.js?v=9572fd879557",
+        "./desk.js": "./desk.js?v=628693910422",
+        "./details.js": "./details.js?v=507ff76844d1",
+        "./dictate.js": "./dictate.js?v=c42ca93690a1",
+        "./disk-art.js": "./disk-art.js?v=2beb56c03f8e",
+        "./disk-models.js": "./disk-models.js?v=4a8cbe309a7c",
+        "./disks.js": "./disks.js?v=dadc2abfda83",
+        "./egypt.js": "./egypt.js?v=031422f1cb94",
+        "./enamel.js": "./enamel.js?v=5eca17e0c007",
+        "./field-notes.js": "./field-notes.js?v=947b676c2ffa",
+        "./finishes.js": "./finishes.js?v=e4d12c35c535",
+        "./frame-cases.js": "./frame-cases.js?v=7617f07a19a3",
+        "./frame-credits.js": "./frame-credits.js?v=8374075c6532",
+        "./frame-lab.js": "./frame-lab.js?v=2d16e4511a24",
+        "./frame-model.js": "./frame-model.js?v=d3152d839276",
+        "./frame-router.js": "./frame-router.js?v=5a4fb7d88356",
+        "./groove.js": "./groove.js?v=6fb0e0e8d2b4",
+        "./headphones.js": "./headphones.js?v=206301c2d708",
+        "./ink.js": "./ink.js?v=09694c31f01c",
+        "./journal.js": "./journal.js?v=07c3140f7f88",
+        "./keepsake.js": "./keepsake.js?v=f805d1fe92e8",
+        "./keyboard-model.js": "./keyboard-model.js?v=32fd00cfe5e2",
+        "./keys.js": "./keys.js?v=209fce538223",
+        "./lab.js": "./lab.js?v=22501105571b",
+        "./main.js": "./main.js?v=bff04786e610",
+        "./match-lab.js": "./match-lab.js?v=4933e705bf1f",
+        "./match-ranker.js": "./match-ranker.js?v=daf3090671dc",
+        "./match-weights.js": "./match-weights.js?v=5cdfab6e01a3",
+        "./materials.js": "./materials.js?v=60fcb1ffd13f",
+        "./medal.js": "./medal.js?v=a827ae1e2e98",
+        "./monitor.js": "./monitor.js?v=ecd70b36e6c1",
+        "./navigation.js": "./navigation.js?v=01be4d26f135",
+        "./notebook-model.js": "./notebook-model.js?v=9da5761c268d",
+        "./notebook.js": "./notebook.js?v=fa502671a3a2",
+        "./panels.js": "./panels.js?v=ceb873b3dc8d",
+        "./previews.js": "./previews.js?v=7685f1c859f1",
+        "./print-path.js": "./print-path.js?v=7d3fe68ba816",
+        "./profile.js": "./profile.js?v=e58566fab4ff",
+        "./projects.js": "./projects.js?v=196aa675e4c7",
+        "./props.js": "./props.js?v=0b149ede028b",
+        "./race-data.js": "./race-data.js?v=15f136e03ddf",
+        "./race-map.js": "./race-map.js?v=bc5a4d803fc3",
+        "./racer.js": "./racer.js?v=0c9987019a3f",
+        "./random.js": "./random.js?v=b5925564868a",
+        "./replay.js": "./replay.js?v=3c438a65cef0",
+        "./ribbon.js": "./ribbon.js?v=d38b648d1937",
+        "./scan-data.js": "./scan-data.js?v=9836e438791d",
+        "./scan-lab.js": "./scan-lab.js?v=c4532051b39c",
+        "./scene.js": "./scene.js?v=0bbbacef1e62",
+        "./shell.js": "./shell.js?v=25fe55d20fe0",
+        "./sketch.js": "./sketch.js?v=4730913fe6d7",
+        "./sky-controls.js": "./sky-controls.js?v=d86ce9f066f5",
+        "./skyline.js": "./skyline.js?v=d5d6aa927d77",
+        "./snow-data.js": "./snow-data.js?v=3c6ace170603",
+        "./snow-lab.js": "./snow-lab.js?v=1c91717233c1",
+        "./snow-winter.js": "./snow-winter.js?v=806d7db3ef54",
+        "./sound.js": "./sound.js?v=1a0571ffb435",
+        "./stopwatch.js": "./stopwatch.js?v=9c443f7a59bb",
+        "./studio.js": "./studio.js?v=2f8240af19f1",
+        "./texture-loader.js": "./texture-loader.js?v=13176f555edd",
+        "./trainer.js": "./trainer.js?v=163fb6adb934",
+        "./transmission.js": "./transmission.js?v=03e06a99a612",
+        "./ultra-track.js": "./ultra-track.js?v=dce4a95f9bb2",
+        "./voice-cases.js": "./voice-cases.js?v=e724883bd9e9",
+        "./voice-lab.js": "./voice-lab.js?v=962d07f01ac2",
+        "./walnut.js": "./walnut.js?v=56ace7edd91d",
+        "./watch.js": "./watch.js?v=1ad20bf7087f",
+        "./window.js": "./window.js?v=b594e8e97ee0"
+      }
+    }
+    </script>
+    <!-- end modules -->
+    <noscript>
+      <style>
+        #world,
+        #loading,
+        #reader header button,
+        .try-links,
+        .jump-list {
+          display: none !important;
+        }
+        #reader {
+          display: block !important;
+        }
+      </style>
+    </noscript>
+    <link rel="preload" href="./assets/vt323.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="./assets/courier-prime.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./lab.css?v=e5097145359b" />
+    <link rel="stylesheet" href="./site.css?v=70e728d58ccf" />
+    <link rel="stylesheet" href="./computer.css?v=6233ead424a9" />
+    <link rel="stylesheet" href="./race.css?v=bae08cab8349" />
+    <link rel="icon" href="./assets/stride.svg?v=7fe6ebed02bf" type="image/svg+xml" />
+  </head>
+  <body class="booting">
+    <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="audio" viewBox="0 0 24 24">
+        <path
+          d="M3 15v-3a9 9 0 0 1 18 0v3M3 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm13 0a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z"
+        />
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12c4-9 16-9 20 0-4 9-16 9-20 0Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.3" />
+        <path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+      </symbol>
+      <symbol id="list" viewBox="0 0 24 24">
+        <path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></symbol>
+      <symbol id="drag-icon" viewBox="0 0 24 24">
+        <path
+          d="M8 11V6a2 2 0 0 1 4 0v5-8a1.8 1.8 0 0 1 3.6 0v8-5a1.8 1.8 0 0 1 3.5 0v5-2a1.6 1.6 0 0 1 3.1 0v6c0 5-3 7-7 7h-2c-3 0-5-2-7-5l-3-5c-1-2 1-4 3-2l2 2Z"
+        />
+      </symbol>
+    </svg>
+    <main id="world" inert>
+      <h1 class="sr">Shyngys Baizhan · Engineer, triathlete and ultrarunner</h1>
+      <canvas
+        id="room"
+        aria-label="3D workspace. Drag or use the arrow keys to look around. Plus and minus zoom. Press 0 to reset."
+        tabindex="0"
+      ></canvas>
+      <div class="vignette"></div>
+      <div id="pedal-cue" aria-hidden="true" hidden>
+        <svg viewBox="0 0 64 64">
+          <path d="M12 45a24 24 0 0 1 31-34m9 8a24 24 0 0 1-31 34" />
+          <path d="M36 13l8-2-3-8M28 51l-8 2 3 8" />
+        </svg>
       </div>
-      <div class="tape-controls"><button data-action="sound" aria-pressed="false">Play music</button><button data-action="phones">Headphones</button></div>
-    </div>
-  </section>
-  <canvas id="os-runner" width="448" height="28" hidden aria-hidden="true"></canvas>
-  <section id="race-replay" aria-label="IRONMAN 70.3 Egypt race replay" hidden>
-    <div class="race-wait" role="status">Opening race recording…</div>
-  </section>
-</section>
-</main>
-<div id="loading">
-<div class="load-art"><img data-src="./assets/soyelshyngys.png?v=9b04b3502cc6" width="1200" height="630" alt="Shyngys Baizhan · ML engineer and triathlete" fetchpriority="high">
-<progress id="load-progress" value="3" max="100" aria-label="Loading the room"></progress>
-<div class="load-line"><span role="status">Opening the room</span><a href="#reader">Quick view</a></div></div>
-</div>
-<section id="journal" role="dialog" aria-modal="true" aria-label="Work notebook" hidden>
-<div id="journal-keys">
-<button class="mix" data-action="sound" aria-pressed="false" aria-label="Play music"><svg><use href="#audio"/></svg></button>
-<button id="study-notes" hidden>Journal</button>
-<button id="index-back" hidden>Back to work</button>
-<button id="put-down">Put it down</button>
-</div>
-<div id="index-rows" aria-label="Work, education and projects" role="group"></div>
-<div id="note-text" class="sr" aria-live="polite" aria-atomic="true"></div>
-<a id="note-source" target="_blank" rel="noopener noreferrer"></a>
-</section>
-<aside id="detail" hidden aria-labelledby="section-title">
-<div class="drawer-top"><button class="back" data-action="home" aria-label="Back to room"><svg><use href="#close"/></svg><span><span class="back-to">Back to </span>room</span></button><span id="category"></span><button class="mix" data-action="sound" aria-pressed="false" aria-label="Play music"><svg><use href="#audio"/></svg></button></div>
-<div id="copy"></div>
-</aside>
-<article id="reader" aria-labelledby="reader-title" tabindex="-1">
-<div class="sheet">
-<div id="textcopy">
-<!-- reading -->
-<header><button data-action="home"><img class="stride" src="./assets/stride.svg?v=7fe6ebed02bf" alt="">3D room</button><span class="unavailable" hidden>Text view</span><a class="read-cv" href="./shyngys-baizhan-cv.pdf" download="Shyngys-Baizhan-CV.pdf">Download CV · PDF</a></header>
-<h1 id="reader-title">Shyngys Baizhan</h1>
-<span class="meta">Machine learning engineer / Astana, Kazakhstan</span>
-<p class="lead">I’ve worked with satellite telemetry, radio signals, brain scans and spoken Kazakh. Outside work, I train for triathlons and run ultramarathons.</p>
-<div class="profiles"><a href="https://www.linkedin.com/in/shyngys-baizhan-70a899220/" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://github.com/soyelshyngys" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://huggingface.co/soyelshyngys7" target="_blank" rel="noopener noreferrer">Hugging Face</a></div>
-<div class="jump-list try-links-reader"><button data-scroll="read-projects">Projects ↓</button><button data-scroll="read-work">Experience ↓</button><button data-scroll="read-sport">Racing ↓</button></div>
-<h2 id="read-projects" tabindex="-1">Selected projects</h2>
-<section class="study" style="--accent:#ff906d"><span class="meta"><i aria-hidden="true"></i>01 / Medical imaging</span><h3>MRI tumour grading</h3><p>I tried grading gliomas using a full MRI, small patches and a crop around the predicted tumour. The crop worked best across three runs on 199 cases from a separate dataset.</p><p class="metric">Mean AUROC · Full scan 0.627, Patches 0.707, Tumour crop 0.868.</p><div class="try-links"><a href="#try-tumour">Compare models</a><a href="#notes-tumour">Journal</a></div><a href="https://huggingface.co/soyelshyngys7/brats-small-tumor-segmentation/blob/main/paper/manuscript.pdf" target="_blank" rel="noopener noreferrer">Read the study</a></section>
-<section class="study" style="--accent:#83d8ff"><span class="meta"><i aria-hidden="true"></i>02 / Forecasting</span><h3>Astana snowfall</h3><p>I collected eight winters of weather reports from Astana Airport. I thought a second station in the city would help. I saved the last winter for testing. Across 5,145 forecasts, the airport alone did better.</p><p class="metric">Average precision · Monthly 0.029, Airport + city 0.189, Airport only 0.209.</p><div class="try-links"><a href="#try-snowfall">Predict snow</a><a href="#notes-snowfall">Journal</a></div><a href="https://github.com/soyelshyngys/astana-snowfall-nowcast" target="_blank" rel="noopener noreferrer">See the experiment</a></section>
-<section class="study" style="--accent:#f5cc60"><span class="meta"><i aria-hidden="true"></i>03 / Speech recognition</span><h3>Qazaq Whisper</h3><p>I fine-tuned Whisper on 300 hours of Kazakh. The recordings included news, language lessons and even a few minutes of tongue twisters. On 30 hours of unseen speech, the word error rate fell from 35.5% to 6.8%.</p><p class="metric">Word error rate · Base model 35.5%, Fine-tuned 6.8%.</p><div class="try-links"><a href="#try-whisper">Listen &amp; compare</a><a href="#notes-whisper">Journal</a></div><a href="https://huggingface.co/InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR" target="_blank" rel="noopener noreferrer">Get the model</a></section>
-<section class="study" style="--accent:#62deaf"><span class="meta"><i aria-hidden="true"></i>04 / Search &amp; ranking</span><h3>Product Matcher</h3><p>Two listings can share an exact model number and still sell you different things. I built a matcher that ranks listings across shops, then checks the pack size. For 100 part-number searches with a known match, I got the right item first 96 times. Keyword search got 88.</p><p class="metric">First-place matches · Keywords 88, Reranker 96.</p><div class="try-links"><a href="#try-matcher">Rank listings</a><a href="#notes-matcher">Journal</a></div><a href="https://github.com/soyelshyngys/marketplace-product-matcher" target="_blank" rel="noopener noreferrer">Look inside the matcher</a></section>
-<section class="study" style="--accent:#c9a5ff"><span class="meta"><i aria-hidden="true"></i>05 / Video model routing</span><h3>FrameBench</h3><p>I audited 1,148,689 human votes and built a router that picks a video model from a prompt. On 45 validation prompts it switched away from Seedance 2.5 three times. One switch helped. Two hurt.</p><p class="metric">Preference share · Seedance 2.5 57.00%, MiniLM router 56.69%.</p><div class="try-links"><a href="#try-framebench">Rank video models</a><a href="#notes-framebench">Journal</a></div><a href="https://soyelshyngys.github.io/FrameBench/#playground" target="_blank" rel="noopener noreferrer">Open the playground</a></section>
-<h2 id="read-work" tabindex="-1">Work &amp; education</h2>
-<section class="role"><div><span class="meta">Jun 2026 – present</span><h3>ASR data engineer</h3><p class="org">Bilim Media Group</p></div><div><p>I fine-tuned Whisper on 300 hours of Kazakh speech. On 30 hours of unseen audio, the word error rate fell from 35.5% to 6.8%. I built the audio pipeline for a corpus of 11,428 hours across 30 domains.</p><a href="https://huggingface.co/InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR" target="_blank" rel="noopener noreferrer">Qazaq Whisper</a></div></section>
-<section class="role"><div><span class="meta">Jan – Jun 2026</span><h3>Data &amp; evaluation engineer</h3><p class="org">Bilim Media Group</p></div><div><p>I helped build eight benchmarks for Kazakh language and culture. They included 16,907 items for testing how well models understood Kazakh. I also worked on a Kazakh text corpus with over 14 billion tokens.</p></div></section>
-<section class="role"><div><span class="meta">Aug 2025 – Jan 2026</span><h3>Data analyst &amp; technical support specialist</h3><p class="org">Bilim Media Group · Bilim UpSkill, Coursera Qazaqstan</p></div><div><p>I automated reporting for 95 universities in Coursera Qazaqstan, checking enrolments, completions and certificates against API data. I worked with Coursera to fix sign-in and learner progress issues.</p></div></section>
-<section class="role"><div><span class="meta">Sep 2024 – Jan 2025</span><h3>Research assistant · Radio frequencies</h3><p class="org">Nazarbayev University</p></div><div><p>I trained regression models to predict four radio-frequency parameters in the high-frequency measurement lab at Nazarbayev University. I tuned them with Bayesian optimization and compared their prediction errors.</p></div></section>
-<section class="role"><div><span class="meta">Jun – Nov 2024</span><h3>ML research assistant</h3><p class="org">Nazarbayev University</p></div><div><p>At DataScience Lab I compared U-Net models for outlining brain tumours on MRI scans from the BraTS 2020 dataset. The ResNet-50 encoder gave the best mean intersection over union at 0.64.</p><a href="https://nur.nu.edu.kz/bitstreams/53f4a0ea-8c71-4790-be82-ee6c6b384b2f/download" target="_blank" rel="noopener noreferrer">Capstone · university sign-in</a></div></section>
-<section class="role"><div><span class="meta">Class of 2025</span><h3>B.Eng. in electrical and computer engineering</h3><p class="org">Nazarbayev University</p></div><div><p>I studied electrical and computer engineering in Astana. My courses included machine learning, algorithms, probability and statistics. For my capstone I compared models for brain tumour segmentation.</p><a href="https://nur.nu.edu.kz/bitstreams/53f4a0ea-8c71-4790-be82-ee6c6b384b2f/download" target="_blank" rel="noopener noreferrer">Capstone · university sign-in</a></div></section>
-<section class="role"><div><span class="meta">Jun – Jul 2024</span><h3>Software engineering intern</h3><p class="org">Ghalam LLP</p></div><div><p>I built a tool to monitor satellite subsystems. It saved telemetry to a database and plotted measurements on Grafana dashboards. Plots made it easier to spot changes and unusual readings over time.</p></div></section>
-<section class="role"><div><span class="meta">Jul – Aug 2022</span><h3>Data analyst intern</h3><p class="org">Astana Financial Services Authority</p></div><div><p>At the Astana Financial Services Authority, I automated data transformations across more than 60 tables for Power BI reports. The reports tracked profitability, assets, liabilities, capital and liquidity.</p></div></section>
-<h2 id="read-sport" tabindex="-1">After hours</h2><p>When Astana freezes over, I swap the back wheel for a trainer and ride by the window. I finished a 100 km ultramarathon in 2024. Two years later, I crossed the finish line at IRONMAN 70.3 Egypt.</p>
-<div class="record-strip"><span>Egypt 70.3 · GPS splits</span><div>Swim <b>47:57</b></div><div>Bike <b>3:42:13</b></div><div>Run <b>2:45:53</b></div></div>
-<h2>Get in touch</h2><p>Tell me what you’re building, what you’re training for, or where to find a good coffee in Astana.</p><div class="profiles"><a href="https://www.linkedin.com/in/shyngys-baizhan-70a899220/" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://github.com/soyelshyngys" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://huggingface.co/soyelshyngys7" target="_blank" rel="noopener noreferrer">Hugging Face</a></div>
-<!-- end reading -->
-</div>
-<details id="credits"><summary>Room credits</summary>
-<p>The racing shoes were modelled from Shyngys’s ASICS reference photograph. The original instrumental “River Lights” and the trainer sounds play through Web Audio.</p>
-<p><a href="https://sketchfab.com/3d-models/custom-full-carbon-fibre-road-bike-9a2a8748b33e48b884437906482f1e90">Custom Full Carbon Fibre Road Bike</a> by <a href="https://sketchfab.com/rhcreations">rhcreations</a> was refinished and fitted with a new working crank, chain, cassette and direct-drive trainer. The mesh was sourced through <a href="https://huggingface.co/datasets/allenai/objaverse">Objaverse</a>.</p>
-<p>The bike model is used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Floor, plaster and studio lighting come from <a href="https://polyhaven.com/">Poly Haven</a>. The Astana backdrop is an original AI illustration. Typefaces include <a href="./assets/Caveat-OFL.txt">Caveat</a>, <a href="./assets/archivo-OFL.txt">Archivo</a>, <a href="./assets/vt323-OFL.txt">VT323</a> and <a href="./assets/courier-prime-OFL.txt">Courier Prime</a>.</p>
-</details>
-</div>
-</article>
-<div id="over-disk" aria-hidden="true" hidden></div>
-<section id="project-room" aria-label="Project disks" hidden>
-  <div class="archive-tools"><button class="room-return" data-action="home">Back to room</button><button class="mix" data-action="sound" aria-pressed="false" aria-label="Play music"><svg><use href="#audio"/></svg></button></div>
-  <div id="disk-panel">
-    <div id="disk-picker">
-      <h2>Pick a disk</h2>
-      <div id="disk-list" role="group" aria-label="Load a project"></div>
-      <div id="motor" role="status"></div>
-    </div>
-    <div id="disk-story" hidden>
-      <div class="case-controls">
-        <button data-action="eject"><svg viewBox="0 0 24 24"><path d="M3 15h18L12 4Z M3 20h18" /></svg>Eject disk</button>
-        <button data-action="next-project">Next disk</button>
+      <div id="markers" aria-label="Objects in the room" hidden>
+        <button data-action="desktop" aria-label="Monitor, open soyelOS">
+          <span>Open soyelOS</span>
+        </button>
+        <button data-action="keys" aria-label="Play notes on the keyboard">
+          <span>Play the keys</span>
+        </button>
+        <button data-action="drive" aria-label="Choose a project disk">
+          <span>Project disks</span>
+        </button>
+        <button data-action="book" aria-label="Notebook, experience and CV">
+          <span>Notebook & CV</span>
+        </button>
+        <button data-action="bike" aria-label="Bike and Zwift trainer, triathlon">
+          <span>Triathlon</span>
+        </button>
+        <button data-action="run" aria-label="Running shoes, ultramarathon">
+          <span>Running shoes</span>
+        </button>
+        <button data-action="snow" aria-label="Window, Astana snowfall project">
+          <span>Snowfall forecast</span>
+        </button>
+        <button data-action="lamp" aria-label="Dim desk lamp" aria-pressed="true">
+          <span>Dim lamp</span>
+        </button>
+        <button data-action="sound" aria-label="Headphones, play audio" aria-pressed="false">
+          <span>Play music</span>
+        </button>
+        <button data-action="contact" aria-label="Coffee, contact Shyngys">
+          <span>Get in touch</span>
+        </button>
+        <button data-action="race" aria-label="IRONMAN finisher medal and race replay">
+          <span>Race day</span>
+        </button>
+        <button data-action="watch" aria-label="Sports watch and stopwatch">
+          <span>Stopwatch</span>
+        </button>
       </div>
-      <section id="case-detail" aria-live="polite" aria-atomic="true"></section>
+      <header id="topbar">
+        <button data-action="home" class="brand" aria-label="soyelshyngys, return home">
+          <img class="stride" src="./assets/stride.svg?v=7fe6ebed02bf" alt="" />
+          <span>soyelshyngys</span>
+        </button>
+        <nav aria-label="Portfolio">
+          <button data-action="work">Projects</button>
+          <button data-action="book">Notebook</button>
+          <button data-action="bike">Triathlon</button>
+          <button data-action="contact">Contact</button>
+          <a
+            class="cv-link"
+            href="./shyngys-baizhan-cv.pdf"
+            download="Shyngys-Baizhan-CV.pdf"
+            aria-label="Download CV, PDF"
+            title="Download CV · PDF"
+          >
+            CV
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" />
+            </svg>
+          </a>
+        </nav>
+      </header>
+      <div id="zones" role="group" aria-label="Look around the room">
+        <button data-zone="desk" aria-pressed="true">Desk</button>
+        <button data-zone="training" aria-pressed="false">Training</button>
+      </div>
+      <div id="drag">
+        <svg><use href="#drag-icon" /></svg>
+        Drag to look around
+      </div>
+      <footer>
+        <div class="sky">
+          <button
+            id="sky-toggle"
+            class="clock"
+            aria-controls="sky-panel"
+            aria-expanded="false"
+            title="Change light and weather"
+          >
+            <span>Astana</span>
+            <time id="time"></time>
+            <span id="sky-mode">Live</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg>
+          </button>
+          <section id="sky-panel" aria-label="Light and weather" hidden>
+            <div class="sky-heading">Astana now</div>
+            <div id="conditions"></div>
+            <div class="sky-choices" role="group" aria-label="Preview a sky or follow Astana">
+              <button data-sky="live" aria-pressed="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="2.4" />
+                  <path
+                    d="M8 7a6.5 6.5 0 0 0 0 10m8-10a6.5 6.5 0 0 1 0 10M5 4a10.5 10.5 0 0 0 0 16M19 4a10.5 10.5 0 0 1 0 16"
+                  />
+                </svg>
+                Live
+              </button>
+              <button data-sky="day">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="5" />
+                  <path
+                    d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+                  />
+                </svg>
+                Day
+              </button>
+              <button data-sky="dusk">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M3 9l2 2m16-2-2 2M12 3v4" />
+                </svg>
+                Dusk
+              </button>
+              <button data-sky="night">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M19.6 15.4A9.6 9.6 0 0 1 8.5 3.7a9.1 9.1 0 1 0 11.1 11.7ZM17 3v5m-2.5-2.5h5"
+                  />
+                </svg>
+                Night
+              </button>
+              <button data-sky="rain">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3.5 3.5 0 1 1 1 7M9 14l-2 6m6-6-2 6m5-3-1 3"
+                  />
+                </svg>
+                Rain
+              </button>
+              <button data-sky="snow">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"
+                  />
+                </svg>
+                Snow
+              </button>
+            </div>
+            <div class="forecast-credit">
+              Weather effects from
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+                Open-Meteo
+              </a>
+              ·
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                CC BY 4.0
+              </a>
+            </div>
+          </section>
+        </div>
+        <div class="controls">
+          <button data-action="reset" aria-label="Reset camera" title="Reset camera">
+            <svg><use href="#reset" /></svg>
+          </button>
+          <button data-action="sound" aria-label="Sound" title="Play music" aria-pressed="false">
+            <svg><use href="#audio" /></svg>
+            <span id="soundlabel">Music off</span>
+          </button>
+          <button
+            data-action="marks"
+            aria-pressed="true"
+            aria-label="Object markers"
+            title="Hide points"
+          >
+            <svg><use href="#eye" /></svg>
+            <span id="marklabel">Hide points</span>
+          </button>
+          <button data-action="reader" aria-label="Quick view">
+            <svg><use href="#list" /></svg>
+            <span>Quick view</span>
+          </button>
+        </div>
+      </footer>
+      <section id="computer" aria-label="soyelOS desktop" hidden>
+        <canvas id="wallpaper" width="448" height="246" aria-hidden="true"></canvas>
+        <div class="os-menu">
+          <img src="./assets/stride.svg?v=7fe6ebed02bf" alt="" />
+          <strong>soyelOS</strong>
+          <button class="replay-link" data-action="replay">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 17V3l6-1 6 2v8l-6-2-6 1" />
+            </svg>
+            Race
+            <span>replay</span>
+          </button>
+          <button class="replay-return" data-action="desktop">Desktop</button>
+          <button class="replay-return" data-action="race">Medal</button>
+          <button class="replay-return" data-action="run">Shoes</button>
+          <button class="replay-return race-switch" data-action="ultra">100 km</button>
+          <button class="replay-return race-switch" data-action="replay">70.3</button>
+          <button data-action="sound" aria-pressed="false" aria-label="Play music">
+            <svg><use href="#audio" /></svg>
+          </button>
+          <span class="os-clock">
+            <span>Astana</span>
+            <time></time>
+          </span>
+          <button data-action="home" aria-label="Back to room">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 5l-5 5 5 5M4 10h13" /></svg>
+            Room
+          </button>
+        </div>
+        <div class="os-shelf" role="group" aria-label="Applications">
+          <button data-app="projects">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#e48648" d="M1 4h9v2h12v14H1z" />
+              <path fill="#f9ecd4" d="M4 8h17v10H4z" />
+              <path fill="#ffcc64" d="M2 10h21l-2 11H1z" />
+              <path fill="#fff3ac" stroke="none" d="M3 11h19v2H3z" />
+            </svg>
+            <span>Projects</span>
+          </button>
+          <button data-app="terminal">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#b6b9d5" d="M7 22v-2h3v-4h4v4h3v2z" />
+              <rect x="1" y="3" width="22" height="16" fill="#d6dbeb" />
+              <path fill="#162339" d="M3 5h18v12H3z" />
+              <path stroke="#80ffd4" stroke-width="1.8" d="m6 8 4 3-4 3m6 0h6" />
+            </svg>
+            <span>Terminal</span>
+          </button>
+          <button data-action="book">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#e77865" d="M4 2h16v20H4z" />
+              <path fill="#ffdfa6" d="M6 1h13v19H6z" />
+              <path stroke="#e18169" d="M9 2v17" />
+              <path d="M3 5h4M3 9h4M3 13h4M3 17h4M11 6h6m-6 3h5m-5 3h4" />
+            </svg>
+            <span>Notebook</span>
+          </button>
+          <button data-app="tape">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="1" y="4" width="22" height="16" fill="#9e88df" />
+              <rect x="3" y="6" width="18" height="9" fill="#fff1d0" />
+              <path fill="#f18590" d="M3 11h18v4H3z" />
+              <circle fill="#c4acff" cx="7" cy="11" r="2" />
+              <circle fill="#c4acff" cx="17" cy="11" r="2" />
+              <path fill="#646096" d="m5 20 1-3h12l1 3z" />
+            </svg>
+            <span>Tape deck</span>
+          </button>
+          <button data-action="watch">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#fd7847" d="M7 1h10v22H7z" />
+              <circle fill="#b8c7d6" cx="12" cy="12" r="9" />
+              <circle fill="#132138" cx="12" cy="12" r="7" />
+              <path stroke="#f9ecb6" stroke-width="2" d="M12 7v5l3 2" />
+            </svg>
+            <span>Watch</span>
+          </button>
+        </div>
+        <section id="os-window" aria-labelledby="os-title">
+          <div class="os-handle">
+            <strong id="os-title"></strong>
+            <button type="button" aria-label="Close window">
+              <svg><use href="#close" /></svg>
+            </button>
+          </div>
+          <div id="os-files" data-window="projects">
+            <div class="os-path">
+              <span>Shyngys / Projects</span>
+              <span id="disk-count"></span>
+            </div>
+            <div id="os-disks"></div>
+          </div>
+          <div id="os-terminal" data-window="terminal" hidden>
+            <div id="os-log" role="log" aria-label="Terminal output"></div>
+            <form id="os-prompt">
+              <label for="os-input">~ $</label>
+              <input
+                id="os-input"
+                type="text"
+                maxlength="120"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                enterkeyhint="send"
+                spellcheck="false"
+                aria-label="Terminal command"
+              />
+              <button type="submit">Enter</button>
+            </form>
+          </div>
+          <div id="os-tape" data-window="tape" hidden>
+            <div class="tape-shell">
+              <div class="tape-label">
+                <span>A</span>
+                River Lights
+              </div>
+              <div class="tape-strip">
+                <i></i>
+                <b></b>
+                <i></i>
+              </div>
+              <div class="tape-bottom">STEREO &nbsp; · &nbsp; 98 BPM</div>
+            </div>
+            <div class="tape-controls">
+              <button data-action="sound" aria-pressed="false">Play music</button>
+              <button data-action="phones">Headphones</button>
+            </div>
+          </div>
+        </section>
+        <canvas id="os-runner" width="448" height="28" hidden aria-hidden="true"></canvas>
+        <section id="race-replay" aria-label="IRONMAN 70.3 Egypt race replay" hidden>
+          <div class="race-wait" role="status">Opening race recording…</div>
+        </section>
+      </section>
+    </main>
+    <div id="loading">
+      <div class="load-art">
+        <img
+          data-src="./assets/soyelshyngys.png?v=9b04b3502cc6"
+          width="1200"
+          height="630"
+          alt="Shyngys Baizhan · ML engineer and triathlete"
+          fetchpriority="high"
+        />
+        <progress id="load-progress" value="3" max="100" aria-label="Loading the room"></progress>
+        <div class="load-line">
+          <span role="status">Opening the room</span>
+          <a href="#reader">Quick view</a>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
-<dialog id="lab" aria-labelledby="lab-name"></dialog>
-<div id="status" role="status"></div>
-<script type="module" src="./main.js?v=f17f65470f45"></script>
-</body>
+    <section id="journal" role="dialog" aria-modal="true" aria-label="Work notebook" hidden>
+      <div id="journal-keys">
+        <button class="mix" data-action="sound" aria-pressed="false" aria-label="Play music">
+          <svg><use href="#audio" /></svg>
+        </button>
+        <button id="study-notes" hidden>Journal</button>
+        <button id="index-back" hidden>Back to work</button>
+        <button id="put-down">Put it down</button>
+      </div>
+      <div id="index-rows" aria-label="Work, education and projects" role="group"></div>
+      <div id="note-text" class="sr" aria-live="polite" aria-atomic="true"></div>
+      <a id="note-source" target="_blank" rel="noopener noreferrer"></a>
+    </section>
+    <aside id="detail" hidden aria-labelledby="section-title">
+      <div class="drawer-top">
+        <button class="back" data-action="home" aria-label="Back to room">
+          <svg><use href="#close" /></svg>
+          <span>
+            <span class="back-to">Back to</span>
+            room
+          </span>
+        </button>
+        <span id="category"></span>
+        <button class="mix" data-action="sound" aria-pressed="false" aria-label="Play music">
+          <svg><use href="#audio" /></svg>
+        </button>
+      </div>
+      <div id="copy"></div>
+    </aside>
+    <article id="reader" aria-labelledby="reader-title" tabindex="-1">
+      <div class="sheet">
+        <div id="textcopy">
+          <!-- reading -->
+          <header>
+            <button data-action="home"><img class="stride" src="./assets/stride.svg?v=7fe6ebed02bf" alt="">3D room</button>
+            <span class="unavailable" hidden>Text view</span>
+            <a class="read-cv" href="./shyngys-baizhan-cv.pdf" download="Shyngys-Baizhan-CV.pdf">Download CV · PDF</a>
+          </header>
+          <h1 id="reader-title">Shyngys Baizhan</h1>
+          <span class="meta">Machine learning engineer / Astana, Kazakhstan</span>
+          <p class="lead">I’ve worked with satellite telemetry, radio signals, brain scans and spoken Kazakh. Outside work, I train for triathlons and run ultramarathons.</p>
+          <div class="profiles"><a href="https://www.linkedin.com/in/shyngys-baizhan-70a899220/" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://github.com/soyelshyngys" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://huggingface.co/soyelshyngys7" target="_blank" rel="noopener noreferrer">Hugging Face</a></div>
+          <div class="jump-list try-links-reader">
+            <button data-scroll="read-projects">Projects ↓</button>
+            <button data-scroll="read-work">Experience ↓</button>
+            <button data-scroll="read-sport">Racing ↓</button>
+          </div>
+          <h2 id="read-projects" tabindex="-1">Selected projects</h2>
+          <section class="study" style="--accent:#ff906d">
+            <span class="meta"><i aria-hidden="true"></i>01 / Medical imaging</span>
+            <h3>MRI tumour grading</h3>
+            <p>I tried grading gliomas using a full MRI, small patches and a crop around the predicted tumour. The crop worked best across three runs on 199 cases from a separate dataset.</p>
+            <p class="metric">Mean AUROC · Full scan 0.627, Patches 0.707, Tumour crop 0.868.</p>
+            <div class="try-links">
+              <a href="#try-tumour">Compare models</a>
+              <a href="#notes-tumour">Journal</a>
+            </div>
+            <a href="https://huggingface.co/soyelshyngys7/brats-small-tumor-segmentation/blob/main/paper/manuscript.pdf" target="_blank" rel="noopener noreferrer">Read the study</a>
+          </section>
+          <section class="study" style="--accent:#83d8ff">
+            <span class="meta"><i aria-hidden="true"></i>02 / Forecasting</span>
+            <h3>Astana snowfall</h3>
+            <p>I collected eight winters of weather reports from Astana Airport. I thought a second station in the city would help. I saved the last winter for testing. Across 5,145 forecasts, the airport alone did better.</p>
+            <p class="metric">Average precision · Monthly 0.029, Airport + city 0.189, Airport only 0.209.</p>
+            <div class="try-links">
+              <a href="#try-snowfall">Predict snow</a>
+              <a href="#notes-snowfall">Journal</a>
+            </div>
+            <a href="https://github.com/soyelshyngys/astana-snowfall-nowcast" target="_blank" rel="noopener noreferrer">See the experiment</a>
+          </section>
+          <section class="study" style="--accent:#f5cc60">
+            <span class="meta"><i aria-hidden="true"></i>03 / Speech recognition</span>
+            <h3>Qazaq Whisper</h3>
+            <p>I fine-tuned Whisper on 300 hours of Kazakh. The recordings included news, language lessons and even a few minutes of tongue twisters. On 30 hours of unseen speech, the word error rate fell from 35.5% to 6.8%.</p>
+            <p class="metric">Word error rate · Base model 35.5%, Fine-tuned 6.8%.</p>
+            <div class="try-links">
+              <a href="#try-whisper">Listen &amp; compare</a>
+              <a href="#notes-whisper">Journal</a>
+            </div>
+            <a href="https://huggingface.co/InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR" target="_blank" rel="noopener noreferrer">Get the model</a>
+          </section>
+          <section class="study" style="--accent:#62deaf">
+            <span class="meta"><i aria-hidden="true"></i>04 / Search &amp; ranking</span>
+            <h3>Product Matcher</h3>
+            <p>Two listings can share an exact model number and still sell you different things. I built a matcher that ranks listings across shops, then checks the pack size. For 100 part-number searches with a known match, I got the right item first 96 times. Keyword search got 88.</p>
+            <p class="metric">First-place matches · Keywords 88, Reranker 96.</p>
+            <div class="try-links">
+              <a href="#try-matcher">Rank listings</a>
+              <a href="#notes-matcher">Journal</a>
+            </div>
+            <a href="https://github.com/soyelshyngys/marketplace-product-matcher" target="_blank" rel="noopener noreferrer">Look inside the matcher</a>
+          </section>
+          <section class="study" style="--accent:#c9a5ff">
+            <span class="meta"><i aria-hidden="true"></i>05 / Video model routing</span>
+            <h3>FrameBench</h3>
+            <p>I audited 1,148,689 human votes and built a router that picks a video model from a prompt. On 45 validation prompts it switched away from Seedance 2.5 three times. One switch helped. Two hurt.</p>
+            <p class="metric">Preference share · Seedance 2.5 57.00%, MiniLM router 56.69%.</p>
+            <div class="try-links">
+              <a href="#try-framebench">Rank video models</a>
+              <a href="#notes-framebench">Journal</a>
+            </div>
+            <a href="https://soyelshyngys.github.io/FrameBench/#playground" target="_blank" rel="noopener noreferrer">Open the playground</a>
+          </section>
+          <h2 id="read-work" tabindex="-1">Work &amp; education</h2>
+          <section class="role">
+            <div>
+              <span class="meta">Jun 2026 – present</span>
+              <h3>ASR data engineer</h3>
+              <p class="org">Bilim Media Group</p>
+            </div>
+            <div>
+              <p>I fine-tuned Whisper on 300 hours of Kazakh speech. On 30 hours of unseen audio, the word error rate fell from 35.5% to 6.8%. I built the audio pipeline for a corpus of 11,428 hours across 30 domains.</p>
+              <a href="https://huggingface.co/InternationalQazaqLanguageSociety/Qazaq-Whisper-ASR" target="_blank" rel="noopener noreferrer">Qazaq Whisper</a>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Jan – Jun 2026</span>
+              <h3>Data &amp; evaluation engineer</h3>
+              <p class="org">Bilim Media Group</p>
+            </div>
+            <div>
+              <p>I helped build eight benchmarks for Kazakh language and culture. They included 16,907 items for testing how well models understood Kazakh. I also worked on a Kazakh text corpus with over 14 billion tokens.</p>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Aug 2025 – Jan 2026</span>
+              <h3>Data analyst &amp; technical support specialist</h3>
+              <p class="org">Bilim Media Group · Bilim UpSkill, Coursera Qazaqstan</p>
+            </div>
+            <div>
+              <p>I automated reporting for 95 universities in Coursera Qazaqstan, checking enrolments, completions and certificates against API data. I worked with Coursera to fix sign-in and learner progress issues.</p>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Sep 2024 – Jan 2025</span>
+              <h3>Research assistant · Radio frequencies</h3>
+              <p class="org">Nazarbayev University</p>
+            </div>
+            <div>
+              <p>I trained regression models to predict four radio-frequency parameters in the high-frequency measurement lab at Nazarbayev University. I tuned them with Bayesian optimization and compared their prediction errors.</p>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Jun – Nov 2024</span>
+              <h3>ML research assistant</h3>
+              <p class="org">Nazarbayev University</p>
+            </div>
+            <div>
+              <p>At DataScience Lab I compared U-Net models for outlining brain tumours on MRI scans from the BraTS 2020 dataset. The ResNet-50 encoder gave the best mean intersection over union at 0.64.</p>
+              <a href="https://nur.nu.edu.kz/bitstreams/53f4a0ea-8c71-4790-be82-ee6c6b384b2f/download" target="_blank" rel="noopener noreferrer">Capstone · university sign-in</a>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Class of 2025</span>
+              <h3>B.Eng. in electrical and computer engineering</h3>
+              <p class="org">Nazarbayev University</p>
+            </div>
+            <div>
+              <p>I studied electrical and computer engineering in Astana. My courses included machine learning, algorithms, probability and statistics. For my capstone I compared models for brain tumour segmentation.</p>
+              <a href="https://nur.nu.edu.kz/bitstreams/53f4a0ea-8c71-4790-be82-ee6c6b384b2f/download" target="_blank" rel="noopener noreferrer">Capstone · university sign-in</a>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Jun – Jul 2024</span>
+              <h3>Software engineering intern</h3>
+              <p class="org">Ghalam LLP</p>
+            </div>
+            <div>
+              <p>I built a tool to monitor satellite subsystems. It saved telemetry to a database and plotted measurements on Grafana dashboards. Plots made it easier to spot changes and unusual readings over time.</p>
+            </div>
+          </section>
+          <section class="role">
+            <div>
+              <span class="meta">Jul – Aug 2022</span>
+              <h3>Data analyst intern</h3>
+              <p class="org">Astana Financial Services Authority</p>
+            </div>
+            <div>
+              <p>At the Astana Financial Services Authority, I automated data transformations across more than 60 tables for Power BI reports. The reports tracked profitability, assets, liabilities, capital and liquidity.</p>
+            </div>
+          </section>
+          <h2 id="read-sport" tabindex="-1">After hours</h2>
+          <p>When Astana freezes over, I swap the back wheel for a trainer and ride by the window. I finished a 100 km ultramarathon in 2024. Two years later, I crossed the finish line at IRONMAN 70.3 Egypt.</p>
+          <div class="record-strip">
+            <span>Egypt 70.3 · GPS splits</span>
+            <div>Swim <b>47:57</b></div>
+            <div>Bike <b>3:42:13</b></div>
+            <div>Run <b>2:45:53</b></div>
+          </div>
+          <h2>Get in touch</h2>
+          <p>Tell me what you’re building, what you’re training for, or where to find a good coffee in Astana.</p>
+          <div class="profiles"><a href="https://www.linkedin.com/in/shyngys-baizhan-70a899220/" target="_blank" rel="noopener noreferrer">LinkedIn</a> <a href="https://github.com/soyelshyngys" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://huggingface.co/soyelshyngys7" target="_blank" rel="noopener noreferrer">Hugging Face</a></div>
+          <!-- end reading -->
+        </div>
+        <details id="credits">
+          <summary>Room credits</summary>
+          <p>
+            The racing shoes were modelled from Shyngys’s ASICS reference photograph. The original
+            instrumental “River Lights” and the trainer sounds play through Web Audio.
+          </p>
+          <p>
+            <a
+              href="https://sketchfab.com/3d-models/custom-full-carbon-fibre-road-bike-9a2a8748b33e48b884437906482f1e90"
+            >
+              Custom Full Carbon Fibre Road Bike
+            </a>
+            by
+            <a href="https://sketchfab.com/rhcreations">rhcreations</a>
+            was refinished and fitted with a new working crank, chain, cassette and direct-drive
+            trainer. The mesh was sourced through
+            <a href="https://huggingface.co/datasets/allenai/objaverse">Objaverse</a>
+            .
+          </p>
+          <p>
+            The bike model is used under
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            . Floor, plaster and studio lighting come from
+            <a href="https://polyhaven.com/">Poly Haven</a>
+            . The illustrated view of Astana has three versions for daylight, dusk and night.
+            Typefaces include
+            <a href="./assets/Caveat-OFL.txt">Caveat</a>
+            ,
+            <a href="./assets/archivo-OFL.txt">Archivo</a>
+            ,
+            <a href="./assets/vt323-OFL.txt">VT323</a>
+            and
+            <a href="./assets/courier-prime-OFL.txt">Courier Prime</a>
+            .
+          </p>
+        </details>
+      </div>
+    </article>
+    <div id="over-disk" aria-hidden="true" hidden></div>
+    <section id="project-room" aria-label="Project disks" hidden>
+      <div class="archive-tools">
+        <button class="room-return" data-action="home">Back to room</button>
+        <button class="mix" data-action="sound" aria-pressed="false" aria-label="Play music">
+          <svg><use href="#audio" /></svg>
+        </button>
+      </div>
+      <div id="disk-panel">
+        <div id="disk-picker">
+          <h2>Pick a disk</h2>
+          <div id="disk-list" role="group" aria-label="Load a project"></div>
+          <div id="motor" role="status"></div>
+        </div>
+        <div id="disk-story" hidden>
+          <div class="case-controls">
+            <button data-action="eject">
+              <svg viewBox="0 0 24 24"><path d="M3 15h18L12 4Z M3 20h18" /></svg>
+              Eject disk
+            </button>
+            <button data-action="next-project">Next disk</button>
+          </div>
+          <section id="case-detail" aria-live="polite" aria-atomic="true"></section>
+        </div>
+      </div>
+    </section>
+    <dialog id="lab" aria-labelledby="lab-name"></dialog>
+    <div id="status" role="status"></div>
+    <script type="module" src="./main.js?v=bff04786e610"></script>
+  </body>
 </html>

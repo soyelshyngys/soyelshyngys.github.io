@@ -12,7 +12,9 @@ KlingAI Research / VideoGen-RewardBench / Apache-2.0
 https://huggingface.co/datasets/KlingTeam/VideoGen-RewardBench/tree/89761f427d55c9b84ec1d0899e250ae85678ceae
 
 The text examples comprise all 47 complete historical validation slates
-(30 prompt families), reordered and given short display labels. Each
+(30 prompt families), reordered and given short display labels. In example 17,
+the description uses “machine learning system” for the scientist’s invention.
+The router matches the same four terms and gives identical scores. Each
 observed score is the mean recorded overall preference credit against
 eleven opponents with a half point for a tie. Panel sizes are unknown.
 The private test partition and original video clips are excluded.
@@ -24,10 +26,10 @@ https://github.com/soyelshyngys/FrameBench/blob/v0.2.0/reports/evidence/phase3a/
 
 The MiniLM view replays an original canoe prompt and its fourteen model
 forecasts from the public decision trace. There is no recorded judgment.
-https://github.com/soyelshyngys/FrameBench/blob/v0.2.0/docs/modern-v2/workbench/codex-trace.json
+https://github.com/soyelshyngys/FrameBench/blob/v0.3.0/portfolio/site/evidence.v1.json
 
 MiniLM study data attribution
-Datapoint AI / Text-to-Video Human Preferences 326K / CC BY 4.0
+datapointai / Text-to-Video Human Preferences 326K / CC BY 4.0
 https://huggingface.co/datasets/datapointai/text-to-video-human-preferences-326k/tree/49295b5d625c04480c92c33a2b4c502bf571110b
 https://creativecommons.org/licenses/by/4.0/
 

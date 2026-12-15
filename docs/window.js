@@ -1,9 +1,10 @@
+import { seededRandom } from './random.js'
 import * as T from './lib/three.module.min.js'
-import {quad,put,generator} from './materials.js?v=548ed6a9738c'
+import { quad, put } from './materials.js'
 
 // The panoramas are display-referred. Grade them together in sRGB, independent
 // of the camera exposure used by the physically lit objects in the room.
-const cityShader=`
+const cityShader = `
  varying vec2 coord;
  uniform sampler2D blueHour,midday,afterglow;
  uniform float day,dusk,cloud,rain,snow,clock,aurora;
@@ -49,7 +50,7 @@ const cityShader=`
 
 // A thin reflective layer on the actual glazing, with drops fixed to the
 // window in world coordinates. No extra render target or mirrored scene.
-const glassShader=`
+const glassShader = `
  varying vec3 panel;
  uniform float lamp,day,rain,clock;
  float hash(vec2 p){
@@ -89,16 +90,18 @@ const glassShader=`
    gl_FragColor=vec4(col,clamp(alpha,0.,1.));
  }`
 
-function precipitation(scene,uniforms){
- const rng=generator(714)
- const count=3200
- const geom=new T.BufferGeometry()
- const data=new Float32Array(count*3)
- for(let i=0;i<count;i++)data.set([rng(),rng(),rng()],3*i)
- geom.setAttribute('position',new T.BufferAttribute(data,3))
- const mat=new T.ShaderMaterial({
-   uniforms,transparent:true,depthWrite:false,
-   vertexShader:`
+function precipitation(scene, uniforms) {
+  const rng = seededRandom(714)
+  const count = 3200
+  const geom = new T.BufferGeometry()
+  const data = new Float32Array(count * 3)
+  for (let i = 0; i < count; i++) data.set([rng(), rng(), rng()], 3 * i)
+  geom.setAttribute('position', new T.BufferAttribute(data, 3))
+  const mat = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
      uniform float fall,drift,clock,rain,snow,heightPx;
      varying float opacity;
      void main(){
@@ -114,7 +117,7 @@ function precipitation(scene,uniforms){
        gl_PointSize=clamp(scale*mix(.015,.075,wet)*(.6+seed*.7),1.25,31.);
        opacity=(.25+.58*seed)*mix(.46,1.,min(1.,(rain+snow)*2.));
      }`,
-   fragmentShader:`
+    fragmentShader: `
      uniform float rain;
      varying float opacity;
      void main(){
@@ -124,80 +127,100 @@ function precipitation(scene,uniforms){
        q.x*=1.+wet*8.;
        float f=1.-smoothstep(.04,1.,dot(q,q));
        gl_FragColor=vec4(mix(vec3(1.),vec3(.72,.85,1.),wet),f*opacity*(1.-wet*.49));
-     }`
- })
- const particles=put(scene,new T.Points(geom,mat))
- particles.frustumCulled=false
- return dt=>{
-   const {rain,snow,fall,wind,drift}=uniforms
-   const strength=Math.max(rain.value,snow.value)
-   particles.visible=strength>.005
-   if(!particles.visible)return
-   geom.setDrawRange(0,Math.ceil(count*Math.sqrt(strength)))
-   // Integrate speed so changing wind or snowfall never teleports particles.
-   fall.value+=dt*(.52+4.4*rain.value)/7
-   drift.value+=dt*(.061+Math.min(14,wind.value)*.125)/12
- }
+     }`,
+  })
+  const particles = put(scene, new T.Points(geom, mat))
+  particles.frustumCulled = false
+  return (dt) => {
+    const { rain, snow, fall, wind, drift } = uniforms
+    const strength = Math.max(rain.value, snow.value)
+    particles.visible = strength > 0.005
+    if (!particles.visible) return
+    geom.setDrawRange(0, Math.ceil(count * Math.sqrt(strength)))
+    // Integrate speed so changing wind or snowfall never teleports particles.
+    fall.value += (dt * (0.52 + 4.4 * rain.value)) / 7
+    drift.value += (dt * (0.061 + Math.min(14, wind.value) * 0.125)) / 12
+  }
 }
 
 // Skip unused panoramas on a normal visit. On a preview change, resolve the
 // new photo before beginning the transition, including in reduced motion.
-export function panoramas(loader,invalidate=()=>{},variants=new T.TextureLoader()){
- const blueHour={value:loader.load('./assets/astana.webp')}
- blueHour.value.wrapS=T.MirroredRepeatWrapping
- const midday={value:blueHour.value},afterglow={value:blueHour.value}
- const cache=new Map()
- function load(slot,url){
-   if(cache.has(slot))return cache.get(slot)
-   const request=variants.loadAsync(url).then(texture=>{
-     texture.wrapS=T.MirroredRepeatWrapping
-     slot.value=texture
-     invalidate()
-   }).catch(()=>cache.delete(slot)) // Retry on the next selection or weather tick.
-   cache.set(slot,request)
-   return request
- }
- async function prepare({daylight,twilight}){
-   const needed=[]
-   if(daylight>.27)needed.push(load(midday,'./assets/astana-day.webp?v=4fa670c3b265'))
-   if(twilight>0)needed.push(load(afterglow,'./assets/astana-dusk.webp?v=4c96f3611c4b'))
-   if(!needed.length)return
-   // A slow extra image must not hold the loading screen or dimmer hostage.
-   // The base panorama remains valid until the image arrives.
-   let timer
-   const fallback=new Promise(resolve=>{timer=setTimeout(resolve,1800)})
-   await Promise.race([Promise.all(needed),fallback])
-   clearTimeout(timer)
- }
- return {uniforms:{blueHour,midday,afterglow},prepare}
+export function panoramas(loader, invalidate = () => {}, variants = new T.TextureLoader()) {
+  const blueHour = { value: loader.load('./assets/astana.webp?v=2e962b54f597') }
+  blueHour.value.wrapS = T.MirroredRepeatWrapping
+  const midday = { value: blueHour.value }
+  const afterglow = { value: blueHour.value }
+  const cache = new Map()
+
+  function load(slot, url) {
+    if (cache.has(slot)) return cache.get(slot)
+    const request = variants
+      .loadAsync(url)
+      .then((texture) => {
+        texture.wrapS = T.MirroredRepeatWrapping
+        slot.value = texture
+        invalidate()
+      })
+      .catch(() => cache.delete(slot)) // Retry on the next selection or weather tick.
+    cache.set(slot, request)
+    return request
+  }
+
+  async function prepare({ daylight, twilight }) {
+    const needed = []
+    if (daylight > 0.27) needed.push(load(midday, './assets/astana-day.webp?v=4fa670c3b265'))
+    if (twilight > 0) needed.push(load(afterglow, './assets/astana-dusk.webp?v=4c96f3611c4b'))
+    if (!needed.length) return
+    // A slow extra image must not hold the loading screen or dimmer hostage.
+    // The base panorama remains valid until the image arrives.
+    let timer
+    const fallback = new Promise((resolve) => {
+      timer = setTimeout(resolve, 1800)
+    })
+    await Promise.race([Promise.all(needed), fallback])
+    clearTimeout(timer)
+  }
+
+  return { uniforms: { blueHour, midday, afterglow }, prepare }
 }
 
-export function cityWindow(scene,register,state,photos){
- const uniforms={...state,...photos,fall:{value:0},drift:{value:0}}
- const skyline=quad(scene,new T.ShaderMaterial({
-   uniforms,toneMapped:false,
-   vertexShader:`varying vec2 coord;
+export function cityWindow(scene, register, state, photos) {
+  const uniforms = { ...state, ...photos, fall: { value: 0 }, drift: { value: 0 } }
+  const skyline = quad(
+    scene,
+    new T.ShaderMaterial({
+      uniforms,
+      toneMapped: false,
+      vertexShader: `varying vec2 coord;
      void main(){
        coord=(uv-.5)*vec2(4.,3.)+.5;
        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
      }`,
-   fragmentShader:cityShader
- }),.012,-.934,-12,69.6,29.38)
- skyline.castShadow=false
- skyline.name='city'
- register('snow',skyline)
- const glass=new T.ShaderMaterial({
-   transparent:true,depthWrite:false,uniforms,
-   vertexShader:`varying vec3 panel;
+      fragmentShader: cityShader,
+    }),
+    0.012,
+    -0.934,
+    -12,
+    69.6,
+    29.38,
+  )
+  skyline.castShadow = false
+  skyline.name = 'city'
+  register('snow', skyline)
+  const glass = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms,
+    vertexShader: `varying vec3 panel;
      void main(){
        vec4 world=modelMatrix*vec4(position,1.);
        panel=world.xyz;
        gl_Position=projectionMatrix*viewMatrix*world;
      }`,
-   fragmentShader:glassShader
- })
- const pane=quad(scene,glass,0,1.36,-1.608,3.45,2.26)
- pane.castShadow=false
- pane.renderOrder=2
- return precipitation(scene,uniforms)
+    fragmentShader: glassShader,
+  })
+  const pane = quad(scene, glass, 0, 1.36, -1.608, 3.45, 2.26)
+  pane.castShadow = false
+  pane.renderOrder = 2
+  return precipitation(scene, uniforms)
 }

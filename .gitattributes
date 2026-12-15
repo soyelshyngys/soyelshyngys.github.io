@@ -4,3 +4,16 @@
 *.bin binary
 *.png binary
 *.woff2 binary
+
+# Keep dependency and generated data diffs collapsed in GitHub reviews.
+docs/lib/** linguist-vendored
+docs/egypt.js linguist-generated
+docs/ultra-track.js linguist-generated
+docs/print-path.js linguist-generated
+docs/previews.js linguist-generated
+docs/frame-model.js linguist-generated
+docs/frame-credits.js linguist-generated
+docs/match-weights.js linguist-generated
+docs/scan-data.js linguist-generated
+docs/snow-data.js linguist-generated
+docs/voice-cases.js linguist-generated

@@ -1,42 +1,187 @@
-.lab-body:has(.grade-explorer){padding-block:20px}
-.grade-explorer{container-type:inline-size}
-.grade-explorer .grade-intro{margin:0 0 15px;max-width:82ch}
-.grade-options,.grade-views,.grade-rule,.grade-pair,.grade-grid{display:grid;align-items:center;gap:10px}
-.grade-options{grid-template-columns:minmax(0,1fr) auto}
-.grade-views{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grade-views button{flex-direction:column;gap:3px;border:1px solid var(--line);padding:8px 3px}
-.grade-views button[aria-pressed=true],.grade-views button[aria-pressed=true]:hover{color:#0d0e20;background:var(--line);border-color:var(--line)}
-.grade-views button[aria-pressed=false] span:last-child{color:var(--line)}
-.grade-views button span:last-child{font-size:.84em}
-.grade-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(14px,3cqw,34px);margin-top:18px;align-items:start}
-.grade-live{display:grid;gap:13px}
-.grade-rule{grid-template-columns:auto 1fr auto;border-block:1px dashed #9394a288;padding:7px 0}
-.grade-rule label,.grade-label,.grade-total{font:1.33rem/1 var(--osd);text-transform:uppercase}
-.grade-rule output,.grade-summary strong{color:var(--accent)}
-.grade-rule input{min-width:0;width:100%;height:44px;margin:0;cursor:pointer}
-.grade-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.grade-field{text-align:center}
-.grade-blocks{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:158px;margin:10px auto}
-.grade-blocks i{aspect-ratio:1.45;background:#a4e4df;border-radius:1px}
-.grade-blocks .wrong{background:repeating-linear-gradient(135deg,#ff9777 0px 2px,#763e44 2px 4px)}
-.grade-total{color:#a4e4df;font-size:1.18rem}
-.grade-summary{font:1.31rem/1.12 var(--osd);text-transform:uppercase;text-align:center;margin:0;background:#0d0e20;padding:12px}
-.grade-plot svg{display:block;width:100%;height:auto;max-width:358px;margin:0 auto;color:#ddddec;stroke-linecap:butt}
-.grade-plot .grade-label{font-size:1.15rem;margin-left:9%}
-.grade-plot text{font:18px var(--osd);fill:#e3e8f8;stroke:none}
-.grade-plot text:not([text-anchor]){text-anchor:middle}
-.grade-plot p,.grade-explorer details p{font-size:.85rem;color:#bfc6dc;line-height:1.25;margin:6px 0 0}
-.grade-explorer details{margin-top:8px}
-.grade-explorer summary{cursor:pointer;text-transform:uppercase;font:1.18rem/1.1 var(--osd);color:var(--accent);padding:8px 0}
-@container (max-width:720px){
- .grade-options,.grade-grid{grid-template-columns:1fr}
- .grade-explorer .grade-intro{font-size:.92rem;line-height:1.28;margin-bottom:12px}
- .grade-views,.grade-rule{gap:6px}
- .grade-views button{font-size:clamp(1rem,5cqw,1.27rem);padding:8px 1px}
- .grade-run{width:100%}
- .grade-grid{margin-top:10px}
- .grade-rule label,.grade-label,.grade-total,.grade-summary{font-size:1.15rem}
- .grade-summary{padding-inline:5px}
- .grade-pair{gap:12px}
- .grade-blocks{gap:2px}
+.lab-body:has(.grade-explorer) {
+  padding-block: 20px;
+}
+.grade-explorer {
+  container-type: inline-size;
+}
+.grade-explorer .grade-intro {
+  margin: 0 0 15px;
+  max-width: 82ch;
+}
+.grade-options,
+.grade-views,
+.grade-rule,
+.grade-pair,
+.grade-grid {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+}
+.grade-options {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.grade-views {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grade-views button {
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid var(--line);
+  padding: 8px 3px;
+}
+.grade-views button[aria-pressed='true'],
+.grade-views button[aria-pressed='true']:hover {
+  color: #0d0e20;
+  background: var(--line);
+  border-color: var(--line);
+}
+.grade-views button[aria-pressed='false'] span:last-child {
+  color: var(--line);
+}
+.grade-views button span:last-child {
+  font-size: 0.84em;
+}
+.grade-grid {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(14px, 3cqw, 34px);
+  margin-top: 18px;
+  align-items: start;
+}
+.grade-live {
+  display: grid;
+  gap: 13px;
+}
+.grade-rule {
+  grid-template-columns: auto 1fr auto;
+  border-block: 1px dashed #9394a288;
+  padding: 7px 0;
+}
+.grade-rule label,
+.grade-label,
+.grade-total {
+  font: 1.33rem/1 var(--osd);
+  text-transform: uppercase;
+}
+.grade-rule output,
+.grade-summary strong {
+  color: var(--accent);
+}
+.grade-rule input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.grade-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.grade-field {
+  text-align: center;
+}
+.grade-blocks {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  max-width: 158px;
+  margin: 10px auto;
+}
+.grade-blocks i {
+  aspect-ratio: 1.45;
+  background: #a4e4df;
+  border-radius: 1px;
+}
+.grade-blocks .wrong {
+  background: repeating-linear-gradient(135deg, #ff9777 0px 2px, #763e44 2px 4px);
+}
+.grade-total {
+  color: #a4e4df;
+  font-size: 1.18rem;
+}
+.grade-summary {
+  font: 1.31rem/1.12 var(--osd);
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+  background: #0d0e20;
+  padding: 12px;
+}
+.grade-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 358px;
+  margin: 0 auto;
+  color: #ddddec;
+  stroke-linecap: butt;
+}
+.grade-plot .grade-label {
+  font-size: 1.15rem;
+  margin-left: 9%;
+}
+.grade-plot text {
+  font: 18px var(--osd);
+  fill: #e3e8f8;
+  stroke: none;
+}
+.grade-plot text:not([text-anchor]) {
+  text-anchor: middle;
+}
+.grade-plot p,
+.grade-explorer details p {
+  font-size: 0.85rem;
+  color: #bfc6dc;
+  line-height: 1.25;
+  margin: 6px 0 0;
+}
+.grade-explorer details {
+  margin-top: 8px;
+}
+.grade-explorer summary {
+  cursor: pointer;
+  text-transform: uppercase;
+  font: 1.18rem/1.1 var(--osd);
+  color: var(--accent);
+  padding: 8px 0;
+}
+@container (max-width:720px) {
+  .grade-options,
+  .grade-grid {
+    grid-template-columns: 1fr;
+  }
+  .grade-explorer .grade-intro {
+    font-size: 0.92rem;
+    line-height: 1.28;
+    margin-bottom: 12px;
+  }
+  .grade-views,
+  .grade-rule {
+    gap: 6px;
+  }
+  .grade-views button {
+    font-size: clamp(1rem, 5cqw, 1.27rem);
+    padding: 8px 1px;
+  }
+  .grade-run {
+    width: 100%;
+  }
+  .grade-grid {
+    margin-top: 10px;
+  }
+  .grade-rule label,
+  .grade-label,
+  .grade-total,
+  .grade-summary {
+    font-size: 1.15rem;
+  }
+  .grade-summary {
+    padding-inline: 5px;
+  }
+  .grade-pair {
+    gap: 12px;
+  }
+  .grade-blocks {
+    gap: 2px;
+  }
 }

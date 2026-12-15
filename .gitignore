@@ -2,15 +2,20 @@
 node_modules/
 .env
 .env.*
-.openai/
 *.log
+
+# Keep local tool caches and virtual environments private.
+/.*/
+!/.github/
 .venv/
 /Studio.blend*
+
 # Keep original activity exports and archives out of the repository.
 *.gpx
 *.fit
 *.tcx
 *.zip
+
 # Private recordings, optional Python runtime and local checkpoints.
 __pycache__/
 *.wav

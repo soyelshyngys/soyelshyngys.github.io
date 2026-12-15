@@ -1,59 +1,132 @@
 // Build minification levels for the room's initial camera. Requires libwebp CLI.
-import {execFileSync} from 'node:child_process'
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
-import {createHash} from 'node:crypto'
-import {fileURLToPath} from 'node:url'
-import {HDRLoader} from '../docs/lib/HDRLoader.js'
-import {FloatType} from '../docs/lib/three.module.min.js'
-const root=fileURLToPath(new URL('../docs/assets/',import.meta.url))
-const out=root+'preview/'
-mkdirSync(out,{recursive:true})
-const files=[]
-function record(file){
- files.push(file)
- console.log(file,readFileSync(out+file).length)
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { HDRLoader } from '../docs/lib/HDRLoader.js'
+import { FloatType } from '../docs/lib/three.module.min.js'
+
+const root = fileURLToPath(new URL('../docs/assets/', import.meta.url))
+const out = root + 'preview/'
+mkdirSync(out, { recursive: true })
+const files = []
+
+function record(file) {
+  files.push(file)
+  console.log(file, readFileSync(out + file).length)
 }
-for(const [name,size,q] of [
- ['astana',1080,84],['astana-dusk',1080,83],['astana-day',1080,83],
- ['oak',512,79],['plaster',384,80],['kilim',540,83],
- ['walnut',1080,80],['walnut-grain',864,80],['racer-side',464,90]
-]){
- const file=name+'.webp'
- execFileSync('cwebp',['-quiet','-m','6','-q',String(q),'-resize',String(size),'0',root+file,'-o',out+file])
- record(file)
+
+for (const [name, size, q] of [
+  ['astana', 1080, 84],
+  ['astana-dusk', 1080, 83],
+  ['astana-day', 1080, 83],
+  ['oak', 512, 79],
+  ['plaster', 384, 80],
+  ['kilim', 540, 83],
+  ['walnut', 1080, 80],
+  ['walnut-grain', 864, 80],
+  ['racer-side', 464, 90],
+]) {
+  const file = name + '.webp'
+  execFileSync('cwebp', [
+    '-quiet',
+    '-m',
+    '6',
+    '-q',
+    String(q),
+    '-resize',
+    String(size),
+    '0',
+    root + file,
+    '-o',
+    out + file,
+  ])
+  record(file)
 }
 // Four unrelated channels of occlusion. Never premultiply the ambient term
 // by window visibility, even in pixels with zero window contribution.
-for(const [name,factor] of [['ground',4],['desk-light',2]]){
- const file=name+'.webp'
- const pam=execFileSync('dwebp',[root+file,'-quiet','-pam','-o','-'],{maxBuffer:16e6})
- const end=pam.indexOf('ENDHDR\n')+7
- const header=pam.toString('ascii',0,end)
- const w=+header.match(/WIDTH (\d+)/)[1],h=+header.match(/HEIGHT (\d+)/)[1]
- if(w%factor||h%factor||!header.includes('DEPTH 4'))throw Error(header)
- const width=w/factor,height=h/factor,bytes=Buffer.alloc(width*height*4)
- for(let y=0;y<height;y++)for(let x=0;x<width;x++)for(let channel=0;channel<4;channel++){
-   let sum=0
-   for(let j=0;j<factor;j++)for(let i=0;i<factor;i++)sum+=pam[end+((y*factor+j)*w+x*factor+i)*4+channel]
-   bytes[(y*width+x)*4+channel]=Math.round(sum/(factor*factor))
- }
- const input=Buffer.concat([Buffer.from(header.replace('WIDTH '+w,'WIDTH '+width).replace('HEIGHT '+h,'HEIGHT '+height)),bytes])
- execFileSync('cwebp',['-quiet','-exact','-lossless','-m','2','-o',out+file,'--','-'],{input})
- record(file)
+for (const [name, factor] of [
+  ['ground', 4],
+  ['desk-light', 2],
+]) {
+  const file = name + '.webp'
+  const pam = execFileSync('dwebp', [root + file, '-quiet', '-pam', '-o', '-'], { maxBuffer: 16e6 })
+  const end = pam.indexOf('ENDHDR\n') + 7
+  const header = pam.toString('ascii', 0, end)
+  const w = +header.match(/WIDTH (\d+)/)[1]
+  const h = +header.match(/HEIGHT (\d+)/)[1]
+  if (w % factor || h % factor || !header.includes('DEPTH 4')) throw Error(header)
+  const width = w / factor
+  const height = h / factor
+  const bytes = Buffer.alloc(width * height * 4)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      for (let channel = 0; channel < 4; channel++) {
+        let sum = 0
+        for (let j = 0; j < factor; j++) {
+          for (let i = 0; i < factor; i++) {
+            sum += pam[end + ((y * factor + j) * w + x * factor + i) * 4 + channel]
+          }
+        }
+        bytes[(y * width + x) * 4 + channel] = Math.round(sum / (factor * factor))
+      }
+    }
+  }
+  const input = Buffer.concat([
+    Buffer.from(
+      header.replace('WIDTH ' + w, 'WIDTH ' + width).replace('HEIGHT ' + h, 'HEIGHT ' + height),
+    ),
+    bytes,
+  ])
+  execFileSync('cwebp', ['-quiet', '-exact', '-lossless', '-m', '2', '-o', out + file, '--', '-'], {
+    input,
+  })
+  record(file)
 }
 // Low-resolution specular environment. Average radiance before RGBE packing.
-const src=readFileSync(root+'studio.hdr')
-const {data,width:w,height:h}=new HDRLoader().setDataType(FloatType).parse(src.buffer.slice(src.byteOffset,src.byteOffset+src.length))
-const scale=4,width=w/scale,height=h/scale,raw=Buffer.alloc(width*height*4)
-for(let y=0;y<height;y++)for(let x=0;x<width;x++){
- const rgb=[0,0,0]
- for(let j=0;j<scale;j++)for(let i=0;i<scale;i++)for(let c=0;c<3;c++)rgb[c]+=data[((y*scale+j)*w+x*scale+i)*4+c]/(scale*scale)
- const exp=Math.floor(Math.log2(Math.max(...rgb,1e-24)))+1,offset=(y*width+x)*4
- rgb.forEach((v,c)=>raw[offset+c]=Math.min(255,Math.round(v*255/2**exp)))
- raw[offset+3]=128+exp
+const src = readFileSync(root + 'studio.hdr')
+const {
+  data,
+  width: w,
+  height: h,
+} = new HDRLoader()
+  .setDataType(FloatType)
+  .parse(src.buffer.slice(src.byteOffset, src.byteOffset + src.length))
+const scale = 4
+const width = w / scale
+const height = h / scale
+const raw = Buffer.alloc(width * height * 4)
+for (let y = 0; y < height; y++) {
+  for (let x = 0; x < width; x++) {
+    const rgb = [0, 0, 0]
+    for (let j = 0; j < scale; j++) {
+      for (let i = 0; i < scale; i++) {
+        for (let c = 0; c < 3; c++) {
+          rgb[c] += data[((y * scale + j) * w + x * scale + i) * 4 + c] / (scale * scale)
+        }
+      }
+    }
+    const exp = Math.floor(Math.log2(Math.max(...rgb, 1e-24))) + 1
+    const offset = (y * width + x) * 4
+    rgb.forEach((v, c) => (raw[offset + c] = Math.min(255, Math.round((v * 255) / 2 ** exp))))
+    raw[offset + 3] = 128 + exp
+  }
 }
-writeFileSync(out+'studio.hdr',Buffer.concat([Buffer.from(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${height} +X ${width}\n`),raw]))
+writeFileSync(
+  out + 'studio.hdr',
+  Buffer.concat([
+    Buffer.from(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${height} +X ${width}\n`),
+    raw,
+  ]),
+)
 record('studio.hdr')
-const hash=createHash('sha256')
-for(const file of files)hash.update(readFileSync(out+file))
-writeFileSync(root+'../previews.js','// Generated by tools/previews.mjs\nexport const revision="'+hash.digest('hex').slice(0,12)+'"\nexport const levels=new Set('+JSON.stringify(files)+')\n')
+const hash = createHash('sha256')
+for (const file of files) hash.update(readFileSync(out + file))
+writeFileSync(
+  root + '../previews.js',
+  '// Generated by tools/previews.mjs\nexport const revision="' +
+    hash.digest('hex').slice(0, 12) +
+    '"\nexport const levels=new Set(' +
+    JSON.stringify(files) +
+    ')\n',
+)
