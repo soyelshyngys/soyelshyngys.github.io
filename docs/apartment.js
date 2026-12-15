@@ -1,7 +1,8 @@
 import * as T from './lib/three.module.min.js'
-import {cityWindow} from './window.js?v=33c86cf297a0'
+import {keepsakes} from './keepsake.js?v=1671685219de'
+import {cityWindow} from './window.js?v=df37265aeb2a'
 import {pbr,box} from './materials.js?v=548ed6a9738c'
-import {installEquipment} from './bike.js?v=6e0a10749252'
+import {installEquipment} from './bike.js?v=65844e2315bf'
 import {medalAndGoggles,books} from './details.js?v=caa67ea826cc'
 
 function surface(loader,name,color=false,repeats=1){
@@ -91,6 +92,7 @@ export function buildRoom(scene,register,loader,models,carpet,sky,photos){
  const precipitation=cityWindow(scene,register,sky,photos)
  books(scene)
  medalAndGoggles(scene,register)
+ keepsakes(scene,register)
  const station=installEquipment(scene,register,models)
  ground(scene,station,loader,carpet,sky)
  return {drive:station.drive,precipitation}

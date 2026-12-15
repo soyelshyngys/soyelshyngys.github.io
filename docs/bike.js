@@ -1,13 +1,14 @@
 import * as T from './lib/three.module.min.js'
+import {bikeComputer} from './bike-computer.js?v=e455fa112940'
 import {mountDrive} from './crank.js?v=7dfe62fffd60'
 import {makeRacers} from './racer.js?v=9525a9d154f4'
 import {detailBike,hydration} from './finishes.js?v=c62a830346ca'
-import {binary,model} from './studio.js?v=1386944d8c34'
+import {binary,model} from './studio.js?v=4f3d2c1b5221'
 import {pi,put,mesh,box,cylinder,cord,quad,ring,pbr,texture,generator} from './materials.js?v=548ed6a9738c'
 
 export const setup={x:1.183,z:-.708,yaw:-.145,axle:-.4902,height:.33688,mat:.006}
-export async function equipment(read=binary){
- const image=read===binary?new T.ImageLoader().loadAsync('./assets/racer-side.webp?v=5d9f53ee8f20'):undefined
+export async function equipment(read=binary,loadImage=url=>new T.ImageLoader().loadAsync(url)){
+ const image=read===binary?loadImage('./assets/racer-side.webp?v=5d9f53ee8f20'):undefined
  return Promise.all([model('./assets/chassis.bin?v=cd8d8f63b578',read),image])
 }
 
@@ -152,6 +153,9 @@ export function installEquipment(scene,register,[model,shoe]){
  hydration(bike)
  fittings(bike)
  root.drive=mountDrive(bike)
+ const {sync}=root.drive
+ root.drive.computer=bikeComputer(bike,root.drive,setup.height)
+ root.drive.sync=()=>{sync();root.drive.computer.sync()}
  register('bike',bike)
  const pair=makeRacers(shoe)
  pair.name='Running shoes'

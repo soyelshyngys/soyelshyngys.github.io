@@ -20,10 +20,12 @@ export function atmosphere(initial){
  const fields=Object.keys(goal)
  const uniforms=Object.fromEntries(fields.map(key=>[key,{value:goal[key]}]))
  uniforms.clock={value:0}
+ uniforms.aurora={value:0}
+ uniforms.solar={value:sunDirection(initial)}
  uniforms.lamp={value:1}
  uniforms.heightPx={value:1}
  return {uniforms,
-   set(snapshot){goal=lightValues(snapshot)},
+   set(snapshot){goal=lightValues(snapshot);uniforms.solar.value=sunDirection(snapshot)},
    update(dt,instant){
      let moving=false
      const k=instant?1:1-Math.exp(-dt*3.25)
@@ -37,8 +39,16 @@ export function atmosphere(initial){
  }
 }
 
-// The key's shadow frustum stays fixed. Vary the balance of the cool exterior,
-// reflected skylight, monitor and practical lights without rebuilding shadows.
+// Approximate the light entering the studio as the sun crosses the window.
+// Step the direction at 10-minute intervals, keeping the shadow maps cached
+// across camera motion and sky interpolation.
+export function sunDirection(snapshot){
+ const [hour,minute]=(snapshot.time||'12:00').split(':').map(Number)
+ const azimuth=(hour+Math.floor(minute/10)/6-12.5)*Math.PI/12
+ const x=snapshot.time ? .88+1.48*Math.sin(azimuth)*snapshot.daylight : .88
+ const y=Number.isFinite(snapshot.elevation)?1.15+Math.min(2.7,Math.max(0,Math.round(snapshot.elevation/2)*.092)):2.1
+ return [x,y]
+}
 export function lights(scene,renderer,small){
  const add=(light,...pos)=>{
    light.position.set(...pos)
@@ -67,16 +77,20 @@ export function lights(scene,renderer,small){
  const color=hex=>new T.Color(hex)
  const moon=color(0x779eff),sky=color(0xfff2d8),amber=color(0xff9752),grey=color(0xc2d8f1)
  const cold=color(0x86aff7),blue=color(0xc0e0ff),rose=color(0xfbc0a0)
- return ({day,dusk,cloud,lamp})=>{
+ return ({day,dusk,cloud,lamp,solar})=>{
+   if(solar&&(sun.position.x!==solar.value[0]||sun.position.y!==solar.value[1])){
+     sun.position.set(...solar.value,-3.9)
+     renderer.shadowMap.needsUpdate=true
+   }
    const d=day.value,c=cloud.value,l=lamp.value,t=dusk.value*(1-.7*c)
    const sunlit=d*(1-.64*c)
    sun.color.copy(moon).lerp(sky,d).lerp(amber,t).lerp(grey,c*d)
-   sun.intensity=1.15+2.35*sunlit+.64*t
+   sun.intensity=1.08+2.8*sunlit+.89*t
    fill.color.copy(cold).lerp(blue,d).lerp(rose,t*.65)
    fill.intensity=.24+.78*d+.26*t
    key.intensity=.14+l*.57+.38*d
    key.color.setHex(0xffce98).lerp(sky,d)
-   monitor.intensity=.48-.29*d
+   monitor.intensity=.55-.35*d
    medal.intensity=.73-.43*d
    rim.intensity=3.26-1.77*d
    bounce.intensity=1.58-.54*d

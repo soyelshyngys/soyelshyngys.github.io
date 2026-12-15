@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {model} from './studio.js?v=1386944d8c34'
+import {model} from './studio.js?v=4f3d2c1b5221'
 import {pi,put,mesh,pbr,ink,box,cylinder,texture,generator} from './materials.js?v=548ed6a9738c'
 import {duration,chronograph} from './stopwatch.js?v=7645e34fa2f1'
 
@@ -82,7 +82,9 @@ export function sportsWatch(table,asset){
  watch.rotation.y=-.31
  watch.scale.setScalar(1.24)
  if(asset)brushed(asset)
- watch.add(asset||simpleCase())
+ const shell=asset||simpleCase()
+ shell.traverse(node=>{node.userData.imported=true})
+ watch.add(shell)
  const map=texture(512,512,()=>{})
  const face=mesh(watch,new T.CircleGeometry(.0185,96),ink(0xffffff,{map}),0,.01403,0)
  face.rotation.x=-pi/2
@@ -118,5 +120,13 @@ export function sportsWatch(table,asset){
    if(visible)buttons()
    changed=true
  }
- return {watch,tick,show,control}
+ return {watch,tick,show,control,
+   upgrade(full){
+     brushed(full)
+     watch.remove(shell)
+     watch.add(full)
+     changed=true
+     return shell
+   }
+ }
 }

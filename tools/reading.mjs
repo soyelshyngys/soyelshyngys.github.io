@@ -11,7 +11,7 @@ const list=projects.map((p,i)=>
  '<section class="study" style="--accent:'+p.accent+'">'+
  '<span class="meta"><i aria-hidden="true"></i>'+String(i+1).padStart(2,'0')+' / '+escape(p.topic)+'</span>'+
  '<h3>'+escape(p.name)+'</h3><p>'+escape(projectText(p))+'</p>'+
- '<p class="metric">'+escape(measures(p))+'</p>'+link(p.source,p.url)+'</section>'
+ '<p class="metric">'+escape(measures(p))+'</p><div class="try-links"><a href="#try-'+p.id+'">'+escape(p.cta)+'</a><a href="#notes-'+p.id+'">Journal</a></div>'+link(p.source,p.url)+'</section>'
 ).join('\n')
 const timeline=history.map(e=>
  '<section class="role"><div><span class="meta">'+escape(e.dates)+'</span><h3>'+escape(e.title||e.label)+'</h3>'+
@@ -24,9 +24,11 @@ export const reading=[
  '<span class="meta">'+escape(person.title)+' / '+escape(person.location)+'</span>',
  '<p class="lead">I’ve worked with satellite telemetry, radio signals, brain scans and spoken Kazakh. Outside work, I train for triathlons and run ultramarathons.</p>',
  '<div class="profiles">'+profileLinks+'</div>',
- '<h2>Selected projects</h2>',list,
- '<h2>Work &amp; education</h2>',timeline,
- '<h2>After hours</h2><p>'+escape(training.bike[2]+' '+training.run[2])+'</p>',
+ '<div class="jump-list try-links-reader"><button data-scroll="read-projects">Projects ↓</button><button data-scroll="read-work">Experience ↓</button><button data-scroll="read-sport">Racing ↓</button></div>',
+ '<h2 id="read-projects" tabindex="-1">Selected projects</h2>',list,
+ '<h2 id="read-work" tabindex="-1">Work &amp; education</h2>',timeline,
+ '<h2 id="read-sport" tabindex="-1">After hours</h2><p>'+escape(training.bike[2]+' '+training.run[2])+'</p>',
+ '<div class="record-strip"><span>Egypt 70.3 · GPS splits</span><div>Swim <b>47:57</b></div><div>Bike <b>3:42:13</b></div><div>Run <b>2:45:53</b></div></div>',
  '<h2>Get in touch</h2><p>'+escape(contact)+'</p><div class="profiles">'+profileLinks+'</div>'
 ].join('\n')
 export function meta(url){

@@ -1,5 +1,5 @@
 import {climateAt,watchClimate} from './climate.js?v=9c37e4f2d900'
-import {previews} from './atmosphere.js?v=0b83b077c7dd'
+import {previews} from './atmosphere.js?v=bb087dafbb1d'
 
 export function skyMode(search){
  const key=new URLSearchParams(search).get('sky')

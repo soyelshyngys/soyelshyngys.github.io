@@ -63,7 +63,8 @@ export function typingKey(e){
  return physical[e.code]||(/^[a-z0-9]$/i.test(e.key)?e.key.toUpperCase():undefined)
 }
 
-export function bindKeys(mesh,sound,reduce){
+export function bindKeys(mesh,sound,reduce,onOctave=()=>{}){
+ let melody=''
  const {position,color}=mesh.geometry.attributes
  const resting=position.array.slice(),tones=color.array.slice()
  const sections=mesh.userData.sections,buttons=new Map(),playing=new Map()
@@ -138,6 +139,11 @@ export function bindKeys(mesh,sound,reduce){
      }
      readout.dataset.keyId=id
      readout.textContent=label(entry)+' · '+noteName(entry)
+   }
+   melody=(melody+(id.length===1?id:' ')).slice(-8)
+   if(melody==='ASDFGHJK'||melody==='KJHGFDSA'){
+     melody=''
+     onOctave()
    }
    playing.set(id,performance.now())
    press(id,1)

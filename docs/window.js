@@ -6,7 +6,7 @@ import {quad,put,generator} from './materials.js?v=548ed6a9738c'
 const cityShader=`
  varying vec2 coord;
  uniform sampler2D blueHour,midday,afterglow;
- uniform float day,dusk,cloud,rain,snow,clock;
+ uniform float day,dusk,cloud,rain,snow,clock,aurora;
  float lane(float offset,float cars,float pace){
    vec2 q=vec2(fract(cars+pace*clock)-.5, offset);
    return exp(-dot(q*q,vec2(215.,110000.)));
@@ -34,6 +34,16 @@ const cityShader=`
    vec3 haze=mix(vec3(.125,.16,.245),vec3(.76,.80,.87),day);
    rgb=mix(rgb,vec3(grey)*vec3(.94,1.,1.06),cloud*(.21+.54*sky));
    rgb=mix(rgb,haze,clamp(cloud*(.058+.48*sky)+.19*snow+.115*rain,0.,.72));
+   if(aurora>.5){
+     float u=x*14.+.14*clock;
+     float base=.26+.06*sin(u)+.032*cos(2.3*u+.1*clock);
+     float top=base-y+.016*sin(9.*u);
+     float curtain=smoothstep(-.012,.038,top)*exp(-10.*max(top,0.));
+     float ripples=.67+.18*sin(25.*u-13.*y)+.10*cos(67.*u+42.*y);
+     vec3 ribbon=mix(vec3(.12,1.,.67),vec3(.78,.32,1.),smoothstep(.03,.18,top));
+     float horizon=1.-smoothstep(.30,.49,y);
+     rgb=mix(rgb,dark*vec3(.45,.62,.73),horizon)+ribbon*ripples*curtain*horizon;
+   }
    gl_FragColor=vec4(rgb,1.);
  }`
 
@@ -132,11 +142,10 @@ function precipitation(scene,uniforms){
 
 // Skip unused panoramas on a normal visit. On a preview change, resolve the
 // new photo before beginning the transition, including in reduced motion.
-export function panoramas(loader,invalidate=()=>{}){
+export function panoramas(loader,invalidate=()=>{},variants=new T.TextureLoader()){
  const blueHour={value:loader.load('./assets/astana.webp')}
  blueHour.value.wrapS=T.MirroredRepeatWrapping
  const midday={value:blueHour.value},afterglow={value:blueHour.value}
- const variants=new T.TextureLoader()
  const cache=new Map()
  function load(slot,url){
    if(cache.has(slot))return cache.get(slot)

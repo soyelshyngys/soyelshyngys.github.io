@@ -1,19 +1,21 @@
-import {bindKeys} from './keys.js?v=14a9acd2c36c'
-import {bindComputer} from './computer.js?v=937acb4fbf3c'
-import {watchModel} from './watch.js?v=64adbb303d27'
-import {studio,installStudio} from './studio.js?v=1386944d8c34'
+import {daylight} from './daylight.js?v=f7f22278f5bb'
+import {bindKeys} from './keys.js?v=f91054d59663'
+import {bindComputer} from './computer.js?v=f5aab12ce16e'
+import {surfaces,preview} from './surfaces.js?v=3707f4518d72'
+import {watchModel} from './watch.js?v=b6d73d349cce'
+import {studio,installStudio} from './studio.js?v=4f3d2c1b5221'
 import {bindTrainer} from './trainer.js?v=1396f97aade9'
 import * as T from './lib/three.module.min.js'
 import {HDRLoader} from './lib/HDRLoader.js'
-import {equipment} from './bike.js?v=6e0a10749252'
+import {equipment} from './bike.js?v=65844e2315bf'
 import {mergeGeometries} from './lib/BufferGeometryUtils.js'
-import {panoramas} from './window.js?v=33c86cf297a0'
-import {atmosphere,lights} from './atmosphere.js?v=0b83b077c7dd'
+import {panoramas} from './window.js?v=df37265aeb2a'
+import {atmosphere,lights,previews} from './atmosphere.js?v=bb087dafbb1d'
 import {v} from './materials.js?v=548ed6a9738c'
-import {page} from './journal.js?v=f73f943dc861'
-import {projects} from './projects.js?v=1f33b6dfbc14'
-import {furniture} from './desk.js?v=6ed7088bf8fe'
-import {buildRoom} from './apartment.js?v=76ef3cf5462b'
+import {page} from './journal.js?v=68cb46ef4ca6'
+import {projects} from './projects.js?v=4dc8da8e103d'
+import {furniture} from './desk.js?v=39874dbc6d14'
+import {buildRoom} from './apartment.js?v=fab6cca859e3'
 
 // Merge stationary pieces only when their material, object action and vertex layout agree.
 function batch(scene){
@@ -46,7 +48,7 @@ function batch(scene){
 
 export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSky,progress=()=>{}){
  const small=matchMedia('(pointer:coarse), (max-width: 600px)').matches
- const reader=document.getElementById('reader')
+ const reader=document.getElementById('reader'),lab=document.getElementById('lab')
  const scene=new T.Scene()
  const render=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
  const camera=new T.PerspectiveCamera(43,1,.015,60)
@@ -54,9 +56,15 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  scene.background=new T.Color(0x122744)
  render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.04
  render.shadowMap.enabled=true;render.shadowMap.type=T.PCFShadowMap;render.shadowMap.autoUpdate=false;render.shadowMap.needsUpdate=true
- const models=equipment()
+ let pending=true
+ const manager=new T.LoadingManager(()=>ready(),(_,done,total)=>progress(63+Math.floor(30*done/total)))
+ const maps=surfaces(manager,()=>{pending=true})
+ const models=equipment(undefined,async url=>{
+   const image=await new T.ImageLoader().loadAsync(preview(url))
+   return maps.track(url,new T.Texture(image))
+ })
  const decor=studio().catch(error=>{console.warn('Using the basic room',error);return null})
- const hdr=new HDRLoader().loadAsync('./assets/studio.hdr').catch(()=>null)
+ const hdr=new HDRLoader().loadAsync(preview('./assets/studio.hdr')).catch(()=>null)
  const sky=atmosphere(initialSky)
  const illuminate=lights(scene,render,small)
  function register(key,...roots){
@@ -64,12 +72,10 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  }
  let ready
  const waiting=new Promise(resolve=>ready=resolve)
- const manager=new T.LoadingManager(ready,(_,done,total)=>progress(63+Math.floor(30*done/total)))
- const loader=new T.TextureLoader(manager)
+ const {loader}=maps
  // Draw into canvas textures only after the same handwriting is available on every OS.
  const typefaces=['600 64px Caveat','900 condensed 150px Archivo','64px VT323','16px "Courier Prime"']
- const watchAsset=watchModel().catch(()=>null)
- const [gear,environment,asset,watch]=await Promise.all([models,hdr,decor,watchAsset,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
+ const [gear,environment,asset]=await Promise.all([models,hdr,decor,...typefaces.map(font=>document.fonts.load(font).catch(()=>{}))])
  progress(55)
  if(environment){
    environment.mapping=T.EquirectangularReflectionMapping
@@ -78,18 +84,18 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    scene.environmentRotation.y=.73
    environment.dispose();pmrem.dispose()
  }
- let pending=true
- const photos=panoramas(loader,()=>{pending=true})
+ const photos=panoramas(loader,()=>{pending=true},maps.variants)
  const firstLight=photos.prepare(initialSky)
- const {orbit:housing,carpet}=installStudio(scene,asset,loader)
- const {animate,shine,steam,showProject,book,station,wrist,panel,keybed}=furniture(scene,register,loader,housing,sky.uniforms,watch)
- const keys=bindKeys(keybed,sound,reduce)
+ const {orbit:housing,carpet}=installStudio(scene,asset,loader,sky.uniforms)
+ const {animate,shine,steam,showProject,book,station,wrist,panel,keybed}=furniture(scene,register,loader,housing,sky.uniforms)
+ const keys=bindKeys(keybed,sound,reduce,()=>activate('aurora'))
  const computer=bindComputer(panel,activate)
  const {precipitation,drive}=buildRoom(scene,register,loader,gear,carpet,sky.uniforms,photos.uniforms)
  const {medallion}=scene.getObjectByName('Race keepsakes').userData
+ const motes=daylight(scene,sky.uniforms,small)
  let reverse=false
  const trainer=bindTrainer(drive,camera,sound,reduce)
- let closeBike=false
+ let closeBike=false,headUnit=false
  batch(scene)
  const hits=[]
  scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent)hits.push(o)})
@@ -116,9 +122,18 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  const hoverLabel=document.getElementById('over-disk')
  let hovered=-1
  const base=v(),target=v(),eye=v(),aim=v(),scratch=v()
- let fov=43,desired=43,offX=0,offY=0,ox=0,oy=0
+ let training=false,forecasting=false,fov=43,desired=43,offX=0,offY=0,ox=0,oy=0
  const constrain=T.MathUtils.clamp
  function framing(){
+   if(forecasting){
+     const stacked=w<=760||a<=1
+     target.set(anchors.snow[0],anchors.snow[1],-12)
+     base.set(.34,1.48,-.27)
+     desired=stacked?Math.min(76,34/a):46
+     ox=stacked?0:Math.min(w*.26,310)
+     oy=stacked?h*.33:0
+     return
+   }
    const phone=a<.81
    const reach=constrain(1.73/a,1,1.43)
    let left=0,up=0
@@ -171,7 +186,11 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      ox=(w-width)/2;oy=stack?(h-rect.top-38)/2:-10
      return
    }
-   if(!view){
+   if(!view&&phone&&training){
+     base.set(1.12,1.27,2.51)
+     target.set(1.24,.82,-.47)
+     desired=constrain(2*Math.atan(1.05/(a*3.15))*180/Math.PI,45,86)
+   }else if(!view){
      const extra=constrain((.69-a)/.22,0,1)
      base.set(phone?-.543-.102*extra:.096,phone?1.451:1.36,phone?2.53+.286*extra:2.5+(reach-1)*.53)
      target.set(phone?-.472-.031*extra:-.014,phone?1.02:.864,0)
@@ -179,7 +198,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    }else{
      const [from,to,visibleWidth]={
        contact:[[-.806,1.127,.855],[-1.076,.801,.448],.41],
-       bike:closeBike?[[1.082,.466,.212],[.937,.28,-.626],.849]:[[1.365,.656,1.547],[1.241,.491,-.674],2.004],
+       bike:headUnit?[[1.475,1.205,-.666],[1.579,1.022,-.650],.190]:closeBike?[[1.082,.466,.212],[.937,.28,-.626],.849]:[[1.365,.656,1.547],[1.241,.491,-.674],2.004],
        run:[[1.22,.263,.535],[1.066,.074,-.065],.527],
        watch:[[.066,.924,.634],[.076,.751,.552],.136],
        keys:[[-.407,1.093,.578],[-.44,.763,.334],.501],
@@ -235,7 +254,28 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    framing();pending=true
  }
  const roomLabel=canvas.getAttribute('aria-label'),fingers=new Map()
+ let watchRequest
+ function focusWatch(){
+   if(watchRequest)return
+   watchRequest=watchModel().then(full=>{
+     const previous=wrist.upgrade(full)
+     previous.traverse(mesh=>{
+       const i=hits.indexOf(mesh)
+       if(i>=0)hits.splice(i,1)
+     })
+     register('watch',full)
+     full.traverse(mesh=>{
+       if(!mesh.isMesh)return
+       mesh.receiveShadow=mesh.castShadow=true
+       hits.push(mesh)
+     })
+     full.updateWorldMatrix(true,true)
+     render.shadowMap.needsUpdate=pending=true
+   }).catch(()=>{watchRequest=null})
+ }
  function setView(next){
+   maps.focus(next)
+   if(next==='watch')focusWatch()
    const replay=next==='replay'||next==='ultra'?next:''
    if(replay)next='desktop'
    reverse=false
@@ -245,7 +285,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
      showProject(null)
    }
    hoverDisk(-1)
-   closeBike=false
+   headUnit=closeBike=false
    trainer.show(next==='bike')
    wrist.show(next==='watch')
    fingers.clear()
@@ -256,7 +296,16 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    trainer.closeup(false)
    view=next;pan=tilt=0;zoom=1;framing();pending=true;canvas.style.cursor='grab'
  }
- function recenter(){setView(view)}
+ function zone(right){
+   training=right
+   for(const button of document.querySelectorAll('[data-zone]'))button.setAttribute('aria-pressed',String(training===(button.dataset.zone==='training')))
+   pan=tilt=0;zoom=1;framing();pending=true
+ }
+ function recenter(){
+   sky.uniforms.aurora.value=0
+   if(!view)zone(false)
+   else setView(view)
+ }
  function hoverDisk(i){
    hovered=i
    station.hover(i)
@@ -300,7 +349,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    }
    if(!e.isPrimary||e.button!==0)return
    canvas.setPointerCapture(e.pointerId)
-   down={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,pedal:trainer.grab(e,!view)}
+   down={startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,pedal:trainer.grab(e,!view)}
    canvas.style.cursor='grabbing'
  })
  canvas.addEventListener('pointermove',e=>{
@@ -332,18 +381,22 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  canvas.addEventListener('pointerup',e=>{
    if(fingers.delete(e.pointerId))return
    if(!down || e.pointerId!==down.id)return
-   const {moved:drag,pedal}=down;down=null;canvas.style.cursor='grab'
+   const {moved:drag,pedal,startX,startY}=down;down=null;canvas.style.cursor='grab'
    if(pedal){
      trainer.end(e,false)
      if(!drag&&!view)activate('bike')
      return
+   }
+   if(drag&&!view&&a<.81&&e.pointerType!=='mouse'){
+     const dx=e.clientX-startX,dy=e.clientY-startY
+     if(Math.abs(dx)>w*.16&&Math.abs(dx)>1.35*Math.abs(dy))zone(dx<0)
    }
    if(!drag) {
      const key=hit(e)
      if((!view||view==='work')&&key?.startsWith('disk-'))activate(key)
      else if(view==='work'){
        if(key==='drive'&&selected!==-1)activate('eject')
-       else if(key==='work'&&displayed>=0)activate('next-project')
+       else if(key==='work'&&displayed>=0)activate('try-'+projects[displayed].id)
        else if(!key&&selected===-1)activate('home')
      }else if(view){
        if(view==='race'&&key==='race')activate('flip')
@@ -383,11 +436,11 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  }
  let last=0,elapsed=0
  function frame(now){
-   if(paused||!reader.hidden)return
+   if(paused||!reader.hidden||(lab.open&&!forecasting))return
    const updatingWatch=(!view||view==='watch')&&wrist.tick(now,view==='watch')
    const playing=keys.update(now)
    if((reduce.matches||view==='book'||view==='desktop')&&!pending&&!station.busy&&!trainer.active&&!updatingWatch&&!playing)return
-   if(!pending&&!trainer.active&&!station.busy&&!updatingWatch&&!playing&&now-last<1000/35)return
+   if(!pending&&!trainer.active&&!station.busy&&!updatingWatch&&!playing&&now-last<1000/(small?24:35))return
    const dt=Math.min(.075,(now-last)/1000)
    last=now
    const lifting=medallion.update(dt,view==='race',reverse,reduce.matches)
@@ -426,6 +479,7 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    elapsed+=step
    sky.uniforms.clock.value=elapsed
    sky.uniforms.heightPx.value=canvas.height
+   motes.visible=!reduce.matches&&!view
    precipitation(step)
    animate(elapsed,reduce.matches||view==='work'?null:signal?.())
    if(adjusting||turning)trainer.project(w,h)
@@ -448,7 +502,20 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
  render.shadowMap.needsUpdate=true
  frame(performance.now())
  render.setAnimationLoop(frame)
- return {setView,recenter,sky:changeSky,illuminate(on){light=Number(on);pending=true},music(on,sample){signal=on?sample:null;pending=true},
+ return {zone,setView,recenter,sky:changeSky,illuminate(on){light=Number(on);pending=true},music(on,sample){signal=on?sample:null;pending=true},
+   aurora(){
+     const lights=sky.uniforms.aurora
+     lights.value=1-lights.value;pending=true
+     return !!lights.value
+   },
+   forecast(report,current){
+     forecasting=!!report
+     let preview=previews[report?.mode]||current
+     const hour=parseInt(report?.time,10)
+     if(report?.mode==='snow'&&hour>=7&&hour<20)preview={...preview,daylight:.58}
+     changeSky(preview)
+     framing();pending=true
+   },
    readEntry(index){
      if(index!==entry){entry=index;book.writeEntry(index)}
      framing();pending=true
@@ -457,8 +524,13 @@ export async function createRoom(canvas,activate,notebook,onDisk,sound,initialSk
    timer:wrist.control,
    flip(){reverse=!reverse;pending=true;return reverse},
    play:keys.play,
-   focusChain(){
-     closeBike=!closeBike;pan=tilt=0;zoom=1;trainer.closeup(closeBike)
+   focusBike(display){
+     headUnit=display&&!headUnit
+     closeBike=!display&&!closeBike
+     const button=document.querySelector('[data-action=computer-bike]')
+     button.setAttribute('aria-pressed',String(headUnit))
+     button.textContent=headUnit?'← Full bike':'Handlebar computer ↗'
+     pan=tilt=0;zoom=1;trainer.closeup(closeBike)
      framing();pending=true
    },
    hoverDisk,

@@ -41,7 +41,7 @@ function weave(){
 
 // The meshes are in room coordinates. Keep the baked vertex light on the
 // albedo while the HDR environment and the dimmer drive live highlights.
-export function installStudio(scene,asset,loader){
+export function installStudio(scene,asset,loader,sky){
  if(!asset)return {}
  const interior=asset.getObjectByName('Studio')
  const orbit=asset.getObjectByName('Orbit')
@@ -70,6 +70,19 @@ export function installStudio(scene,asset,loader){
      mat.bumpMap=woodMap('./assets/walnut-grain.webp')
      mat.bumpScale=.00022
    }else if(mat.name==='Petrol linen'){
+     if(sky){
+       mat.onBeforeCompile=shader=>{
+         shader.uniforms.breeze=sky.wind
+         shader.uniforms.phase=sky.clock
+         shader.vertexShader='uniform float breeze,phase;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+           #include <begin_vertex>
+           vec3 hanging=(modelMatrix*vec4(position,1.)).xyz;
+           float hem=1.-smoothstep(.15,1.12,hanging.y);
+           float swing=sin(phase*.74+hanging.x*4.)+.38*sin(phase*1.31+hanging.x*18.);
+           transformed.z+=swing*hem*hem*(.009+.001*min(breeze,10.));
+         `)
+       }
+     }
      mat.bumpMap=weave()
      mat.bumpScale=.00065
      mat.envMapIntensity=.65

@@ -1,4 +1,4 @@
-import {entries,headings,cv,rule,page} from './journal.js?v=f73f943dc861'
+import {entries,headings,cv,rule,page} from './journal.js?v=68cb46ef4ca6'
 import {sketch} from './sketch.js?v=cd1782435edc'
 
 const black='#1b1715',red='#a63021',green='#21562e',pencil='#6a5337',navy='#173758'

@@ -1,4 +1,4 @@
-import {page,entries,rule,heightAt,cv} from './journal.js?v=f73f943dc861'
+import {page,entries,rule,heightAt,cv} from './journal.js?v=68cb46ef4ca6'
 import {Vector3} from './lib/three.module.min.js'
 
 // The type and illustrations are in the actual book material. Project invisible
@@ -6,7 +6,7 @@ import {Vector3} from './lib/three.module.min.js'
 export function bindNotebook(onChoose,onClose){
  const $=s=>document.querySelector(s)
  const dialog=$('#journal'),rows=$('#index-rows'),note=$('#note-text')
- const link=$('#note-source'),back=$('#index-back'),close=$('#put-down')
+ const notes=$('#study-notes'),link=$('#note-source'),back=$('#index-back'),close=$('#put-down')
  let single=false,reading=false,active=0,opener,indexTop=0,range=0
  const controls=entries.map((item,i)=>{
    const button=document.createElement('button')
@@ -27,6 +27,8 @@ export function bindNotebook(onChoose,onClose){
    rows.hidden=details
    back.hidden=!details
    note.hidden=single&&!reading
+   notes.hidden=note.hidden||!entries[active].id
+   notes.setAttribute('data-study','notes-'+entries[active].id)
    link.hidden=note.hidden||!entries[active].url
  }
  function choose(i,initial=false){

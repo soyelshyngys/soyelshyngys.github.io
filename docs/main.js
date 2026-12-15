@@ -1,8 +1,9 @@
-import {createSound} from './sound.js?v=01dc92067f7f'
-import {typingKey} from './keys.js?v=14a9acd2c36c'
+import {createSound} from './sound.js?v=38a31f6bfae0'
+import {typingKey} from './keys.js?v=f91054d59663'
 import {siteName,person,contact,training} from './profile.js?v=58dee4a46148'
-import {cv} from './journal.js?v=f73f943dc861'
-import {projects,measures} from './projects.js?v=1f33b6dfbc14'
+import {cv} from './journal.js?v=68cb46ef4ca6'
+import {projects,measures} from './projects.js?v=4dc8da8e103d'
+import {program,labWindow} from './lab.js?v=0774ffcf3d46'
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
 const link=(text,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+text+'</a>'
@@ -100,7 +101,7 @@ function onDisk(index){
  const p=projects[index]
  audio.disk()
  picker.hidden=true;story.hidden=false
- $('#case-detail').innerHTML='<span class="meta">'+p.name+' / '+p.topic+'</span><h2>'+p.question+'</h2><p>'+p.story+'</p><p>'+p.result+'</p><span class="sr">'+measures(p)+'</span><div class="project-links">'+link(p.source,p.url)+'<button class="copy-link" data-action="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-5 1 5-5a4 4 0 0 1 6 6l-3 3m-2 0-5 5a4 4 0 0 1-6-6l3-3"/></svg><span aria-live="polite">Copy link</span></button></div>'
+ $('#case-detail').innerHTML='<span class="meta">'+p.name+' / '+p.topic+'</span><h2>'+p.question+'</h2><div class="try-links"><a href="#try-'+p.id+'">'+p.cta+'</a><a href="#notes-'+p.id+'">Journal</a></div><p>'+p.story+'</p><p>'+p.result+'</p><span class="sr">'+measures(p)+'</span><div class="project-links">'+link(p.source,p.url)+'<button class="copy-link" data-action="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-5 1 5-5a4 4 0 0 1 6 6l-3 3m-2 0-5 5a4 4 0 0 1-6-6l3-3"/></svg><span aria-live="polite">Copy link</span></button></div>'
  archive.style.setProperty('--accent',p.accent)
  $('#disk-panel').scrollTop=0
  $('[data-action=eject]').focus({preventScroll:true})
@@ -121,7 +122,8 @@ const rideControls='<section id="trainer" aria-label="Interactive bike trainer">
  '<div id="cadence"><span id="stroke">Drag a pedal</span><b><span id="rpm">0</span> RPM</b></div>'+
  '<div class="ride-actions"><button data-action="spin" aria-pressed="false">Spin pedals</button>'+
  '<button data-action="zoom-bike" aria-pressed="false">Chain view</button>'+
- '<button data-action="chain" aria-label="Chain sound" aria-pressed="true">Chain on</button></div></section>'
+ '<button data-action="chain" aria-label="Chain sound" aria-pressed="true">Chain on</button></div>'+
+ '<button class="bike-display" data-action="computer-bike" aria-pressed="false">Handlebar computer ↗</button></section>'
 const watchControls='<div class="stopwatch"><h2>Stopwatch</h2>'+
  '<output role="timer" id="timer-value" aria-label="Elapsed time">00:00.0</output>'+
  '<div class="ride-actions"><button data-action="timer-toggle" id="timer-start">Start</button>'+
@@ -153,6 +155,13 @@ async function shareProject(){
  }
 }
 function perform(action){
+ if(action==='aurora'){
+   const active=engine.aurora()
+   notify(active?'Northern lights · Look out the window':'Back to the Astana sky')
+   const readout=$('#key-readout')
+   if(readout)readout.textContent=active?'✦ Northern lights':'Astana sky'
+   return
+ }
  if(action==='drive')action='work'
  if(action==='eject'&&view==='work')return selectProject(-1)
  if(action.startsWith('disk-')){
@@ -179,7 +188,7 @@ function perform(action){
    return
  }
  if(view==='watch'&&action.startsWith('timer-'))return engine.timer(action.slice(6))
- if(action==='zoom-bike')return engine?.focusChain()
+ if(action==='computer-bike'||action==='zoom-bike')return engine?.focusBike(action==='computer-bike')
  if(action==='chain')return audio.changeChain()
  if(action==='lamp'){
    lit=!lit;engine?.illuminate(lit)
@@ -196,7 +205,7 @@ function perform(action){
    toggle.setAttribute('aria-pressed',String(markers));toggle.title=$('#marklabel').textContent
    return
  }
- if(action==='reset'){engine?.recenter();return}
+ if(action==='reset'){notify('');engine?.recenter();return}
  if(action==='reader'||action==='home'){
    const text=action==='reader'
    if(failed&&!text){history.replaceState(null,'',location.pathname+location.search);location.reload();return}
@@ -275,10 +284,15 @@ function current(){
  return view||'home'
 }
 function updateTitle(){
- const name=!reader.hidden?'Text view':view==='work'&&activeProject>=0?projects[activeProject].name:content[view]?.[0]
+ const name=!reader.hidden?'Quick view':view==='work'&&activeProject>=0?projects[activeProject].name:content[view]?.[0]
  document.title=name?name+' · '+siteName:siteName+' · '+person.name
 }
 function activate(action){
+ if(program('#'+action)){
+   history.pushState({fromDisk:true},'','#'+action)
+   followLocation()
+   return
+ }
  const before=current()
  perform(action)
  if(before===current())return
@@ -291,7 +305,34 @@ function activate(action){
  else history.replaceState(history.state,'',url)
  if(reader.hidden&&!engine&&!failed)startRoom()
 }
+const dialog=$('#lab')
+let forecasting=false
+const lab=labWindow(dialog,{
+ duck:audio.duck,
+ weather(report){
+   if(!engine||(!report&&!forecasting))return
+   forecasting=!!report
+   document.body.classList.toggle('forecasting',forecasting)
+   engine.forecast(report,skies.snapshot())
+ },
+ back(){
+   if(history.state?.fromDisk)history.back()
+   else{
+     history.replaceState(null,'','#reader')
+     followLocation()
+   }
+ },
+ change(hash){history.replaceState(history.state,'',hash);followLocation()}
+})
 function followLocation(){
+ const demo=program(location.hash)
+ if(demo){
+   if(!engine&&reader.hidden)perform('reader')
+   lab.open(demo,!!engine&&view==='work'&&reader.hidden&&!failed)
+   document.title=demo.project.name+' · '+(demo.notes?'Journal':'Demo')+' · '+siteName
+   return
+ }
+ lab.close()
  const action=routes[location.hash]||'home'
  if(action==='reader'||failed){
    if(reader.hidden)perform('reader')
@@ -306,15 +347,31 @@ function followLocation(){
  updateTitle()
 }
 document.addEventListener('click',e=>{
+ if(dialog.open)return
+ const zone=e.target.closest('[data-zone]')
+ if(zone)return engine?.zone(zone.dataset.zone==='training')
+ const launch=e.target.closest('.try-links a,#study-notes')
+ if(launch&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+   e.preventDefault()
+   return activate(launch.dataset.study||launch.hash.slice(1))
+ }
  const note=e.target.closest('button[data-note]')
  if(note&&view==='keys')return engine.play(note.dataset.note)
  const choice=e.target.closest('button[data-project]')
  if(choice)return activate('disk-'+choice.dataset.project)
  if(e.target.closest('#loading a')){e.preventDefault();return activate('reader')}
+ const shortcut=e.target.closest('[data-scroll]')
+ if(shortcut){
+   const section=document.getElementById(shortcut.dataset.scroll)
+   section.focus({preventScroll:true})
+   section.scrollIntoView({block:'start'})
+   return
+ }
  const b=e.target.closest('button[data-action]')
  if(b)activate(b.dataset.action)
 })
 document.addEventListener('keydown',e=>{
+ if(dialog.open)return
  if(!reader.hidden){if(e.key==='Escape'&&!failed)activate('home');return}
  if(view==='bike'&&e.code==='Space'&&e.target===canvas){e.preventDefault();if(!e.repeat)engine.spin()}
  if(view==='keys'){
@@ -333,17 +390,15 @@ window.addEventListener('hashchange',followLocation)
 async function startRoom(){
  if(starting||engine||failed)return
  starting=true
+ const poster=loading.querySelector('img')
+ poster.src=poster.dataset.src
  audio.begin()
  try{
    // Only 3D visitors load Three, the notebook and high-resolution surfaces.
-   for(const href of ['./assets/ground.webp?v=77de7f841e71','./assets/desk-light.webp?v=e464252aa8ac','./assets/astana.webp','./assets/walnut.webp','./assets/walnut-grain.webp']){
-     const tag=document.createElement('link')
-     tag.rel='preload';tag.as='image';tag.href=href;document.head.append(tag)
-   }
-   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=665875842005'),import('./notebook.js?v=fe4cace3a6ad'),import('./sky-controls.js?v=3b7e809468cb')])
+   const [{createRoom},{bindNotebook},{bindSky}]=await Promise.all([import('./scene.js?v=7be768d07b9c'),import('./notebook.js?v=76f4e717a995'),import('./sky-controls.js?v=d8ac9288bbe8')])
    progress.value=19
    notebook=bindNotebook(index=>engine?.readEntry(index),()=>activate('home'))
-   skies=bindSky(snapshot=>engine?.sky(snapshot))
+   skies=bindSky(snapshot=>{if(!forecasting)engine?.sky(snapshot)})
    if(!reader.hidden)skies.active(false)
    engine=await createRoom(canvas,activate,notebook,onDisk,audio,skies.snapshot(),value=>{progress.value=value})
    engine.sky(skies.snapshot())

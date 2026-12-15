@@ -59,7 +59,7 @@ function remember(key,value){
 
 export function createSound(report,signal){
  let music=readPreference('astana-music'),mechanical=readPreference('astana-chain')
- let ctx,mix,musicBus,track,mechanism,sample,paused=false
+ let ctx,mix,musicBus,track,mechanism,sample,paused=false,ducked=false
  let lastDrive={},rolling=false
  function state(){
    const running=!paused&&ctx?.state==='running'
@@ -87,7 +87,7 @@ export function createSound(report,signal){
    }catch{update()}
  }
  function musicLevel(){
-   if(ctx)musicBus.gain.setTargetAtTime(rolling&&mechanical ? .115 : .28,ctx.currentTime,.19)
+   if(ctx)musicBus.gain.setTargetAtTime(ducked ? .012 : rolling&&mechanical ? .115 : .28,ctx.currentTime,.19)
  }
  function drive(values){
    lastDrive=values
@@ -117,6 +117,7 @@ export function createSound(report,signal){
  window.addEventListener('pagehide',()=>{if(ctx?.state==='running')ctx.suspend().catch(()=>{})})
  window.addEventListener('pageshow',visibility)
  return {
+   duck(on){ducked=on;musicLevel()},
    begin(){if(music)start();update()},
    refresh:update,
    changeMusic(){

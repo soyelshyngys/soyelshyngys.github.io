@@ -1,4 +1,4 @@
-import {projects} from './projects.js?v=1f33b6dfbc14'
+import {projects} from './projects.js?v=4dc8da8e103d'
 
 const bilim='Bilim Media Group'
 const nu='Nazarbayev University'
@@ -63,7 +63,7 @@ const studies={
  more:['It switched models three times.','Only one switch helped.']}
 }
 export const entries=[...history,...projects.map((p,i)=>({
- line:16+i,label:p.name,where:p.topic,dates:'Project',
+ line:16+i,id:p.id,label:p.name,where:p.topic,dates:'Project',
  ...studies[p.id],url:p.url,link:p.source
 }))]
 

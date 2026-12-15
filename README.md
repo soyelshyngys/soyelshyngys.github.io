@@ -2,7 +2,7 @@
 
 [![Shyngys Baizhan · ML engineer and triathlete in Astana](docs/assets/soyelshyngys.png)](https://soyelshyngys.github.io/)
 
-[Visit the room](https://soyelshyngys.github.io/) · [soyelOS](https://soyelshyngys.github.io/#desktop) · [Projects](https://soyelshyngys.github.io/#projects) · [Notebook](https://soyelshyngys.github.io/#notebook) · [Text view](https://soyelshyngys.github.io/#reader)
+[Visit the room](https://soyelshyngys.github.io/) · [soyelOS](https://soyelshyngys.github.io/#desktop) · [Projects](https://soyelshyngys.github.io/#projects) · [Notebook](https://soyelshyngys.github.io/#notebook) · [Quick view](https://soyelshyngys.github.io/#reader)
 
 I’m Shyngys Baizhan, a machine learning engineer and triathlete based in Astana. This is my interactive portfolio. Load one of five project disks, read my work notebook or turn the pedals on my indoor trainer.
 
@@ -13,6 +13,20 @@ Use `npm start` with Python 3 and open [the room](http://127.0.0.1:8439/). Any H
 ## Explore
 
 Drag across the room or use the arrow keys with the canvas focused. The mouse wheel or plus and minus keys adjust zoom. Press 0 to reset, and Escape to exit a section. The monitor opens soyelOS, the notebook holds experience and the downloadable CV, and the window leads to the snowfall benchmark. The bike and medal tell the endurance story. The headphones toggle the music and the lamp changes the lighting. The mug opens professional contacts.
+
+In portrait orientation, swipe between **Desk** and **Training** or use the buttons above the clock. For the trainer’s cadence and distance, choose **Handlebar computer**. Its Sharm split and elevation come from my recorded bike leg. Pedaling drives the live numbers in the simulation.
+
+### Inside the disks
+
+Choose an experiment on a loaded disk or tap the monitor. Each one has an engineering journal with a sketch, results and a next experiment. The project rows in the notebook open the same notes. The links here and in [Quick view](https://soyelshyngys.github.io/#reader) work without WebGL.
+
+- [MRI](https://soyelshyngys.github.io/#try-tumour) lets you scrub through an illustrated volume, toggle a synthetic mask and explore cropping. The study metrics come from the external evaluation.
+- [Snowfall](https://soyelshyngys.github.io/#try-snowfall) replays six selected historical forecasts using [the saved test predictions](https://github.com/soyelshyngys/astana-snowfall-nowcast) and [archived airport observations](https://mesonet.agron.iastate.edu/request/download.phtml?network=KZ__ASOS). When opened from the disk, the room window follows the recorded conditions.
+- [Qazaq Whisper](https://soyelshyngys.github.io/#try-whisper) uses three original sentences synthesized with [Piper Iseke](https://huggingface.co/rhasspy/piper-voices/blob/main/kk/kk_KZ/iseke/x_low/MODEL_CARD), based on [IS2AI KazakhTTS](https://github.com/IS2AI/Kazakh_TTS) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I wrote the substitutions for the exercise. The published test error rates are separate.
+- [Product Matcher](https://soyelshyngys.github.io/#try-matcher) compares your picks to saved scores from four [fictional retail cases](https://github.com/soyelshyngys/marketplace-product-matcher). These cases illustrate the difference between catalog identity and purchasing the same bundle.
+- [FrameBench](https://soyelshyngys.github.io/#try-framebench) pairs original motion studies with two historical comparisons and a local TF-IDF prompt experiment. The illustrations are independent of the [archived judgments](https://soyelshyngys.github.io/FrameBench/sources.txt). The journal covers the later MiniLM validation.
+
+Terminal also understands `try matcher` and `notes framebench`. Votes and quiz answers stay in the open page.
 
 ### Race replays
 
@@ -27,6 +41,7 @@ To regenerate from the original private files, run the commands below from the r
 ```sh
 python3 tools/race.py /path/to/swim.gpx /path/to/bike.gpx /path/to/run.gpx
 python3 tools/ultra.py /path/to/ultra.gpx
+node tools/keepsake.mjs
 npm run refresh
 npm test
 ```
@@ -50,7 +65,9 @@ npm test
 - `docs/shyngys-baizhan-cv.pdf` is a separate copy with the phone, email and older portfolio URL removed. The original PDF was left intact.
 - `docs/lib` contains Three.js r180 and helpers under the included MIT license.
 
-The interior uses WebGL 2. Devices without it get the text view. Product shapes, the medal and decor are artistic approximations. The training stories and project measurements are static. The window uses current Astana weather when available.
+The initial camera uses small versions of the room textures. Closer views request the relevant full-resolution maps unless the browser signals data saving. The detailed watch loads on inspection. To regenerate the previews after changing textures, install the libwebp command-line tools, then run `node tools/previews.mjs`, `npm run refresh` and `npm test`.
+
+The interior uses WebGL 2. Devices without it get Quick view. Product shapes, the medal and decor are artistic approximations. The training stories and project measurements are static. The window uses current Astana weather when available.
 
 ## Astana light and weather
 
